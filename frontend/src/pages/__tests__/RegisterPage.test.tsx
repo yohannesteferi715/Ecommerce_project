@@ -13,6 +13,7 @@ describe('RegisterPage', () => {
     expect(screen.getByLabelText(/^password/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/confirm password/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /sign up with google/i })).toBeInTheDocument();
   });
 
   it('validates password mismatch and short password length', async () => {

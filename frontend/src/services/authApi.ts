@@ -1,6 +1,7 @@
 import { baseApi } from './baseApi';
 import type {
   CurrentUserResponse,
+  GoogleLoginRequest,
   LoginRequest,
   LoginResponse,
   MessageResponse,
@@ -20,6 +21,14 @@ export const authApi = baseApi.injectEndpoints({
     login: builder.mutation<LoginResponse, LoginRequest>({
       query: (credentials) => ({
         url: '/accounts/login/',
+        method: 'POST',
+        body: credentials,
+      }),
+      invalidatesTags: ['Auth', 'Cart', 'Order'],
+    }),
+    googleLogin: builder.mutation<LoginResponse, GoogleLoginRequest>({
+      query: (credentials) => ({
+        url: '/accounts/google-login/',
         method: 'POST',
         body: credentials,
       }),
@@ -52,6 +61,7 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useRegisterMutation,
   useLoginMutation,
+  useGoogleLoginMutation,
   useGetCurrentUserQuery,
   useLazyGetCurrentUserQuery,
   useRefreshTokenMutation,

@@ -224,15 +224,20 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 
 
 SOCIALACCOUNT_PROVIDERS = {
-'google': {
-    'SCOPE': [
-        'profile',
-        'email',
-    ],
-    'AUTH_PARAMS': {
-        'access_type': 'online',
+    'google': {
+        'APP': {
+            'client_id': config('GOOGLE_CLIENT_ID', default='demo-google-client-id.apps.googleusercontent.com'),
+            'secret': config('GOOGLE_CLIENT_SECRET', default='demo-google-secret'),
+            'key': '',
+        },
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'AUTH_PARAMS': {
+            'access_type': 'online',
+        }
     }
-}
 }
 
 

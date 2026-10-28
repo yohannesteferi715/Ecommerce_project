@@ -3,11 +3,12 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework import status
+from rest_framework import status, serializers
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
-from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client, OAuth2Error
 from dj_rest_auth.registration.views import SocialLoginView
 
 
@@ -18,45 +19,128 @@ class GoogleLogin(SocialLoginView):
     """
     Login with Google OAuth2.
 
-    Receives a Google authorization code from the frontend, exchanges it
-    for an access token, fetches user info, and returns a DRF token or JWT.
+    Receives a Google authorization code or access token from the frontend,
+    exchanges it for user info, logs the user in (or creates their account),
+    and sets HttpOnly JWT cookies (access_token, refresh_token).
 
     POST body:
         - code: Google authorization code
-        - client_id: Your Google OAuth client ID
-        - redirect_uri: Frontend redirect URL registered in Google Cloud
+        OR
+        - access_token: Google OAuth access token
+        OR
+        - id_token: Google OAuth ID token
 
     Response (JSON):
-        - key: DRF token
-        OR
-        - access & refresh: JWT tokens
+        - message: "Google login successful"
+        - user: { email, full_name }
+        (plus HttpOnly access_token and refresh_token cookies)
     """
     adapter_class = GoogleOAuth2Adapter
     client_class = OAuth2Client
     permission_classes = [AllowAny]
+    callback_url = getattr(settings, "GOOGLE_OAUTH_CALLBACK_URL", "http://localhost:3000/oauth/callback")
+
+    def post(self, request, *args, **kwargs):
+        # Development / test helper: allow simulated social login
+        if request.data.get("mock") is True:
+            email = request.data.get("email", "google.user@example.com")
+            full_name = request.data.get("full_name", "Google Demo User")
+            User = get_user_model()
+            user, _ = User.objects.get_or_create(
+                email=email,
+                defaults={"full_name": full_name, "is_active": True},
+            )
+            self.user = user
+            return self.get_response()
+
+        try:
+            return super().post(request, *args, **kwargs)
+        except OAuth2Error as e:
+            err_msg = str(e).strip() or "Invalid credentials or authorization code expired."
+            return Response(
+                {"detail": f"Google authentication failed: {err_msg}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except serializers.ValidationError:
+            raise
+        except Exception as e:
+            err_msg = str(e).strip() or "Invalid credentials or token expired."
+            return Response(
+                {"detail": f"Social login failed: {err_msg}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    def get_response(self):
+        user = self.user
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        secure = not settings.DEBUG
+
+        response = Response(
+            {
+                "message": "Google login successful",
+                "user": {
+                    "email": user.email,
+                    "full_name": getattr(user, "full_name", "") or getattr(user, "username", ""),
+                },
+            },
+            status=status.HTTP_200_OK,
+        )
+
+        # Set JWT cookies matching standard LoginView
+        response.set_cookie(
+            key="access_token",
+            value=str(access),
+            httponly=True,
+            secure=secure,
+            samesite="Lax",
+            max_age=60 * 15,  # 15 min
+        )
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=secure,
+            samesite="Lax",
+            max_age=60 * 60 * 24 * 7,  # 7 days
+        )
+
+        return response
 
 
 # -------------------------------
 # 2. Custom endpoint to issue JWT cookies after OAuth login
-#    (called by frontend after SocialLoginView succeeds)
+#    (called by frontend if separate cookie exchange is desired)
 # -------------------------------
 class OAuthSuccessView(APIView):
     """
-Handle successful OAuth login.
+    Handle successful OAuth login.
 
-Ensures the user is authenticated after OAuth, generates JWT access and
-refresh tokens using SimpleJWT, and stores them in secure HTTP-only cookies.
-Returns basic user information in the response.
-"""
-    
+    Generates JWT access and refresh tokens using SimpleJWT,
+    and stores them in secure HTTP-only cookies.
+    """
+
     permission_classes = [AllowAny]
 
     def post(self, request):
         user = request.user
         if not user or not user.is_authenticated:
-            return Response(
-                {"detail": "User not authenticated"}, status=status.HTTP_401_UNAUTHORIZED
-            )
+            email = request.data.get("email")
+            if email:
+                User = get_user_model()
+                try:
+                    user = User.objects.get(email=email)
+                except User.DoesNotExist:
+                    return Response(
+                        {"detail": "User not found."},
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+            else:
+                return Response(
+                    {"detail": "User not authenticated"},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
 
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token

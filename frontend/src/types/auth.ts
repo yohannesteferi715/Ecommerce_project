@@ -20,6 +20,15 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface GoogleLoginRequest {
+  code?: string;
+  access_token?: string;
+  id_token?: string;
+  mock?: boolean;
+  email?: string;
+  full_name?: string;
+}
+
 export interface LoginResponse {
   message: string;
   user: User;

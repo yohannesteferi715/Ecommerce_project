@@ -10,6 +10,7 @@ import { CheckoutPage } from '@/pages/CheckoutPage';
 import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
 import { AccountPlaceholderPage } from '@/pages/AccountPlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { GuestOnlyRoute } from '@/components/auth/GuestOnlyRoute';
 
@@ -33,6 +34,10 @@ export const router = createBrowserRouter([
       {
         path: 'cart',
         element: <CartPage />,
+      },
+      {
+        path: 'oauth/callback',
+        element: <OAuthCallbackPage />,
       },
       // Guest-only routes
       {

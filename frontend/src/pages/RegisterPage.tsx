@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Alert } from '@/components/ui/Alert';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -214,6 +215,20 @@ export const RegisterPage: React.FC = () => {
               >
                 Create Account
               </Button>
+
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-200" />
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-gray-500">Or sign up with</span>
+                </div>
+              </div>
+
+              <GoogleLoginButton
+                text="Sign up with Google"
+                onError={(msg) => setGeneralError(msg)}
+              />
 
               <div className="text-center pt-2">
                 <p className="text-sm text-gray-600">
