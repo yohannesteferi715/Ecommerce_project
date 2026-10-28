@@ -8,7 +8,9 @@ import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { CartPage } from '@/pages/CartPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
 import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
-import { AccountPlaceholderPage } from '@/pages/AccountPlaceholderPage';
+import { AccountPage } from '@/pages/AccountPage';
+import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
+import { OrderDetailPage } from '@/pages/OrderDetailPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -67,7 +69,15 @@ export const router = createBrowserRouter([
           },
           {
             path: 'account',
-            element: <AccountPlaceholderPage />,
+            element: <AccountPage />,
+          },
+          {
+            path: 'orders',
+            element: <OrderHistoryPage />,
+          },
+          {
+            path: 'orders/:orderId',
+            element: <OrderDetailPage />,
           },
         ],
       },

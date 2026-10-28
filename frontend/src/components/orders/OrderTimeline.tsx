@@ -1,0 +1,92 @@
+import React from 'react';
+import { Check, Clock, PackageCheck, Ban, Truck } from 'lucide-react';
+import type { FulfillmentStatus, OrderStatus } from '@/types/orders';
+
+interface OrderTimelineProps {
+  status: OrderStatus;
+  fulfillmentStatus: FulfillmentStatus;
+  createdAt: string;
+}
+
+export const OrderTimeline: React.FC<OrderTimelineProps> = ({
+  status,
+  fulfillmentStatus,
+}) => {
+  if (status === 'cancelled') {
+    return (
+      <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-3 text-rose-800">
+        <Ban className="w-5 h-5 flex-shrink-0 text-rose-600" />
+        <div>
+          <p className="font-semibold text-sm">Order Cancelled</p>
+          <p className="text-xs text-rose-600">
+            This order has been cancelled and any reserved inventory has been returned to stock.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const steps = [
+    {
+      id: 'pending',
+      label: 'Order Placed',
+      icon: Clock,
+      completed: true,
+      current: status === 'pending',
+    },
+    {
+      id: 'confirmed',
+      label: 'Confirmed',
+      icon: Check,
+      completed: status === 'confirmed' || status === 'processing' || status === 'completed',
+      current: status === 'confirmed',
+    },
+    {
+      id: 'processing',
+      label: 'Processing',
+      icon: PackageCheck,
+      completed: status === 'processing' || status === 'completed' || fulfillmentStatus === 'shipped' || fulfillmentStatus === 'delivered',
+      current: status === 'processing' && fulfillmentStatus !== 'shipped' && fulfillmentStatus !== 'delivered',
+    },
+    {
+      id: 'delivered',
+      label: 'Delivered',
+      icon: Truck,
+      completed: status === 'completed' || fulfillmentStatus === 'delivered',
+      current: status === 'completed' || fulfillmentStatus === 'delivered',
+    },
+  ];
+
+  return (
+    <div className="py-4">
+      <div className="grid grid-cols-4 gap-2 relative">
+        {/* Connecting line behind */}
+        <div className="absolute top-4 left-6 right-6 h-0.5 bg-gray-200 -z-0" />
+
+        {steps.map((step) => {
+          const Icon = step.icon;
+          return (
+            <div key={step.id} className="flex flex-col items-center text-center relative z-10">
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                  step.completed
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-gray-100 text-gray-400 border-2 border-gray-200'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </div>
+              <span
+                className={`mt-2 text-xs font-medium ${
+                  step.completed ? 'text-gray-900 font-semibold' : 'text-gray-400'
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
