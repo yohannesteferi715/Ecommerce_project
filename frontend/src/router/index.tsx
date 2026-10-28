@@ -1,7 +1,12 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
+import { RegisterPage } from '@/pages/RegisterPage';
+import { AccountPlaceholderPage } from '@/pages/AccountPlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
+import { GuestOnlyRoute } from '@/components/auth/GuestOnlyRoute';
 
 export const router = createBrowserRouter([
   {
@@ -11,6 +16,30 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      // Guest-only routes
+      {
+        element: <GuestOnlyRoute />,
+        children: [
+          {
+            path: 'login',
+            element: <LoginPage />,
+          },
+          {
+            path: 'register',
+            element: <RegisterPage />,
+          },
+        ],
+      },
+      // Protected customer routes
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: 'account',
+            element: <AccountPlaceholderPage />,
+          },
+        ],
       },
       {
         path: '*',

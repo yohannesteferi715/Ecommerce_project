@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogIn } from 'lucide-react';
+import { useLoginMutation } from '@/services/authApi';
+import { useAppDispatch } from '@/store/hooks';
+import { setCredentials } from '@/store/slices/authSlice';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Alert } from '@/components/ui/Alert';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+
+interface LocationState {
+  from?: { pathname: string };
+  successMessage?: string;
+  email?: string;
+}
+
+export const LoginPage: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useAppDispatch();
+  const locationState = location.state as LocationState | null;
+
+  const [loginUser, { isLoading }] = useLoginMutation();
+
+  const [formData, setFormData] = useState({
+    email: locationState?.email || '',
+    password: '',
+  });
+
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successNotice, setSuccessNotice] = useState<string | null>(
+    locationState?.successMessage || null
+  );
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[name];
+        return updated;
+      });
+    }
+  };
+
+  const validate = (): boolean => {
+    const errors: { [key: string]: string } = {};
+
+    if (!formData.email.trim()) {
+      errors.email = 'Email address is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.password) {
+      errors.password = 'Password is required';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setSuccessNotice(null);
+
+    if (!validate()) {
+      return;
+    }
+
+    try {
+      const response = await loginUser({
+        email: formData.email.trim(),
+        password: formData.password,
+      }).unwrap();
+
+      // Update Redux auth state
+      dispatch(setCredentials(response.user));
+
+      // Navigate to previous target or home
+      const destination = locationState?.from?.pathname || '/';
+      navigate(destination, { replace: true });
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'data' in err) {
+        const errorData = (err as { data: Record<string, unknown> }).data;
+        if (typeof errorData === 'object' && errorData !== null) {
+          if ('detail' in errorData && typeof errorData.detail === 'string') {
+            setErrorMessage(errorData.detail);
+          } else if ('non_field_errors' in errorData) {
+            const nfe = errorData.non_field_errors;
+            setErrorMessage(Array.isArray(nfe) ? nfe.join(' ') : String(nfe));
+          } else {
+            setErrorMessage('Unable to log in with provided credentials.');
+          }
+        } else {
+          setErrorMessage('Unable to log in with provided credentials.');
+        }
+      } else {
+        setErrorMessage('A network error occurred. Please try again.');
+      }
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto py-8">
+      <Card>
+        <CardHeader className="text-center space-y-1">
+          <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-2">
+            <LogIn className="w-6 h-6" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900">Welcome Back</h2>
+          <p className="text-sm text-gray-500">
+            Sign in to access your cart, checkout, and order history
+          </p>
+        </CardHeader>
+
+        <CardBody>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {successNotice && (
+              <Alert type="success" title="Success">
+                {successNotice}
+              </Alert>
+            )}
+
+            {errorMessage && (
+              <Alert type="error" title="Login Failed">
+                {errorMessage}
+              </Alert>
+            )}
+
+            <Input
+              label="Email Address"
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder="you@example.com"
+              value={formData.email}
+              onChange={handleChange}
+              error={fieldErrors.email}
+              disabled={isLoading}
+              autoComplete="email"
+            />
+
+            <Input
+              label="Password"
+              id="password"
+              name="password"
+              type="password"
+              required
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              error={fieldErrors.password}
+              disabled={isLoading}
+              autoComplete="current-password"
+            />
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              isLoading={isLoading}
+              className="w-full mt-2"
+            >
+              Sign In
+            </Button>
+
+            <div className="text-center pt-2">
+              <p className="text-sm text-gray-600">
+                Don't have an account?{' '}
+                <Link
+                  to="/register"
+                  className="font-medium text-brand-600 hover:text-brand-700 underline"
+                >
+                  Create an Account
+                </Link>
+              </p>
+            </div>
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+  );
+};
