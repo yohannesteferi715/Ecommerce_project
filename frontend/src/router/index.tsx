@@ -3,6 +3,8 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { ProductListPage } from '@/pages/ProductListPage';
+import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { AccountPlaceholderPage } from '@/pages/AccountPlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -16,6 +18,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: 'products',
+        element: <ProductListPage />,
+      },
+      {
+        path: 'products/:slug',
+        element: <ProductDetailPage />,
       },
       // Guest-only routes
       {

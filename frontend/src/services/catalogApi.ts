@@ -1,0 +1,60 @@
+import { baseApi } from './baseApi';
+import type {
+  Category,
+  CreateReviewRequest,
+  ProductDetail,
+  ProductListItem,
+  ProductQueryParams,
+  ProductReview,
+} from '@/types/catalog';
+
+export const catalogApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getCategories: builder.query<Category[], { search?: string } | void>({
+      query: (params) => ({
+        url: '/products/categories/',
+        method: 'GET',
+        params: params || undefined,
+      }),
+      providesTags: ['Category'],
+    }),
+    getCategoryBySlug: builder.query<Category, string>({
+      query: (slug) => ({
+        url: `/products/categories/${slug}/`,
+        method: 'GET',
+      }),
+      providesTags: (_result, _error, slug) => [{ type: 'Category', id: slug }],
+    }),
+    getProducts: builder.query<ProductListItem[], ProductQueryParams | void>({
+      query: (params) => ({
+        url: '/products/products/',
+        method: 'GET',
+        params: params || undefined,
+      }),
+      providesTags: ['Product'],
+    }),
+    getProductBySlug: builder.query<ProductDetail, string>({
+      query: (slug) => ({
+        url: `/products/products/${slug}/`,
+        method: 'GET',
+      }),
+      providesTags: (_result, _error, slug) => [{ type: 'Product', id: slug }],
+    }),
+    createProductReview: builder.mutation<ProductReview, CreateReviewRequest>({
+      query: ({ productId, ...body }) => ({
+        url: `/products/products/${productId}/reviews/`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Product'],
+    }),
+  }),
+});
+
+export const {
+  useGetCategoriesQuery,
+  useGetCategoryBySlugQuery,
+  useGetProductsQuery,
+  useGetProductBySlugQuery,
+  useCreateProductReviewMutation,
+} = catalogApi;

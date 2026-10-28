@@ -1,0 +1,248 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { ArrowLeft, Check, AlertCircle, ShoppingCart } from 'lucide-react';
+import { useGetProductBySlugQuery } from '@/services/catalogApi';
+import type { ProductVariant } from '@/types/catalog';
+import { ProductImageGallery } from '@/components/catalog/ProductImageGallery';
+import { ProductVariantSelector } from '@/components/catalog/ProductVariantSelector';
+import { ProductReviewsSection } from '@/components/catalog/ProductReviewsSection';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Alert } from '@/components/ui/Alert';
+
+export const ProductDetailPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+
+  const {
+    data: product,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetProductBySlugQuery(slug || '', {
+    skip: !slug,
+  });
+
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [addedNotice, setAddedNotice] = useState(false);
+
+  // Initialize selected variant once product loads
+  useEffect(() => {
+    if (product?.variants && product.variants.length > 0) {
+      // Default to first active & in-stock variant, or first active variant
+      const defaultVar =
+        product.variants.find((v) => v.is_active && v.stock > 0) ||
+        product.variants.find((v) => v.is_active) ||
+        product.variants[0];
+      setSelectedVariant(defaultVar);
+    }
+  }, [product]);
+
+  if (isLoading) {
+    return (
+      <div className="py-8 animate-pulse space-y-6">
+        <div className="h-4 bg-gray-200 rounded w-28" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="aspect-square bg-gray-200 rounded-2xl" />
+          <div className="space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-3/4" />
+            <div className="h-6 bg-gray-200 rounded w-1/4" />
+            <div className="h-24 bg-gray-200 rounded w-full" />
+            <div className="h-12 bg-gray-200 rounded w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError || !product) {
+    return (
+      <div className="py-12 max-w-xl mx-auto text-center space-y-4">
+        <Alert type="error" title="Product Not Found">
+          The requested product could not be found or is no longer available.
+        </Alert>
+        <div className="pt-2 flex justify-center gap-3">
+          <Button variant="outline" onClick={() => refetch()}>
+            Try Again
+          </Button>
+          <Link to="/products">
+            <Button variant="primary">Back to Catalog</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const effectivePrice = selectedVariant
+    ? parseFloat(String(selectedVariant.current_price))
+    : null;
+
+  const originalPrice = selectedVariant
+    ? parseFloat(selectedVariant.price)
+    : null;
+
+  const isAvailable = selectedVariant?.is_active && selectedVariant.stock > 0;
+
+  const handleAddToCart = () => {
+    // In Phase 3, this confirms variant selection and triggers feedback.
+    // In Phase 4, this connects to the real RTK Query cart endpoint.
+    setAddedNotice(true);
+    setTimeout(() => setAddedNotice(false), 2500);
+  };
+
+  return (
+    <div className="space-y-8 py-2">
+      {/* Navigation Breadcrumb */}
+      <nav>
+        <Link
+          to="/products"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-brand-600 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Products</span>
+        </Link>
+      </nav>
+
+      {/* Product Main Showcase */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Left Column: Image Gallery */}
+        <div className="lg:col-span-7">
+          <ProductImageGallery
+            images={product.images}
+            fallbackUrl={product.featured_image_url}
+            productName={product.name}
+          />
+        </div>
+
+        {/* Right Column: Information & Actions */}
+        <div className="lg:col-span-5 space-y-6">
+          <div>
+            {product.category_detail && (
+              <Badge variant="default" size="sm" className="mb-2">
+                {product.category_detail.name}
+              </Badge>
+            )}
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+              {product.name}
+            </h1>
+          </div>
+
+          {/* Price and Stock Status */}
+          <div className="flex items-center justify-between py-3 border-y border-gray-200">
+            <div className="flex items-baseline gap-3">
+              {effectivePrice !== null ? (
+                <>
+                  <span className="text-3xl font-extrabold text-gray-900">
+                    ${effectivePrice.toFixed(2)}
+                  </span>
+                  {selectedVariant?.is_on_discount && originalPrice && (
+                    <span className="text-base text-gray-400 line-through">
+                      ${originalPrice.toFixed(2)}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-xl font-bold text-gray-700">
+                  Select a variant
+                </span>
+              )}
+            </div>
+
+            {selectedVariant && (
+              <Badge variant={isAvailable ? 'success' : 'danger'}>
+                {isAvailable
+                  ? `${selectedVariant.stock} available`
+                  : 'Out of stock'}
+              </Badge>
+            )}
+          </div>
+
+          {/* Description */}
+          {product.description && (
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">
+                Description
+              </h3>
+              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
+                {product.description}
+              </p>
+            </div>
+          )}
+
+          {/* Variant Selector */}
+          <ProductVariantSelector
+            variants={product.variants}
+            selectedVariant={selectedVariant}
+            onSelectVariant={setSelectedVariant}
+          />
+
+          {/* Quantity and Add to Cart Section */}
+          <div className="space-y-3 pt-4 border-t border-gray-200">
+            {addedNotice && (
+              <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">
+                <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                <span>
+                  Variant selected! Ready for cart integration in Phase 4.
+                </span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-4">
+              <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
+                <button
+                  type="button"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                  aria-label="Decrease quantity"
+                >
+                  -
+                </button>
+                <span className="px-4 py-2 text-sm font-semibold text-gray-800 min-w-[2.5rem] text-center">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  disabled={
+                    !selectedVariant || quantity >= selectedVariant.stock
+                  }
+                  onClick={() => setQuantity((q) => q + 1)}
+                  className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={!isAvailable}
+                onClick={handleAddToCart}
+                className="flex-1 flex items-center justify-center gap-2"
+              >
+                <ShoppingCart className="w-5 h-5" />
+                <span>{isAvailable ? 'Add to Cart' : 'Currently Unavailable'}</span>
+              </Button>
+            </div>
+
+            {!isAvailable && (
+              <p className="text-xs text-red-500 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                This variant is out of stock. Please choose another option.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Customer Reviews Section */}
+      <ProductReviewsSection
+        productId={product.id}
+        reviews={product.reviews}
+        averageRating={product.average_rating}
+        totalReviews={product.total_reviews}
+      />
+    </div>
+  );
+};

@@ -1,0 +1,98 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Star, Eye } from 'lucide-react';
+import type { ProductListItem } from '@/types/catalog';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+
+interface ProductCardProps {
+  product: ProductListItem;
+}
+
+export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+  const formatPrice = (price: string | number | null): string => {
+    if (price === null || price === undefined) return '';
+    const num = typeof price === 'string' ? parseFloat(price) : price;
+    return isNaN(num) ? '' : `$${num.toFixed(2)}`;
+  };
+
+  const renderPrice = () => {
+    const min = formatPrice(product.min_price);
+    const max = formatPrice(product.max_price);
+
+    if (min && max && min !== max) {
+      return (
+        <span className="font-bold text-gray-900 text-base">
+          {min} – {max}
+        </span>
+      );
+    }
+    if (min) {
+      return <span className="font-bold text-gray-900 text-base">{min}</span>;
+    }
+    return <span className="text-sm text-gray-500">View pricing</span>;
+  };
+
+  return (
+    <Card className="group flex flex-col h-full hover:shadow-lg transition-all duration-200 border-gray-200 hover:border-brand-300">
+      <Link to={`/products/${product.slug}`} className="flex flex-col h-full">
+        {/* Product Image Container */}
+        <div className="relative aspect-square w-full bg-gray-100 overflow-hidden">
+          {product.featured_image_url ? (
+            <img
+              src={product.featured_image_url}
+              alt={product.name}
+              loading="lazy"
+              className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50">
+              <span className="text-xs">No image available</span>
+            </div>
+          )}
+
+          {/* Category Badge Overlay */}
+          {product.category_name && (
+            <div className="absolute top-2.5 left-2.5">
+              <Badge variant="default" size="sm" className="bg-white/90 backdrop-blur-sm shadow-sm text-gray-800">
+                {product.category_name}
+              </Badge>
+            </div>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-gray-900 text-sm group-hover:text-brand-600 transition-colors line-clamp-2">
+              {product.name}
+            </h3>
+
+            {/* Rating & Views */}
+            <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
+              <div className="flex items-center gap-1 text-amber-500">
+                <Star className="w-3.5 h-3.5 fill-current" />
+                <span className="font-medium text-gray-700">
+                  {product.average_rating ? product.average_rating.toFixed(1) : 'New'}
+                </span>
+              </div>
+              <span className="text-gray-300">•</span>
+              <div className="flex items-center gap-1 text-gray-400">
+                <Eye className="w-3.5 h-3.5" />
+                <span>{product.views_count}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Pricing & CTA */}
+          <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+            {renderPrice()}
+            <span className="text-xs font-semibold text-brand-600 group-hover:underline">
+              Select &rarr;
+            </span>
+          </div>
+        </div>
+      </Link>
+    </Card>
+  );
+};
