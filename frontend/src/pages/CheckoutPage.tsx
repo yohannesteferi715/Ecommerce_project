@@ -1,0 +1,247 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Lock, ArrowLeft, ShieldCheck, AlertCircle } from 'lucide-react';
+import { useGetCartQuery } from '@/services/cartApi';
+import { useCheckoutMutation } from '@/services/ordersApi';
+import type { ShippingAddress } from '@/types/orders';
+import { ShippingAddressForm } from '@/components/checkout/ShippingAddressForm';
+import { CheckoutReview } from '@/components/checkout/CheckoutReview';
+import { Button } from '@/components/ui/Button';
+import { Alert } from '@/components/ui/Alert';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+
+const ADDRESS_STORAGE_KEY = 'shophub_saved_shipping_address';
+
+export const CheckoutPage: React.FC = () => {
+  const navigate = useNavigate();
+
+  // Load cart state
+  const { data: cart, isLoading: isCartLoading, isError: isCartError } = useGetCartQuery();
+  const [submitCheckout, { isLoading: isSubmitting }] = useCheckoutMutation();
+
+  // Stable idempotency key generated once per checkout session
+  const idempotencyKeyRef = useRef<string>(
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `idemp_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`
+  );
+
+  // Address form state with local storage persistence
+  const [address, setAddress] = useState<ShippingAddress>(() => {
+    try {
+      const saved = localStorage.getItem(ADDRESS_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // Ignore storage errors
+    }
+    return {
+      full_name: '',
+      line1: '',
+      line2: '',
+      city: '',
+      state: '',
+      postal_code: '',
+      country: '',
+      phone: '',
+    };
+  });
+
+  const [fieldErrors, setFieldErrors] = useState<{
+    [K in keyof ShippingAddress]?: string;
+  }>({});
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  // Update storage whenever address changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(ADDRESS_STORAGE_KEY, JSON.stringify(address));
+    } catch {
+      // Storage unavailable
+    }
+  }, [address]);
+
+  const validateAddress = (): boolean => {
+    const errors: { [K in keyof ShippingAddress]?: string } = {};
+
+    if (!address.full_name.trim()) errors.full_name = 'Full name is required';
+    if (!address.line1.trim()) errors.line1 = 'Street address is required';
+    if (!address.city.trim()) errors.city = 'City is required';
+    if (!address.postal_code.trim()) errors.postal_code = 'Postal code is required';
+
+    if (!address.country.trim()) {
+      errors.country = 'Country is required';
+    } else if (address.country.trim().length < 2) {
+      errors.country = 'Country must be at least 2 characters';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmissionError(null);
+
+    if (isSubmitting) return; // Prevent double submission
+
+    if (!validateAddress()) {
+      return;
+    }
+
+    if (!cart || cart.items.length === 0) {
+      setSubmissionError('Your cart is empty. Please add items before checking out.');
+      return;
+    }
+
+    try {
+      const order = await submitCheckout({
+        idempotency_key: idempotencyKeyRef.current,
+        cart_id: cart.id ?? undefined,
+        shipping_address: {
+          full_name: address.full_name.trim(),
+          line1: address.line1.trim(),
+          line2: address.line2?.trim() || '',
+          city: address.city.trim(),
+          state: address.state?.trim() || '',
+          postal_code: address.postal_code.trim(),
+          country: address.country.trim(),
+          phone: address.phone?.trim() || '',
+        },
+      }).unwrap();
+
+      // Navigate to confirmation only when backend confirms the order exists
+      navigate(`/checkout/confirmation/${order.id}`, {
+        state: { order },
+        replace: true,
+      });
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'data' in err) {
+        const errorData = (err as { data: Record<string, unknown> }).data;
+        if (typeof errorData === 'object' && errorData !== null) {
+          if ('detail' in errorData && typeof errorData.detail === 'string') {
+            setSubmissionError(errorData.detail);
+          } else if ('shipping_address' in errorData) {
+            const addrErrors = errorData.shipping_address as Record<string, string[]>;
+            const newFieldErrors: { [K in keyof ShippingAddress]?: string } = {};
+            Object.entries(addrErrors).forEach(([k, v]) => {
+              newFieldErrors[k as keyof ShippingAddress] = Array.isArray(v) ? v.join(' ') : String(v);
+            });
+            setFieldErrors(newFieldErrors);
+            setSubmissionError('Please correct the address errors indicated below.');
+          } else {
+            setSubmissionError('Checkout submission failed. Please verify your details.');
+          }
+        }
+      } else {
+        setSubmissionError('A network error occurred. Please try again.');
+      }
+    }
+  };
+
+  if (isCartLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 space-y-4">
+        <LoadingSpinner size="lg" />
+        <p className="text-sm text-gray-500">Preparing secure checkout...</p>
+      </div>
+    );
+  }
+
+  if (isCartError || !cart || cart.items.length === 0) {
+    return (
+      <div className="max-w-md mx-auto py-16 text-center space-y-4">
+        <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
+        <h2 className="text-2xl font-bold text-gray-900">Your Cart is Empty</h2>
+        <p className="text-sm text-gray-500">
+          You must have at least one valid item in your bag before proceeding to checkout.
+        </p>
+        <div className="pt-2">
+          <Link to="/products">
+            <Button variant="primary">Return to Catalog</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const hasUnavailableItems = cart.items.some(
+    (item) => !item.availability.available || item.quantity > item.availability.stock
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Checkout Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-gray-200">
+        <div className="flex items-center gap-3">
+          <Link
+            to="/cart"
+            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+            title="Back to cart"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
+              <Lock className="w-5 h-5 text-brand-600" />
+              <span>Secure Checkout</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500">
+              Complete your order with verified stock reservation
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {submissionError && (
+        <Alert type="error" title="Checkout Error">
+          {submissionError}
+        </Alert>
+      )}
+
+      {hasUnavailableItems && (
+        <Alert type="warning" title="Inventory Warning">
+          Some items in your cart exceed current stock or are unavailable. Please return to your{' '}
+          <Link to="/cart" className="font-semibold underline">
+            Shopping Cart
+          </Link>{' '}
+          to adjust quantities.
+        </Alert>
+      )}
+
+      <form onSubmit={handlePlaceOrder} noValidate>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Shipping Address */}
+          <div className="lg:col-span-7 space-y-6">
+            <ShippingAddressForm
+              address={address}
+              onChange={setAddress}
+              errors={fieldErrors}
+              disabled={isSubmitting}
+            />
+          </div>
+
+          {/* Right Column: Order Review & Submit */}
+          <div className="lg:col-span-5 space-y-4">
+            <CheckoutReview cart={cart} />
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={isSubmitting || hasUnavailableItems}
+              isLoading={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 shadow-md py-3 text-base"
+            >
+              <ShieldCheck className="w-5 h-5" />
+              <span>{isSubmitting ? 'Processing Transaction...' : 'Place Order'}</span>
+            </Button>
+
+            <p className="text-xs text-center text-gray-400">
+              By placing your order, you authorize the backend transactional reservation and checkout process.
+            </p>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};
