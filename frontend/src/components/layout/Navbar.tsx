@@ -16,6 +16,7 @@ import {
   selectIsAuthenticated,
 } from '@/store/slices/authSlice';
 import { useLogoutMutation } from '@/services/authApi';
+import { useGetCartQuery } from '@/services/cartApi';
 import { baseApi } from '@/services/baseApi';
 
 export const Navbar: React.FC = () => {
@@ -28,8 +29,12 @@ export const Navbar: React.FC = () => {
   const user = useAppSelector(selectCurrentUser);
   const [logoutUser, { isLoading: isLoggingOut }] = useLogoutMutation();
 
-  // In Phase 1 & 2, cart items count defaults to 0 until Phase 4 connects it
-  const cartItemCount = 0;
+  // Connect live cart count from server
+  const { data: cart } = useGetCartQuery(undefined, {
+    skip: !isAuthenticated,
+  });
+
+  const cartItemCount = cart?.total_units || 0;
 
   const handleLogout = async () => {
     try {
@@ -89,7 +94,10 @@ export const Navbar: React.FC = () => {
             >
               <ShoppingCart className="w-6 h-6" />
               {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                <span
+                  data-testid="cart-badge-count"
+                  className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse"
+                >
                   {cartItemCount > 99 ? '99+' : cartItemCount}
                 </span>
               )}

@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Check, AlertCircle, ShoppingCart } from 'lucide-react';
 import { useGetProductBySlugQuery } from '@/services/catalogApi';
+import { useAddItemMutation } from '@/services/cartApi';
+import { useAppSelector } from '@/store/hooks';
+import { selectIsAuthenticated } from '@/store/slices/authSlice';
 import type { ProductVariant } from '@/types/catalog';
 import { ProductImageGallery } from '@/components/catalog/ProductImageGallery';
 import { ProductVariantSelector } from '@/components/catalog/ProductVariantSelector';
@@ -12,6 +15,9 @@ import { Alert } from '@/components/ui/Alert';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   const {
     data: product,
@@ -22,14 +28,16 @@ export const ProductDetailPage: React.FC = () => {
     skip: !slug,
   });
 
+  const [addItemToCart, { isLoading: isAddingToCart }] = useAddItemMutation();
+
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   // Initialize selected variant once product loads
   useEffect(() => {
     if (product?.variants && product.variants.length > 0) {
-      // Default to first active & in-stock variant, or first active variant
       const defaultVar =
         product.variants.find((v) => v.is_active && v.stock > 0) ||
         product.variants.find((v) => v.is_active) ||
@@ -83,11 +91,36 @@ export const ProductDetailPage: React.FC = () => {
 
   const isAvailable = selectedVariant?.is_active && selectedVariant.stock > 0;
 
-  const handleAddToCart = () => {
-    // In Phase 3, this confirms variant selection and triggers feedback.
-    // In Phase 4, this connects to the real RTK Query cart endpoint.
-    setAddedNotice(true);
-    setTimeout(() => setAddedNotice(false), 2500);
+  const handleAddToCart = async () => {
+    if (!selectedVariant) return;
+
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+
+    setAddError(null);
+
+    try {
+      await addItemToCart({
+        variant_id: selectedVariant.id,
+        quantity,
+      }).unwrap();
+
+      setAddedNotice(true);
+      setTimeout(() => setAddedNotice(false), 4000);
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'data' in err) {
+        const errorData = (err as { data: Record<string, unknown> }).data;
+        setAddError(
+          typeof errorData.detail === 'string'
+            ? errorData.detail
+            : 'Unable to add item to cart.'
+        );
+      } else {
+        setAddError('Failed to connect to cart service.');
+      }
+    }
   };
 
   return (
@@ -178,12 +211,23 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Quantity and Add to Cart Section */}
           <div className="space-y-3 pt-4 border-t border-gray-200">
+            {addError && (
+              <Alert type="error" title="Could not add to bag">
+                {addError}
+              </Alert>
+            )}
+
             {addedNotice && (
-              <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">
-                <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
-                <span>
-                  Variant selected! Ready for cart integration in Phase 4.
-                </span>
+              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">
+                <div className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  <span>Added to your shopping cart!</span>
+                </div>
+                <Link to="/cart">
+                  <Button size="sm" variant="outline" className="text-xs bg-white">
+                    View Cart
+                  </Button>
+                </Link>
               </div>
             )}
 
@@ -191,7 +235,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
                 <button
                   type="button"
-                  disabled={quantity <= 1}
+                  disabled={quantity <= 1 || isAddingToCart}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
                   aria-label="Decrease quantity"
@@ -204,7 +248,9 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={
-                    !selectedVariant || quantity >= selectedVariant.stock
+                    !selectedVariant ||
+                    quantity >= selectedVariant.stock ||
+                    isAddingToCart
                   }
                   onClick={() => setQuantity((q) => q + 1)}
                   className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
@@ -217,12 +263,19 @@ export const ProductDetailPage: React.FC = () => {
               <Button
                 variant="primary"
                 size="lg"
-                disabled={!isAvailable}
+                disabled={!isAvailable || isAddingToCart}
+                isLoading={isAddingToCart}
                 onClick={handleAddToCart}
                 className="flex-1 flex items-center justify-center gap-2"
               >
                 <ShoppingCart className="w-5 h-5" />
-                <span>{isAvailable ? 'Add to Cart' : 'Currently Unavailable'}</span>
+                <span>
+                  {!isAuthenticated
+                    ? 'Sign In to Buy'
+                    : isAvailable
+                    ? 'Add to Cart'
+                    : 'Currently Unavailable'}
+                </span>
               </Button>
             </div>
 

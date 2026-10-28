@@ -5,6 +5,7 @@ import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { ProductListPage } from '@/pages/ProductListPage';
 import { ProductDetailPage } from '@/pages/ProductDetailPage';
+import { CartPage } from '@/pages/CartPage';
 import { AccountPlaceholderPage } from '@/pages/AccountPlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -26,6 +27,10 @@ export const router = createBrowserRouter([
       {
         path: 'products/:slug',
         element: <ProductDetailPage />,
+      },
+      {
+        path: 'cart',
+        element: <CartPage />,
       },
       // Guest-only routes
       {
