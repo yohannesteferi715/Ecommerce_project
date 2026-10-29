@@ -70,7 +70,7 @@ export const Navbar: React.FC = () => {
               <div className="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center shadow-sm">
                 <ShoppingBag className="w-5 h-5" />
               </div>
-              <span>ShopHub</span>
+              <span>YoSHop</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -80,6 +80,12 @@ export const Navbar: React.FC = () => {
               </NavLink>
               <NavLink to="/products" className={navLinkClasses}>
                 Products
+              </NavLink>
+              <NavLink to="/products?on_sale=true" className={navLinkClasses}>
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  Deals
+                </span>
               </NavLink>
             </nav>
           </div>
@@ -205,6 +211,13 @@ export const Navbar: React.FC = () => {
               className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
             >
               Products
+            </Link>
+            <Link
+              to="/products?on_sale=true"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50 font-semibold"
+            >
+              🔥 Hot Deals
             </Link>
             <Link
               to="/cart"

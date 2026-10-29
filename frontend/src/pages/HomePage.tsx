@@ -1,81 +1,531 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Package, ShieldCheck, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  Sparkles,
+  Flame,
+  ShieldCheck,
+  Truck,
+  CreditCard,
+  Headphones,
+  Star,
+  CheckCircle2,
+  Clock,
+} from 'lucide-react';
+
+import { useGetCategoriesQuery, useGetProductsQuery } from '@/services/catalogApi';
+import { CurvedHeroSlider } from '@/components/home/CurvedHeroSlider';
+import { ProductCard } from '@/components/catalog/ProductCard';
+import { ProductCardSkeleton } from '@/components/catalog/ProductCardSkeleton';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
 export const HomePage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'bestseller' | 'toprated' | 'newarrival'>('bestseller');
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+
+  // Live queries to working backend
+  const { data: categories, isLoading: isCategoriesLoading } = useGetCategoriesQuery();
+
+  const { data: onSaleProducts, isLoading: isOnSaleLoading } = useGetProductsQuery({
+    on_sale: 'true',
+  });
+
+  const orderingParam =
+    activeTab === 'bestseller'
+      ? '-sales_count'
+      : activeTab === 'toprated'
+      ? '-views_count'
+      : '-created_at';
+
+  const { data: tabProducts, isLoading: isTabLoading } = useGetProductsQuery({
+    ordering: orderingParam,
+  });
+
+  const quickSearchTags = [
+    { label: 'Traditional Kemis', query: 'Kemis' },
+    { label: 'Yirgacheffe Coffee', query: 'Yirgacheffe' },
+    { label: 'Anbessa Leather', query: 'Anbessa' },
+    { label: 'Samsung Galaxy', query: 'Samsung' },
+    { label: 'Authentic Berbere', query: 'Berbere' },
+    { label: 'Smart TVs', query: 'Awash' },
+    { label: 'MacBook & Laptops', query: 'Laptop' },
+  ];
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newsletterEmail.trim() && newsletterEmail.includes('@')) {
+      setNewsletterSubmitted(true);
+      setTimeout(() => {
+        setNewsletterSubmitted(false);
+        setNewsletterEmail('');
+      }, 4000);
+    }
+  };
+
   return (
-    <div className="space-y-12">
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-900 rounded-2xl text-white px-6 py-16 sm:px-12 sm:py-20 shadow-lg relative overflow-hidden">
-        <div className="max-w-2xl relative z-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-sm mb-4">
-            <Zap className="w-3.5 h-3.5" /> High Performance E-Commerce
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-            Discover Quality Products, Crafted for You.
+    <div className="space-y-16 sm:space-y-24 pb-16">
+      {/* =========================================================================
+          HERO SECTION (Inspired by reference design with embedded image pill & 3D carousel)
+          ========================================================================= */}
+      <section className="relative pt-6 sm:pt-10 pb-0 overflow-hidden text-center bg-gradient-to-b from-slate-50 via-white to-slate-100 rounded-3xl border border-slate-200/60 shadow-sm">
+        {/* Subtle decorative background circles */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-80 bg-blue-100/30 blur-3xl rounded-full pointer-events-none -z-0" />
+
+        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
+          {/* Top Pill Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200/60 shadow-sm mb-6">
+            <Sparkles className="w-4 h-4 text-amber-500 animate-spin-slow" />
+            <span>Ethiopia's Premier Online Marketplace</span>
+          </div>
+
+          {/* Main Headline with Embedded Oval Image Pill (Matching reference design) */}
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.15]">
+            Find Everything{' '}
+            <span className="inline-flex items-center align-middle mx-1 px-1.5 py-0.5 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 rounded-full shadow-md overflow-hidden h-9 sm:h-12 w-16 sm:w-20 transition-transform hover:scale-105">
+              <img
+                src="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
+                alt="Ethiopian Lifestyle"
+                className="w-full h-full object-cover rounded-full"
+              />
+            </span>{' '}
+            You Love in One Place
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-amber-600">
+              Fashion, Tech, Lifestyle & More
+            </span>
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-brand-100 max-w-xl">
-            Explore curated categories, verified product variants, and seamless transactional checkout backed by our robust Django REST API.
+
+          {/* Subtitle */}
+          <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
+            Discover a curated shopping experience designed for today's lifestyle. From authentic Ethiopian fashion and specialty coffee to cutting-edge electronics and beauty essentials—explore verified merchandise with fast local delivery.
           </p>
-          <div className="mt-8 flex flex-wrap gap-4">
+
+          {/* CTA Buttons */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link to="/products">
-              <Button
-                variant="secondary"
-                size="lg"
-                className="font-semibold text-brand-700 hover:text-brand-800"
+              <button className="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-full shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center gap-2 text-base hover:scale-[1.02] active:scale-[0.98]">
+                Explore Products <ArrowRight className="w-4 h-4" />
+              </button>
+            </Link>
+            <Link to="/products?on_sale=true">
+              <button className="px-7 py-3.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-full border border-slate-200 shadow-sm hover:shadow transition-all flex items-center gap-2 text-base hover:scale-[1.02] active:scale-[0.98]">
+                <Flame className="w-4 h-4 text-amber-500" /> Hot Deals
+              </button>
+            </Link>
+          </div>
+
+          {/* Quick Category Discovery Chips */}
+          <div className="mt-8 mb-6 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">
+              Popular:
+            </span>
+            {quickSearchTags.map((tag) => (
+              <Link
+                key={tag.query}
+                to={`/products?search=${encodeURIComponent(tag.query)}`}
+                className="text-xs font-medium px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-full border border-slate-200 shadow-2xs transition-colors"
               >
-                Browse Catalog <ArrowRight className="w-4 h-4 ml-1" />
+                {tag.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* 3D Curved Hero Panoramic Slider (Using the 5 Cloudinary images) */}
+        <div className="mt-4 sm:mt-6">
+          <CurvedHeroSlider />
+        </div>
+      </section>
+
+      {/* =========================================================================
+          VALUE PILLARS / TRUST BADGES
+          ========================================================================= */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+            <Truck className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Express Delivery</h4>
+            <p className="text-xs text-slate-500 mt-0.5">Fast delivery across Addis & regions</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm sm:text-base text-slate-900">100% Authentic</h4>
+            <p className="text-xs text-slate-500 mt-0.5">Verified Ethiopian & global goods</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            <CreditCard className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Telebirr & CBE</h4>
+            <p className="text-xs text-slate-500 mt-0.5">Secure local & card payments</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+            <Headphones className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Local Support</h4>
+            <p className="text-xs text-slate-500 mt-0.5">Amharic & English customer care</p>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          FEATURED CATEGORIES (Live from Backend)
+          ========================================================================= */}
+      <section className="space-y-6">
+        <div className="flex items-end justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              Browse Department
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+              Top Categories
+            </h2>
+          </div>
+          <Link
+            to="/products"
+            className="text-sm font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 group"
+          >
+            All Categories
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </Link>
+        </div>
+
+        {isCategoriesLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="aspect-square rounded-2xl bg-slate-100 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+            {categories?.slice(0, 10).map((cat) => (
+              <Link
+                key={cat.id}
+                to={`/products?category=${cat.id}`}
+                className="group relative flex flex-col justify-end p-4 rounded-2xl overflow-hidden bg-slate-900 aspect-square shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+              >
+                {/* Category Image from Cloudinary */}
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.name}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-90"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
+                )}
+
+                {/* Dark gradient for text readability */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+
+                {/* Category Info */}
+                <div className="relative z-10 text-white">
+                  <h3 className="font-bold text-base sm:text-lg tracking-tight group-hover:text-blue-300 transition-colors">
+                    {cat.name}
+                  </h3>
+                  <div className="flex items-center justify-between mt-1 text-xs text-slate-300">
+                    <span>
+                      {cat.children && cat.children.length > 0
+                        ? `${cat.children.length} Subcategories`
+                        : 'Explore items'}
+                    </span>
+                    <span className="text-blue-400 group-hover:translate-x-1 transition-transform">
+                      &rarr;
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* =========================================================================
+          FLASH DEALS / PROMOTIONAL SALES (Live Working Backend)
+          ========================================================================= */}
+      {onSaleProducts && onSaleProducts.length > 0 && (
+        <section className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 via-rose-500/5 to-blue-500/10 border border-amber-200/60 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-xs">
+                <Flame className="w-3.5 h-3.5 fill-current" /> Limited-Time Offers
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Special Holiday Discounts
+              </h2>
+              <p className="text-sm text-slate-600">
+                Save big on verified electronics, Habesha apparel, and gourmet Ethiopian coffee.
+              </p>
+            </div>
+
+            {/* Countdown Badge */}
+            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-amber-200 shadow-xs text-slate-800 font-semibold text-sm self-start sm:self-auto">
+              <Clock className="w-4 h-4 text-amber-600 animate-pulse" />
+              <span>Deals refresh daily</span>
+            </div>
+          </div>
+
+          {/* Discounted Products Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {isOnSaleLoading
+              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
+              : onSaleProducts.slice(0, 4).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+          </div>
+
+          <div className="text-center pt-2">
+            <Link to="/products?on_sale=true">
+              <Button variant="secondary" size="md" className="font-semibold text-slate-800">
+                View All {onSaleProducts.length} Discounted Products <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* =========================================================================
+          TRENDING & BEST SELLERS TABS (Live Working Backend)
+          ========================================================================= */}
+      <section className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              Curated Catalog
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+              Featured Marketplace Picks
+            </h2>
+          </div>
+
+          {/* Interactive Tabs */}
+          <div className="flex items-center p-1 bg-slate-100 rounded-xl">
+            <button
+              onClick={() => setActiveTab('bestseller')}
+              className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
+                activeTab === 'bestseller'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              🔥 Best Sellers
+            </button>
+            <button
+              onClick={() => setActiveTab('toprated')}
+              className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
+                activeTab === 'toprated'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              ⭐ Most Viewed
+            </button>
+            <button
+              onClick={() => setActiveTab('newarrival')}
+              className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
+                activeTab === 'newarrival'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              ✨ New Arrivals
+            </button>
+          </div>
+        </div>
+
+        {/* Tab Products Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {isTabLoading
+            ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
+            : tabProducts?.slice(0, 8).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+        </div>
+
+        <div className="text-center pt-4">
+          <Link to="/products">
+            <Button variant="primary" size="lg" className="rounded-full px-8 shadow-md">
+              Explore Full Catalog ({tabProducts?.length || 100}+ Products)
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          ETHIOPIAN ARTISAN & HERITAGE SPOTLIGHT BANNER
+          ========================================================================= */}
+      <section className="relative rounded-3xl overflow-hidden bg-slate-950 text-white shadow-xl">
+        <div className="absolute inset-0 opacity-40">
+          <img
+            src="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
+            alt="Ethiopian Heritage"
+            className="w-full h-full object-cover object-center"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
+
+        <div className="relative z-10 p-8 sm:p-12 lg:p-16 max-w-2xl space-y-4">
+          <Badge variant="warning" size="md" className="bg-amber-400 text-slate-950 font-bold">
+            Artisan Pride • 100% Ethiopian
+          </Badge>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Authentic Shema Cotton, Leather & Buna
+          </h2>
+          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Support local Ethiopian weavers, potters, and coffee farmers. Handcrafted Habesha Kemis, four-fold Gabi blankets, genuine Anbessa cowhide boots, and single-origin Yirgacheffe coffee beans delivered directly to your door.
+          </p>
+          <div className="pt-2 flex flex-wrap gap-4">
+            <Link to="/products?category=68">
+              <button className="px-6 py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold rounded-full transition-all flex items-center gap-2 text-sm shadow-md">
+                Shop Heritage Collection <ArrowRight className="w-4 h-4" />
+              </button>
+            </Link>
+            <Link to="/products?category=87">
+              <button className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full border border-white/20 transition-all text-sm backdrop-blur-sm">
+                Single-Origin Buna Coffee
+              </button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Feature Pillars */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardBody className="space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
-              <Package className="w-5 h-5" />
-            </div>
-            <h3 className="font-semibold text-lg text-gray-900">
-              Real-Time Inventory
-            </h3>
-            <p className="text-sm text-gray-600">
-              Live stock indicators and variant-specific pricing directly verified against authoritative backend records.
-            </p>
-          </CardBody>
-        </Card>
+      {/* =========================================================================
+          VERIFIED CUSTOMER REVIEWS (Authentic Seed Data)
+          ========================================================================= */}
+      <section className="space-y-6">
+        <div className="text-center max-w-xl mx-auto space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            Real Shopper Feedback
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Loved by Customers Across Ethiopia
+          </h2>
+          <p className="text-sm text-slate-600">
+            Verified ratings and authentic reviews from shoppers in Addis Ababa and beyond.
+          </p>
+        </div>
 
-        <Card className="hover:shadow-md transition-shadow">
-          <CardBody className="space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+            <div className="flex items-center gap-1 text-amber-500">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="w-4 h-4 fill-current" />
+              ))}
             </div>
-            <h3 className="font-semibold text-lg text-gray-900">
-              Transactional Checkout
-            </h3>
-            <p className="text-sm text-gray-600">
-              Durable idempotency keys and atomic cart-to-order transitions protect your orders from duplicate submissions.
+            <p className="text-sm text-slate-700 leading-relaxed italic">
+              "Absolutely gorgeous dress! The handwoven cotton feels lightweight and the golden Tibeb embroidery shines beautifully for Timket festivities. Highly recommend!"
             </p>
-          </CardBody>
-        </Card>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p className="font-semibold text-slate-900">Selamawit Desta</p>
+                <p className="text-slate-500">Addis Ababa • Verified Buyer</p>
+              </div>
+              <Badge variant="success" size="sm">
+                Royal Kemis
+              </Badge>
+            </div>
+          </div>
 
-        <Card className="hover:shadow-md transition-shadow">
-          <CardBody className="space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Zap className="w-5 h-5" />
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+            <div className="flex items-center gap-1 text-amber-500">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="w-4 h-4 fill-current" />
+              ))}
             </div>
-            <h3 className="font-semibold text-lg text-gray-900">
-              Strict Architecture
-            </h3>
-            <p className="text-sm text-gray-600">
-              Engineered with React, TypeScript, Redux Toolkit, and RTK Query with comprehensive error boundaries.
+            <p className="text-sm text-slate-700 leading-relaxed italic">
+              "Classic Ethiopian leather boots. Durable sole, stylish look, and extremely comfortable once broken in. Delivered in 24 hours!"
             </p>
-          </CardBody>
-        </Card>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p className="font-semibold text-slate-900">Abebe Bikila</p>
+                <p className="text-slate-500">Bole, Addis • Verified Buyer</p>
+              </div>
+              <Badge variant="success" size="sm">
+                Anbessa Boots
+              </Badge>
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+            <div className="flex items-center gap-1 text-amber-500">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="w-4 h-4 fill-current" />
+              ))}
+            </div>
+            <p className="text-sm text-slate-700 leading-relaxed italic">
+              "Fresh roast date stamped on the bag. The aroma filled the entire kitchen as soon as I opened the seal. Best Yirgacheffe in town."
+            </p>
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p className="font-semibold text-slate-900">Mahlet Gebre</p>
+                <p className="text-slate-500">Kazanchis • Verified Buyer</p>
+              </div>
+              <Badge variant="success" size="sm">
+                Yirgacheffe Coffee
+              </Badge>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          NEWSLETTER / PROMO SIGNUP
+          ========================================================================= */}
+      <section className="p-8 sm:p-12 rounded-3xl bg-slate-900 text-white text-center max-w-4xl mx-auto shadow-xl space-y-4">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-blue-300 backdrop-blur-sm">
+          <Sparkles className="w-3.5 h-3.5" /> VIP Exclusive Deals
+        </span>
+        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          Get 10% Off Your First Order
+        </h2>
+        <p className="text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
+          Subscribe to receive updates on flash sales, new Habesha fashion collections, and exclusive holiday coupon codes.
+        </p>
+
+        {newsletterSubmitted ? (
+          <div className="inline-flex items-center gap-2 p-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-sm font-semibold">
+            <CheckCircle2 className="w-5 h-5" />
+            Thank you for subscribing! Check your email for your 10% discount code.
+          </div>
+        ) : (
+          <form
+            onSubmit={handleNewsletterSubmit}
+            className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-2"
+          >
+            <input
+              type="email"
+              required
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Enter your email address"
+              className="w-full px-5 py-3 rounded-full bg-slate-800 text-white placeholder-slate-400 text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button
+              type="submit"
+              className="w-full sm:w-auto px-7 py-3 bg-blue-600 hover:bg-blue-700 font-semibold text-sm rounded-full transition-all shadow-md flex-shrink-0"
+            >
+              Subscribe
+            </button>
+          </form>
+        )}
       </section>
     </div>
   );

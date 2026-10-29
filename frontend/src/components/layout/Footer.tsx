@@ -56,12 +56,12 @@ export const Footer: React.FC = () => {
             <div className="w-6 h-6 rounded bg-brand-600 text-white flex items-center justify-center">
               <ShoppingBag className="w-3.5 h-3.5" />
             </div>
-            <span className="font-semibold text-sm text-gray-900">ShopHub</span>
-            <span className="text-xs text-gray-400">| E-Commerce Frontend</span>
+            <span className="font-semibold text-sm text-gray-900">YoSHop</span>
+            <span className="text-xs text-gray-400">| Ethiopian E-Commerce Marketplace</span>
           </div>
 
           <p className="text-xs text-gray-500 text-center sm:text-right">
-            &copy; {new Date().getFullYear()} ShopHub Inc. Connected to Django REST Framework backend.
+            &copy; {new Date().getFullYear()} YoSHop Inc. All rights reserved.
           </p>
         </div>
       </div>

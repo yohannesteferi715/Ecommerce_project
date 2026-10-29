@@ -158,23 +158,22 @@ class RefreshTokenView(APIView):
 
 
 class LogoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
 
     def post(self, request):
-        # B8 FIX: read cookie before building the response (delete_cookie only
-        # sets a header; it does not clear request.COOKIES).
-        # Also replaced bare except with specific TokenError catch.
+        # AllowAny ensures logout succeeds and deletes cookies even if
+        # the current access token is expired.
         refresh_token_str = request.COOKIES.get("refresh_token")
 
-        response = Response({"message": "Logged out"}, status=status.HTTP_200_OK)
-        response.delete_cookie("access_token", path="/")
-        response.delete_cookie("refresh_token", path="/")
+        response = Response({"message": "Logged out successfully"}, status=status.HTTP_200_OK)
+        response.delete_cookie("access_token", path="/", samesite="Lax")
+        response.delete_cookie("refresh_token", path="/", samesite="Lax")
 
         if refresh_token_str:
             try:
                 token = RefreshToken(refresh_token_str)
                 token.blacklist()
-            except TokenError:
+            except (TokenError, AttributeError):
                 pass
 
         return response

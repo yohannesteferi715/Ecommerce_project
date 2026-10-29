@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   useGetCategoriesQuery,
@@ -15,13 +15,31 @@ export const ProductListPage: React.FC = () => {
   // Read initial query params from URL
   const categoryParam = searchParams.get('category');
   const searchParam = searchParams.get('search');
+  const onSaleParam = searchParams.get('on_sale') as 'true' | 'false' | null;
   const orderingParam = searchParams.get('ordering') as ProductQueryParams['ordering'];
 
   const [filterParams, setFilterParams] = useState<ProductQueryParams>({
     category: categoryParam ? parseInt(categoryParam, 10) : undefined,
     search: searchParam || undefined,
     ordering: orderingParam || '-created_at',
+    on_sale: onSaleParam || undefined,
   });
+
+  // Keep state synchronized with URL search params changes
+  useEffect(() => {
+    const cat = searchParams.get('category');
+    const q = searchParams.get('search');
+    const sale = searchParams.get('on_sale') as 'true' | 'false' | null;
+    const ord = searchParams.get('ordering') as ProductQueryParams['ordering'];
+
+    setFilterParams((prev) => ({
+      ...prev,
+      category: cat ? parseInt(cat, 10) : undefined,
+      search: q || undefined,
+      on_sale: sale || undefined,
+      ordering: ord || prev.ordering || '-created_at',
+    }));
+  }, [searchParams]);
 
   const {
     data: categories = [],
