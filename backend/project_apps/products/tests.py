@@ -112,7 +112,7 @@ class SeedInitialRunTest(TestCase):
                 "SELECT attribute_id, value, COUNT(*) as cnt "
                 "FROM products_attributevalue "
                 "GROUP BY attribute_id, value "
-                "HAVING cnt > 1"
+                "HAVING COUNT(*) > 1"
             )
             duplicates = cursor.fetchall()
         self.assertEqual(duplicates, [], f"Duplicate AttributeValues found: {duplicates}")
@@ -196,7 +196,7 @@ class SeedInitialRunTest(TestCase):
                 "SELECT variant_id, attribute_id, value_id, COUNT(*) as cnt "
                 "FROM products_productvariantattribute "
                 "GROUP BY variant_id, attribute_id, value_id "
-                "HAVING cnt > 1"
+                "HAVING COUNT(*) > 1"
             )
             duplicates = cursor.fetchall()
         self.assertEqual(duplicates, [], f"Duplicate ProductVariantAttributes: {duplicates}")
