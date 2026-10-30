@@ -144,49 +144,61 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* SLEEK TRUST RIBBON (Lightweight inline strip, no heavy boxy cards) */}
-        <div className="py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-white border border-slate-200/70 shadow-2xs">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+        {/* ARTISTIC SLEEK TRUST RIBBON (Visually appealing purple-accented trust strip) */}
+        <div className="relative overflow-hidden py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 border border-purple-100/90 shadow-2xs hover:border-purple-200/90 transition-all">
+          {/* Subtle artistic top luminous ambient highlight */}
+          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent" />
+          <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-16 bg-purple-200/20 blur-xl rounded-full pointer-events-none" />
+
+          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-purple-100/80">
             {/* Express Delivery */}
-            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+            <div className="group flex items-center gap-3 py-1 sm:py-0 transition-transform duration-150">
+              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
                 <Truck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Express Delivery</h4>
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                  Express Delivery
+                </h4>
                 <p className="text-[11px] text-slate-500 truncate">Addis Ababa & regions</p>
               </div>
             </div>
 
             {/* 100% Authentic */}
-            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
+              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">100% Authentic</h4>
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                  100% Authentic
+                </h4>
                 <p className="text-[11px] text-slate-500 truncate">Verified quality products</p>
               </div>
             </div>
 
-            {/* Local Payments Supported (Generic as requested: avoids naming specific companies) */}
-            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+            {/* Local Payments Supported (Generic: avoids naming specific companies) */}
+            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
+              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Local Payments Supported</h4>
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                  Local Payments Supported
+                </h4>
                 <p className="text-[11px] text-slate-500 truncate">Mobile banking & cards</p>
               </div>
             </div>
 
             {/* Customer Care */}
-            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
+              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-violet-600 to-brand-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-violet-600/20 group-hover:scale-105 transition-transform duration-200">
                 <Headphones className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Local Support</h4>
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                  Local Support
+                </h4>
                 <p className="text-[11px] text-slate-500 truncate">Amharic & English care</p>
               </div>
             </div>
