@@ -21,6 +21,44 @@ import { useGetCartQuery } from '@/services/cartApi';
 import { useGetStoreBrandingQuery } from '@/services/catalogApi';
 import { baseApi } from '@/services/baseApi';
 
+/**
+ * Official Federal Democratic Republic of Ethiopia Flag Component
+ * Proper horizontal tricolor: Green (top), Yellow (middle), Red (bottom)
+ * with the central national emblem (blue disc + radiating yellow star).
+ */
+export const EthiopianFlag: React.FC<{ className?: string }> = ({
+  className = 'w-5 h-3.5',
+}) => (
+  <svg
+    viewBox="0 0 60 40"
+    className={className}
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    {/* Horizontal green stripe (top) */}
+    <rect width="60" height="13.333" fill="#078930" />
+    {/* Horizontal yellow stripe (middle) */}
+    <rect y="13.333" width="60" height="13.334" fill="#FCDD09" />
+    {/* Horizontal red stripe (bottom) */}
+    <rect y="26.667" width="60" height="13.333" fill="#DA121A" />
+    {/* Central blue disc */}
+    <circle cx="30" cy="20" r="8.2" fill="#0F47AF" />
+    {/* Radiating golden rays */}
+    <g stroke="#FCDD09" strokeWidth="0.9" strokeLinecap="round">
+      <line x1="31.29" y1="18.22" x2="34.47" y2="13.85" />
+      <line x1="32.09" y1="20.68" x2="37.23" y2="22.35" />
+      <line x1="30.00" y1="22.20" x2="30.00" y2="27.60" />
+      <line x1="27.91" y1="20.68" x2="22.77" y2="22.35" />
+      <line x1="28.71" y1="18.22" x2="25.53" y2="13.85" />
+    </g>
+    {/* 5-pointed golden star */}
+    <polygon
+      points="30.00,14.40 31.41,18.06 35.33,18.27 32.28,20.74 33.29,24.53 30.00,22.40 26.71,24.53 27.72,20.74 24.67,18.27 28.59,18.06"
+      fill="#FCDD09"
+    />
+  </svg>
+);
+
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -98,22 +136,14 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
 
-              {/* Understandable Ethiopian Country/Locale Indicator */}
+              {/* Proper Ethiopian Country Indicator (Official Flag + ET) */}
               <div
                 className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-100/80 transition-colors select-none"
-                title="Marketplace Region: Ethiopia • Currency: ETB"
-                aria-label="Ethiopia marketplace region, currency ETB"
+                title="Ethiopia (ET)"
+                aria-label="Ethiopia, ET"
               >
-                {/* Ethiopian Flag Tri-color Indicator */}
-                <span className="flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden shadow-2xs">
-                  <span className="w-1/3 h-full bg-emerald-600" />
-                  <span className="w-1/3 h-full bg-amber-400" />
-                  <span className="w-1/3 h-full bg-rose-600" />
-                </span>
+                <EthiopianFlag className="w-5 h-3.5 rounded-xs overflow-hidden shadow-2xs flex-shrink-0" />
                 <span className="font-bold text-slate-800 tracking-wide text-[11px]">ET</span>
-                <span className="text-[10px] text-slate-400 font-medium border-l border-slate-200 pl-1.5">
-                  ETB
-                </span>
               </div>
             </Link>
 
@@ -247,17 +277,13 @@ export const Navbar: React.FC = () => {
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-slate-100 space-y-2">
-            {/* Mobile Locale Pill */}
+            {/* Mobile Locale Pill (Official Ethiopian Flag + ET) */}
             <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl mb-2 text-xs font-medium text-slate-600">
               <span className="flex items-center gap-2">
-                <span className="flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden shadow-2xs">
-                  <span className="w-1/3 h-full bg-emerald-600" />
-                  <span className="w-1/3 h-full bg-amber-400" />
-                  <span className="w-1/3 h-full bg-rose-600" />
-                </span>
+                <EthiopianFlag className="w-5 h-3.5 rounded-xs overflow-hidden shadow-2xs flex-shrink-0" />
                 <span>Ethiopian Marketplace</span>
               </span>
-              <span className="font-bold text-slate-800">ET · ETB</span>
+              <span className="font-bold text-slate-800">ET</span>
             </div>
 
             <Link
