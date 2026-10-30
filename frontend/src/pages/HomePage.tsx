@@ -101,13 +101,8 @@ export const HomePage: React.FC = () => {
             </span>
           </h1>
 
-          {/* Supporting Description (17-18px desktop, line-height 1.6, centered, high contrast) */}
-          <p className="mt-5 text-[16px] sm:text-[17.5px] text-slate-600 max-w-2xl sm:max-w-3xl mx-auto font-normal leading-[1.6]">
-            Discover authentic Ethiopian products, specialty coffee, electronics, fashion, and everyday essentials—all in one convenient marketplace, with trusted sellers and fast local delivery.
-          </p>
-
           {/* CTA Buttons (Height 48-50px, typography 16-17px font-semibold, hover & focus states) */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link
               to="/products"
               className="h-12 sm:h-[50px] px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-[16px] sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
