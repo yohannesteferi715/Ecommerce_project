@@ -13,6 +13,17 @@ export const baseApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ['Auth', 'Category', 'Product', 'Cart', 'Order'],
+  tagTypes: [
+    'Auth',
+    'Category',
+    'Product',
+    'Cart',
+    'Order',
+    'User',
+    'Review',
+    'HeroBanner',
+    'StoreBranding',
+    'AdminStats',
+  ],
   endpoints: () => ({}),
 });

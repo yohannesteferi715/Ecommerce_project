@@ -67,6 +67,8 @@ class CategoryListCreateAPIView(ListCreateAPIView):
     ordering = ['name']
 
     def get_queryset(self):
+        if self.request.user and getattr(self.request.user, 'is_staff', False) and self.request.query_params.get('all') == 'true':
+            return Category.objects.all()
         # Returns top-level active categories only
         return Category.objects.filter(is_active=True, parent=None)
 
@@ -256,15 +258,24 @@ class AdminReviewListAPIView(ListAPIView):
 class AdminReviewApproveAPIView(APIView):
     permission_classes = [IsAdminUser]
 
-    def patch(self, request, pk):
+    def _handle_approval(self, request, pk):
         review = get_object_or_404(ProductReview, pk=pk)
-        serializer = ProductReviewSerializer(review, data=request.data, partial=True)
+        data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
+        if 'is_approved' not in data:
+            data['is_approved'] = True
+        serializer = ProductReviewSerializer(review, data=data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(
             {"message": "Review updated successfully", "review": serializer.data},
             status=status.HTTP_200_OK,
         )
+
+    def patch(self, request, pk):
+        return self._handle_approval(request, pk)
+
+    def post(self, request, pk):
+        return self._handle_approval(request, pk)
 
 
 # ---------------------------------------------------------------------------
@@ -316,7 +327,10 @@ class ProductListAPIView(ListAPIView):
     ordering = ['-created_at']
 
     def get_queryset(self):
-        queryset = Product.objects.filter(is_active=True)
+        if self.request.user and getattr(self.request.user, 'is_staff', False) and self.request.query_params.get('all') == 'true':
+            queryset = Product.objects.all()
+        else:
+            queryset = Product.objects.filter(is_active=True)
 
         # O4 / B5 FIX: price-range filter using DB aggregation, not Python iteration
         min_price = self.request.query_params.get('min_price')

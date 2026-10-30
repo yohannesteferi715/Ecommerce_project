@@ -7,6 +7,7 @@ export interface Category {
   sort_order: number;
   is_active: boolean;
   featured: boolean;
+  parent?: number | null;
   children?: Category[];
 }
 

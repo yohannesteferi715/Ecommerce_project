@@ -36,7 +36,12 @@ from project_apps.orders.exceptions import (
     ProductUnavailable,
 )
 from project_apps.orders.models import Order
-from project_apps.orders.services import cancel_order, checkout_cart
+from project_apps.orders.services import (
+    cancel_order,
+    checkout_cart,
+    transition_order_status,
+    transition_fulfillment_status,
+)
 
 
 def _error(exc: Exception, http_status: int) -> Response:
@@ -90,11 +95,18 @@ class OrderListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        orders = (
-            Order.objects.filter(user=request.user)
-            .annotate(item_count=Count("items"))
-            .order_by("-created_at")
-        )
+        if request.user.is_staff:
+            orders = (
+                Order.objects.all()
+                .annotate(item_count=Count("items"))
+                .order_by("-created_at")
+            )
+        else:
+            orders = (
+                Order.objects.filter(user=request.user)
+                .annotate(item_count=Count("items"))
+                .order_by("-created_at")
+            )
         return Response(
             OrderListSerializer(orders, many=True).data,
             status=status.HTTP_200_OK,
@@ -106,17 +118,38 @@ class OrderDetailView(APIView):
 
     def get(self, request, pk):
         try:
-            order = (
-                Order.objects.select_related("user")
-                .prefetch_related("items")
-                .get(pk=pk, user=request.user)
-            )
+            qs = Order.objects.select_related("user").prefetch_related("items")
+            if request.user.is_staff:
+                order = qs.get(pk=pk)
+            else:
+                order = qs.get(pk=pk, user=request.user)
         except (Order.DoesNotExist, ValueError):
             return Response(
                 {"detail": "Order not found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
         return Response(OrderDetailSerializer(order).data, status=status.HTTP_200_OK)
+
+
+class OrderStatusTransitionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        if not request.user.is_staff:
+            return Response({"detail": "Admin permission required."}, status=status.HTTP_403_FORBIDDEN)
+        status_val = request.data.get("status")
+        fulfillment_val = request.data.get("fulfillment_status")
+        try:
+            order = None
+            if status_val:
+                order = transition_order_status(order_id=pk, user=request.user, new_status=status_val)
+            if fulfillment_val:
+                order = transition_fulfillment_status(order_id=pk, user=request.user, new_status=fulfillment_val)
+            if not order:
+                order = Order.objects.get(pk=pk)
+            return Response(OrderDetailSerializer(order).data, status=status.HTTP_200_OK)
+        except (OrderNotFound, InvalidTransition, OrderError) as exc:
+            return _error(exc, status.HTTP_400_BAD_REQUEST)
 
 
 class OrderCancelView(APIView):

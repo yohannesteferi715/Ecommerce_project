@@ -63,6 +63,8 @@ class LoginView(APIView):
                 "user": {
                     "email": user.email,
                     "full_name": user.full_name,
+                    "is_staff": user.is_staff,
+                    "is_superuser": user.is_superuser,
                 },
             },
             status=status.HTTP_200_OK,
@@ -91,7 +93,34 @@ class CurrentUserView(APIView):
 
     def get(self, request):
         user = request.user
-        return Response({"email": user.email, "full_name": user.full_name})
+        return Response({
+            "email": user.email,
+            "full_name": user.full_name,
+            "is_staff": user.is_staff,
+            "is_superuser": user.is_superuser,
+        })
+
+
+class AdminUserListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if not request.user.is_staff:
+            return Response({"detail": "Admin permission required."}, status=status.HTTP_403_FORBIDDEN)
+        users = CustomUser.objects.all().order_by("-id")
+        data = [
+            {
+                "id": u.id,
+                "email": u.email,
+                "full_name": u.full_name,
+                "is_active": u.is_active,
+                "is_staff": u.is_staff,
+                "is_superuser": u.is_superuser,
+                "last_login": u.last_login,
+            }
+            for u in users
+        ]
+        return Response(data, status=status.HTTP_200_OK)
 
 
 class RefreshTokenView(APIView):

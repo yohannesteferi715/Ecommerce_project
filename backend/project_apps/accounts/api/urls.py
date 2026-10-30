@@ -1,5 +1,5 @@
 from django.urls import path, include
-from .views import UserRegistrationView, LoginView, LogoutView, RefreshTokenView, CurrentUserView
+from .views import UserRegistrationView, LoginView, LogoutView, RefreshTokenView, CurrentUserView, AdminUserListView
 from .oauth_views import GoogleLogin, OAuthSuccessView, OAuthCurrentUserView
 
 urlpatterns = [
@@ -9,6 +9,7 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(), name='logout'),
     path('refresh_token/', RefreshTokenView.as_view(), name='refreshtoken'),
     path('current_user/', CurrentUserView.as_view(), name='current_user'),
+    path('admin/users/', AdminUserListView.as_view(), name='admin_user_list'),
 
     # DJ-Rest-Auth endpoints
     path('dj-rest-auth/', include('dj_rest_auth.urls')),
