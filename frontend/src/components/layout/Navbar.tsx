@@ -65,12 +65,18 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center gap-8">
             <Link
               to="/"
-              className="flex items-center gap-2.5 font-bold text-xl text-gray-900 tracking-tight"
+              className="flex items-center gap-2.5 font-extrabold text-xl text-slate-900 tracking-tight group"
             >
-              <div className="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center shadow-sm">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-xs">
                 <ShoppingBag className="w-5 h-5" />
               </div>
-              <span>YoSHop</span>
+              <div className="flex items-center">
+                <span className="text-xl font-black text-slate-900 tracking-tight">Yo</span>
+                <span className="text-xl font-black text-brand-600 tracking-tight">Shop</span>
+                <span className="text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-200/60 rounded px-1.5 py-0.5 ml-1.5 uppercase tracking-wider">
+                  ET
+                </span>
+              </div>
             </Link>
 
             {/* Desktop Navigation */}
@@ -83,7 +89,7 @@ export const Navbar: React.FC = () => {
               </NavLink>
               <NavLink to="/products?on_sale=true" className={navLinkClasses}>
                 <span className="flex items-center gap-1.5">
-                  <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  <span className="inline-block w-2 h-2 rounded-full bg-rose-500" />
                   Deals
                 </span>
               </NavLink>
@@ -102,7 +108,7 @@ export const Navbar: React.FC = () => {
               {cartItemCount > 0 && (
                 <span
                   data-testid="cart-badge-count"
-                  className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse"
+                  className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-xs"
                 >
                   {cartItemCount > 99 ? '99+' : cartItemCount}
                 </span>
@@ -215,9 +221,10 @@ export const Navbar: React.FC = () => {
             <Link
               to="/products?on_sale=true"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50 font-semibold"
+              className="flex items-center justify-between px-3 py-2 rounded-md text-base font-semibold text-rose-600 hover:bg-rose-50"
             >
-              🔥 Hot Deals
+              <span>Special Deals</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Sale</span>
             </Link>
             <Link
               to="/cart"

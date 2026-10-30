@@ -85,10 +85,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           {/* Pricing & CTA */}
-          <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+          <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between">
             {renderPrice()}
-            <span className="text-xs font-semibold text-brand-600 group-hover:underline">
-              Select &rarr;
+            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+              View Item
             </span>
           </div>
         </div>

@@ -1,88 +1,108 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Play, Pause } from 'lucide-react';
 
-interface SlideItem {
+export interface SlideItem {
   id: string;
   title: string;
   subtitle: string;
   targetUrl: string;
   imageUrl: string;
-  accentColor: string;
+  accentGlow: string;
   tag: string;
+  priceNote: string;
 }
 
+// 5 User-provided Cloudinary images optimized with dynamic delivery parameters:
+// f_auto (AVIF/WebP), q_auto (smart compression), w_1000 (bandwidth optimization down from 4.5MB to ~150KB)
 export const SLIDES_DATA: SlideItem[] = [
   {
     id: 'heritage',
     title: 'Habesha Heritage',
-    subtitle: 'Handwoven Shema Cotton & Tibeb',
+    subtitle: 'Handwoven Shema Cotton & Golden Tibeb',
     targetUrl: '/products?category=68',
-    imageUrl: 'https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp',
-    accentColor: 'from-amber-600/90 to-amber-950/90',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp',
+    accentGlow: 'rgba(217, 119, 6, 0.25)', // warm amber
     tag: 'Cultural Heritage',
+    priceNote: 'From ETB 2,400',
   },
   {
     id: 'footwear',
     title: 'Artisan Footwear',
-    subtitle: 'Full-Grain Leather & Boots',
+    subtitle: 'Full-Grain Handcrafted Leather & Boots',
     targetUrl: '/products?category=71',
-    imageUrl: 'https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285941/daniel-norris-ZN_86cZrSN0-unsplash.webp',
-    accentColor: 'from-emerald-700/90 to-emerald-950/90',
-    tag: 'Handcrafted',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285941/daniel-norris-ZN_86cZrSN0-unsplash.webp',
+    accentGlow: 'rgba(16, 185, 129, 0.25)', // emerald
+    tag: 'Authentic Leather',
+    priceNote: 'From ETB 3,200',
   },
   {
     id: 'fashion',
     title: 'Modern Fashion',
-    subtitle: 'Dresses, Chinos & Casual Wear',
+    subtitle: 'Contemporary Dresses, Chinos & Casuals',
     targetUrl: '/products?category=58',
-    imageUrl: 'https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285939/ola-szkolda-14P-6ySPm2Q-unsplash.webp',
-    accentColor: 'from-rose-600/90 to-rose-950/90',
-    tag: 'Trending Now',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285939/ola-szkolda-14P-6ySPm2Q-unsplash.webp',
+    accentGlow: 'rgba(244, 63, 94, 0.25)', // rose
+    tag: 'Trending Styles',
+    priceNote: 'From ETB 1,150',
   },
   {
     id: 'audio',
     title: 'Audio & Gadgets',
-    subtitle: 'Noise-Canceling & Hi-Fi Sound',
+    subtitle: 'Studio Headphones & Hi-Fi Wireless Gear',
     targetUrl: '/products?category=60',
-    imageUrl: 'https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285938/anas-cherur-4viKUnEGTq4-unsplash.webp',
-    accentColor: 'from-blue-600/90 to-blue-950/90',
-    tag: 'Top Electronics',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285938/anas-cherur-4viKUnEGTq4-unsplash.webp',
+    accentGlow: 'rgba(59, 130, 246, 0.25)', // blue
+    tag: 'Audio Precision',
+    priceNote: 'From ETB 1,800',
   },
   {
     id: 'tech',
     title: 'Tech & Workspaces',
-    subtitle: 'Laptops, SSDs & Office Gear',
+    subtitle: 'Laptops, High-Speed SSDs & Office Gear',
     targetUrl: '/products?category=61',
-    imageUrl: 'https://res.cloudinary.com/dheg0kjs0/image/upload/v1793285935/firmbee-com-2mc2B5iX6as-unsplash.webp',
-    accentColor: 'from-indigo-700/90 to-indigo-950/90',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285935/firmbee-com-2mc2B5iX6as-unsplash.webp',
+    accentGlow: 'rgba(99, 102, 241, 0.25)', // indigo
     tag: 'Productivity',
+    priceNote: 'From ETB 4,500',
   },
 ];
 
 export const CurvedHeroSlider: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(2);
-  const [isPaused, setIsPaused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  // Auto-advance slider every 4.5 seconds when not hovered
+  // Preload all 5 images on mount for instantaneous, zero-delay transitions
   useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % SLIDES_DATA.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [isPaused]);
+    SLIDES_DATA.forEach((slide) => {
+      const img = new Image();
+      img.src = slide.imageUrl;
+    });
+  }, []);
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? SLIDES_DATA.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % SLIDES_DATA.length);
-  };
+  }, []);
 
-  // Touch swipe support for mobile
+  const handlePrev = useCallback(() => {
+    setActiveIndex((prev) => (prev === 0 ? SLIDES_DATA.length - 1 : prev - 1));
+  }, []);
+
+  // Smooth auto-advance timer
+  useEffect(() => {
+    if (!isPlaying || isHovered) return;
+    const interval = setInterval(handleNext, 4500);
+    return () => clearInterval(interval);
+  }, [isPlaying, isHovered, handleNext]);
+
+  // Mobile swipe gestures
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
@@ -97,81 +117,146 @@ export const CurvedHeroSlider: React.FC = () => {
     touchStartX.current = null;
   };
 
+  const currentSlide = SLIDES_DATA[activeIndex];
+
   return (
     <div
       className="relative w-full"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 3D Curved Filmstrip Frame */}
-      <div className="relative w-full overflow-hidden bg-slate-950 rounded-t-[32px] sm:rounded-t-[48px] lg:rounded-t-[64px] border-t-4 border-slate-900 shadow-2xl pt-6 sm:pt-8 pb-8 sm:pb-12 px-3 sm:px-6 lg:px-8">
-        {/* Subtle curved top aesthetic overlay */}
-        <div className="absolute top-0 inset-x-0 h-4 bg-gradient-to-b from-black/40 to-transparent pointer-events-none z-20" />
+      {/* Dynamic ambient background glow matching active slide */}
+      <div
+        className="absolute inset-0 -top-8 blur-3xl pointer-events-none transition-all duration-700 opacity-60 rounded-full"
+        style={{ background: currentSlide.accentGlow }}
+      />
 
-        {/* Carousel Cards Track */}
-        <div className="relative flex items-center justify-center gap-2 sm:gap-4 lg:gap-6 py-2 overflow-visible">
+      {/* Panoramic Curved Container with Arch Horizon */}
+      <div className="relative w-full overflow-hidden bg-slate-950 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] border-t border-slate-800/80 shadow-2xl pt-6 sm:pt-8 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8">
+        {/* Subtle curved rim highlight */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+
+        {/* Category Navigation Pills (Fast option for jumping directly to any slide) */}
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 overflow-x-auto no-scrollbar py-1">
           {SLIDES_DATA.map((slide, idx) => {
-            const isCenter = idx === activeIndex;
-            const diff = (idx - activeIndex + SLIDES_DATA.length) % SLIDES_DATA.length;
-            const isNeighbor = diff === 1 || diff === SLIDES_DATA.length - 1;
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                className={`text-xs sm:text-sm font-medium px-3 sm:px-4 py-1.5 rounded-full whitespace-nowrap transition-all duration-300 ${
+                  isActive
+                    ? 'bg-white text-slate-950 shadow-md font-semibold scale-105'
+                    : 'bg-white/10 text-slate-300 hover:bg-white/15 hover:text-white border border-white/5'
+                }`}
+              >
+                {slide.title}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 60FPS Hardware-Accelerated Panoramic Stage */}
+        <div className="relative w-full max-w-5xl mx-auto h-[380px] sm:h-[440px] md:h-[480px] flex items-center justify-center">
+          {SLIDES_DATA.map((slide, idx) => {
+            // Calculate relative offset: 0 = center, 1 = right, -1 = left, etc.
+            let offset = idx - activeIndex;
+            if (offset < -2) offset += SLIDES_DATA.length;
+            if (offset > 2) offset -= SLIDES_DATA.length;
+
+            const isCenter = offset === 0;
+            const isLeft = offset === -1;
+            const isRight = offset === 1;
+            const isVisible = isCenter || isLeft || isRight;
+
+            // Compute hardware-accelerated transform without layout reflow
+            let transformStyle = 'translate3d(0, 0, 0) scale(0.85)';
+            let opacity = 0;
+            let zIndex = 0;
+            let pointerEvents: 'auto' | 'none' = 'none';
+
+            if (isCenter) {
+              transformStyle = 'translate3d(0, 0, 0) scale(1)';
+              opacity = 1;
+              zIndex = 30;
+              pointerEvents = 'auto';
+            } else if (isLeft) {
+              transformStyle = 'translate3d(-65%, 0, 0) scale(0.88)';
+              opacity = 0.5;
+              zIndex = 20;
+              pointerEvents = 'auto';
+            } else if (isRight) {
+              transformStyle = 'translate3d(65%, 0, 0) scale(0.88)';
+              opacity = 0.5;
+              zIndex = 20;
+              pointerEvents = 'auto';
+            }
 
             return (
               <div
                 key={slide.id}
-                onClick={() => setActiveIndex(idx)}
-                className={`relative cursor-pointer transition-all duration-500 ease-out select-none rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex-shrink-0 group ${
-                  isCenter
-                    ? 'w-64 sm:w-80 lg:w-96 h-80 sm:h-[400px] lg:h-[460px] scale-100 z-20 ring-2 ring-white/30 shadow-blue-500/10'
-                    : isNeighbor
-                    ? 'hidden md:block md:w-56 lg:w-72 h-72 sm:h-[350px] lg:h-[410px] scale-95 opacity-80 z-10 hover:opacity-100'
-                    : 'hidden lg:block lg:w-56 h-[320px] lg:h-[360px] scale-90 opacity-50 z-0 hover:opacity-80'
+                onClick={() => {
+                  if (!isCenter) setActiveIndex(idx);
+                }}
+                style={{
+                  transform: transformStyle,
+                  opacity: isVisible ? opacity : 0,
+                  zIndex,
+                  pointerEvents,
+                  willChange: 'transform, opacity',
+                  transition: 'transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 450ms ease',
+                }}
+                className={`absolute w-[290px] sm:w-[380px] md:w-[440px] lg:w-[480px] h-[360px] sm:h-[420px] md:h-[460px] rounded-3xl overflow-hidden shadow-2xl select-none cursor-pointer ${
+                  isCenter ? 'ring-1 ring-white/20' : 'hover:opacity-75'
                 }`}
               >
-                {/* Image */}
+                {/* Background Image with optimized loading */}
                 <img
                   src={slide.imageUrl}
                   alt={slide.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className="w-full h-full object-cover object-center"
                 />
 
-                {/* Dark Vignette / Gradient Overlay */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t ${slide.accentColor} transition-opacity duration-300 ${
-                    isCenter ? 'opacity-70 group-hover:opacity-80' : 'opacity-85'
-                  }`}
-                />
+                {/* Dark Vignette & Color Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
 
-                {/* Tag Pill */}
-                <div className="absolute top-3 sm:top-4 left-3 sm:left-4 z-10">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/40 text-white backdrop-blur-md border border-white/20">
-                    <Sparkles className="w-3 h-3 text-amber-300" />
+                {/* Top Badge */}
+                <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/50 text-white backdrop-blur-md border border-white/15 shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     {slide.tag}
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 text-slate-200 backdrop-blur-md border border-white/10">
+                    {slide.priceNote}
                   </span>
                 </div>
 
-                {/* Content Overlay */}
-                <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 z-10 flex flex-col justify-end text-white">
-                  <h3 className="font-bold text-xl sm:text-2xl tracking-tight leading-tight drop-shadow-md">
+                {/* Bottom Content Card */}
+                <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 text-white flex flex-col justify-end">
+                  <h3 className="font-bold text-xl sm:text-2xl lg:text-3xl tracking-tight leading-snug drop-shadow-sm">
                     {slide.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-200 mt-1 line-clamp-1 drop-shadow">
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-1">
                     {slide.subtitle}
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
                     <Link
                       to={slide.targetUrl}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-white text-slate-900 px-4 py-2 rounded-full hover:bg-brand-50 hover:text-brand-700 transition-all shadow-md group/btn"
+                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-900 px-4 sm:px-5 py-2.5 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-[0.98]"
                     >
-                      Shop Category
-                      <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                      Shop Collection
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-900" />
                     </Link>
-                    <span className="text-[11px] font-medium text-slate-300/80">
-                      Explore 80+ items
+
+                    <span className="text-xs text-slate-400 font-medium">
+                      Verified Ethiopian Catalog
                     </span>
                   </div>
                 </div>
@@ -180,36 +265,62 @@ export const CurvedHeroSlider: React.FC = () => {
           })}
         </div>
 
-        {/* Prev / Next Navigation Arrows */}
-        <button
-          onClick={handlePrev}
-          aria-label="Previous Slide"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95"
-        >
-          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-        <button
-          onClick={handleNext}
-          aria-label="Next Slide"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95"
-        >
-          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
+        {/* Carousel Navigation Controls */}
+        <div className="relative flex items-center justify-between max-w-5xl mx-auto mt-6 z-30 px-2 sm:px-4">
+          {/* Prev Arrow */}
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous Slide"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30 text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all shadow-md hover:scale-105 active:scale-95"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-        {/* Pill Pagination Indicators (As seen in the screenshot) */}
-        <div className="flex items-center justify-center gap-2 mt-6 sm:mt-8 z-30 relative">
-          {SLIDES_DATA.map((_, idx) => (
+          {/* Center Pill Indicators & Play/Pause */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              {SLIDES_DATA.map((_, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? 'w-7 sm:w-9 bg-white shadow-sm'
+                        : 'w-2 sm:w-2.5 bg-white/30 hover:bg-white/50'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
             <button
-              key={idx}
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                idx === activeIndex
-                  ? 'w-10 bg-blue-500 shadow-sm shadow-blue-500/50'
-                  : 'w-2.5 bg-slate-700 hover:bg-slate-500'
-              }`}
-            />
-          ))}
+              type="button"
+              onClick={() => setIsPlaying(!isPlaying)}
+              aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+              className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              {isPlaying ? (
+                <Pause className="w-3.5 h-3.5" />
+              ) : (
+                <Play className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+
+          {/* Next Arrow */}
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next Slide"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30 text-white backdrop-blur-md border border-white/15 flex items-center justify-center transition-all shadow-md hover:scale-105 active:scale-95"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </div>
     </div>

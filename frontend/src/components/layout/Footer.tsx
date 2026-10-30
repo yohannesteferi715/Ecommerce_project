@@ -53,10 +53,16 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded bg-brand-600 text-white flex items-center justify-center">
-              <ShoppingBag className="w-3.5 h-3.5" />
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-xs">
+              <ShoppingBag className="w-4 h-4" />
             </div>
-            <span className="font-semibold text-sm text-gray-900">YoSHop</span>
+            <div className="flex items-center">
+              <span className="font-extrabold text-sm text-gray-900 tracking-tight">Yo</span>
+              <span className="font-extrabold text-sm text-brand-600 tracking-tight">Shop</span>
+              <span className="text-[9px] font-bold text-brand-700 bg-brand-50 border border-brand-200/60 rounded px-1 ml-1 uppercase">
+                ET
+              </span>
+            </div>
             <span className="text-xs text-gray-400">| Ethiopian E-Commerce Marketplace</span>
           </div>
 
