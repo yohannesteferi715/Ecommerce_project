@@ -311,8 +311,9 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
 class HeroBannerSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source='category.name', read_only=True)
     category_slug = serializers.CharField(source='category.slug', read_only=True)
-    image_url = serializers.CharField(source='effective_image_url', read_only=True)
     target_url = serializers.CharField(read_only=True)
+    image = serializers.ImageField(required=False, allow_null=True)
+    image_url = serializers.CharField(required=False, allow_blank=True)
 
     class Meta:
         model = HeroBanner
@@ -335,4 +336,9 @@ class HeroBannerSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['image_url'] = instance.effective_image_url
+        return data
 

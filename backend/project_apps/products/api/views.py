@@ -2,6 +2,8 @@ from django.db.models import F, Min, Max, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+import cloudinary.uploader
+
 from django_filters.rest_framework import  DjangoFilterBackend  # B2 FIX: was missing
 
 from rest_framework import filters, status
@@ -14,6 +16,7 @@ from rest_framework.generics import (
     RetrieveUpdateDestroyAPIView,
     UpdateAPIView,
 )
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -401,12 +404,18 @@ class ProductDeleteAPIView(DestroyAPIView):
 
 class HeroBannerListCreateAPIView(ListCreateAPIView):
     """List active hero banners for homepage or create a new banner (Admin only)"""
-    queryset = HeroBanner.objects.filter(is_active=True).select_related('category')
     serializer_class = HeroBannerSerializer
     permission_classes = [IsAdminOrReadOnly]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = [filters.OrderingFilter]
     ordering_fields = ['sort_order', 'created_at']
     ordering = ['sort_order', 'id']
+
+    def get_queryset(self):
+        # Admins can pass ?all=true to view both active and inactive banners
+        if self.request.user and self.request.user.is_staff and self.request.query_params.get('all') == 'true':
+            return HeroBanner.objects.all().select_related('category')
+        return HeroBanner.objects.filter(is_active=True).select_related('category')
 
 
 class HeroBannerDetailAPIView(RetrieveUpdateDestroyAPIView):
@@ -414,4 +423,56 @@ class HeroBannerDetailAPIView(RetrieveUpdateDestroyAPIView):
     queryset = HeroBanner.objects.all().select_related('category')
     serializer_class = HeroBannerSerializer
     permission_classes = [IsAdminOrReadOnly]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+
+class HeroBannerPhotoUploadAPIView(APIView):
+    """
+    Dedicated Admin endpoint to upload/replace a hero banner photo directly to Cloudinary.
+    - POST /api/products/hero-banners/<pk>/upload-photo/ (updates banner pk image_url)
+    - POST /api/products/hero-banners/upload-photo/ (standalone photo upload to Cloudinary)
+    """
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, pk=None):
+        photo_file = request.FILES.get('photo') or request.FILES.get('image') or request.FILES.get('file')
+        if not photo_file:
+            return Response(
+                {"error": "No image file provided. Send file in 'photo' or 'image' field."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            upload_result = cloudinary.uploader.upload(
+                photo_file,
+                folder="Home_page_slider_images",
+                resource_type="image",
+            )
+            secure_url = upload_result.get("secure_url")
+            public_id = upload_result.get("public_id")
+
+            banner = None
+            if pk:
+                banner = get_object_or_404(HeroBanner, pk=pk)
+                banner.image_url = secure_url
+                banner.save(update_fields=['image_url', 'updated_at'])
+
+            return Response(
+                {
+                    "message": "Banner photo uploaded to Cloudinary successfully",
+                    "secure_url": secure_url,
+                    "public_id": public_id,
+                    "banner_id": banner.id if banner else None,
+                    "banner_title": banner.title if banner else None,
+                    "target_url": banner.target_url if banner else None,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Cloudinary upload failed: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 

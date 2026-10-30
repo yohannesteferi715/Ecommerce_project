@@ -30,6 +30,7 @@ from project_apps.products.api.views import (
     AdminReviewListAPIView,
     HeroBannerDetailAPIView,
     HeroBannerListCreateAPIView,
+    HeroBannerPhotoUploadAPIView,
 )
 
 app_name = 'products'
@@ -38,6 +39,8 @@ urlpatterns = [
     # Hero Banner URLs
     path('hero-banners/', HeroBannerListCreateAPIView.as_view(), name='hero-banner-list'),
     path('hero-banners/<int:pk>/', HeroBannerDetailAPIView.as_view(), name='hero-banner-detail'),
+    path('hero-banners/upload-photo/', HeroBannerPhotoUploadAPIView.as_view(), name='hero-banner-upload-photo'),
+    path('hero-banners/<int:pk>/upload-photo/', HeroBannerPhotoUploadAPIView.as_view(), name='hero-banner-update-photo'),
 
     # Category URLs
     path('categories/', CategoryListCreateAPIView.as_view(), name='category-list'),

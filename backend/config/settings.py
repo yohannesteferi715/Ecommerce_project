@@ -36,7 +36,7 @@ SECRET_KEY = config('DJANGO_SECRET_KEY', default="django-insecure-7=k*+6bpu%@0a%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver", "web"]
 
 # Application definition
 

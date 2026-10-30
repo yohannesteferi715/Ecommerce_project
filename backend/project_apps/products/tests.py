@@ -9,8 +9,12 @@ Run with:
 
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
+from rest_framework.test import APIClient
+
+User = get_user_model()
 
 from project_apps.products.models import (
     Attribute,
@@ -20,6 +24,7 @@ from project_apps.products.models import (
     ProductVariant,
     ProductVariantAttribute,
     Tag,
+    HeroBanner,
 )
 from project_apps.products.management.commands.seed_products import (
     ATTRIBUTES,
@@ -367,3 +372,103 @@ class SeedDryRunTest(TestCase):
         _run_seed(dry_run=True, verbosity=0)
         # Real data must be untouched after dry-run
         self.assertEqual(Product.objects.count(), product_count)
+
+
+class HeroBannerApiTest(TestCase):
+    """Verify HeroBanner endpoints and admin permission controls."""
+
+    def setUp(self):
+        self.category = Category.objects.create(name="Traditional Habesha Wear", slug="traditional-habesha-wear")
+        self.banner = HeroBanner.objects.create(
+            title="Habesha Heritage",
+            subtitle="Handwoven Shema Cotton",
+            tag="Cultural",
+            price_note="From ETB 2,400",
+            image_url="https://res.cloudinary.com/dheg0kjs0/image/upload/sample.webp",
+            category=self.category,
+            sort_order=1,
+            is_active=True,
+        )
+        self.admin_user = User.objects.create_user(
+            email="admin@yoshop.et",
+            full_name="Admin User",
+            password="AdminPassword123!",
+            is_staff=True,
+        )
+        self.regular_user = User.objects.create_user(
+            email="shopper@yoshop.et",
+            full_name="Shopper User",
+            password="ShopperPassword123!",
+            is_staff=False,
+        )
+        self.client = APIClient()
+
+    def test_anonymous_user_can_list_hero_banners(self):
+        resp = self.client.get('/api/products/hero-banners/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.data), 1)
+        self.assertEqual(resp.data[0]['title'], "Habesha Heritage")
+        self.assertEqual(resp.data[0]['category_name'], "Traditional Habesha Wear")
+        self.assertEqual(resp.data[0]['target_url'], f"/products?category={self.category.id}")
+
+    def test_anonymous_user_cannot_create_hero_banner(self):
+        resp = self.client.post('/api/products/hero-banners/', {
+            "title": "Unauthorized Banner",
+            "image_url": "https://res.cloudinary.com/dheg0kjs0/image/upload/unauth.webp",
+        })
+        self.assertIn(resp.status_code, [401, 403])
+
+    def test_regular_user_cannot_create_hero_banner(self):
+        self.client.force_authenticate(user=self.regular_user)
+        resp = self.client.post('/api/products/hero-banners/', {
+            "title": "Regular User Banner",
+            "image_url": "https://res.cloudinary.com/dheg0kjs0/image/upload/reg.webp",
+        })
+        self.assertEqual(resp.status_code, 403)
+
+    def test_admin_user_can_create_hero_banner(self):
+        self.client.force_authenticate(user=self.admin_user)
+        payload = {
+            "title": "Modern Electronics",
+            "subtitle": "Smart Gadgets",
+            "tag": "Tech",
+            "price_note": "From ETB 5,000",
+            "image_url": "https://res.cloudinary.com/dheg0kjs0/image/upload/electronics.webp",
+            "category": self.category.id,
+            "sort_order": 2,
+            "is_active": True,
+        }
+        resp = self.client.post('/api/products/hero-banners/', payload)
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(HeroBanner.objects.count(), 2)
+        new_banner = HeroBanner.objects.get(title="Modern Electronics")
+        self.assertEqual(new_banner.category_id, self.category.id)
+        self.assertEqual(new_banner.image_url, payload["image_url"])
+
+    def test_admin_user_can_update_hero_banner(self):
+        self.client.force_authenticate(user=self.admin_user)
+        resp = self.client.patch(f'/api/products/hero-banners/{self.banner.id}/', {
+            "title": "Updated Habesha Heritage",
+            "sort_order": 10,
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.banner.refresh_from_db()
+        self.assertEqual(self.banner.title, "Updated Habesha Heritage")
+        self.assertEqual(self.banner.sort_order, 10)
+
+    def test_admin_user_can_delete_hero_banner(self):
+        self.client.force_authenticate(user=self.admin_user)
+        resp = self.client.delete(f'/api/products/hero-banners/{self.banner.id}/')
+        self.assertEqual(resp.status_code, 204)
+        self.assertFalse(HeroBanner.objects.filter(id=self.banner.id).exists())
+
+    def test_photo_upload_endpoint_requires_admin(self):
+        resp = self.client.post('/api/products/hero-banners/upload-photo/')
+        self.assertIn(resp.status_code, [401, 403])
+
+    def test_photo_upload_endpoint_validates_missing_file(self):
+        self.client.force_authenticate(user=self.admin_user)
+        resp = self.client.post('/api/products/hero-banners/upload-photo/')
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("No image file provided", resp.data["error"])
+
