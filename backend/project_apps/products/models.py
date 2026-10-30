@@ -149,3 +149,57 @@ class ProductReview(models.Model):
 class Tag(models.Model):
     name = models.CharField(max_length=50)
     slug = models.SlugField(unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class HeroBanner(models.Model):
+    title = models.CharField(max_length=150)
+    subtitle = models.CharField(max_length=255, blank=True)
+    tag = models.CharField(max_length=50, blank=True)
+    price_note = models.CharField(max_length=50, blank=True)
+    image = models.ImageField(upload_to='banners/', blank=True, null=True)
+    image_url = models.URLField(max_length=500, blank=True)
+    category = models.ForeignKey(
+        Category, on_delete=models.SET_NULL, null=True, blank=True, related_name='hero_banners'
+    )
+    link_url = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Custom URL link if overriding direct category route",
+    )
+    accent_glow = models.CharField(
+        max_length=50,
+        default='rgba(59, 130, 246, 0.25)',
+        help_text="CSS rgba accent color for ambient hero glow",
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Hero Banner"
+        verbose_name_plural = "Hero Banners"
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def effective_image_url(self):
+        if self.image_url:
+            return self.image_url
+        if self.image:
+            return self.image.url
+        return ""
+
+    @property
+    def target_url(self):
+        if self.link_url:
+            return self.link_url
+        if self.category:
+            return f"/products?category={self.category.id}"
+        return "/products"
+

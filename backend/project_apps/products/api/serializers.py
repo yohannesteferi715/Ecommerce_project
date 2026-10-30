@@ -14,6 +14,7 @@ from project_apps.products.models import (
     ProductVariant,
     ProductVariantAttribute,
     Tag,
+    HeroBanner,
 )
 
 
@@ -305,3 +306,33 @@ class ProductVariantCreateUpdateSerializer(serializers.ModelSerializer):
                     "Discount end date must be after start date."
                 )
         return data
+
+
+class HeroBannerSerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source='category.name', read_only=True)
+    category_slug = serializers.CharField(source='category.slug', read_only=True)
+    image_url = serializers.CharField(source='effective_image_url', read_only=True)
+    target_url = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = HeroBanner
+        fields = [
+            'id',
+            'title',
+            'subtitle',
+            'tag',
+            'price_note',
+            'image',
+            'image_url',
+            'category',
+            'category_name',
+            'category_slug',
+            'link_url',
+            'target_url',
+            'accent_glow',
+            'sort_order',
+            'is_active',
+            'created_at',
+            'updated_at',
+        ]
+

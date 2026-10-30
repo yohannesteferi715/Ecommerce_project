@@ -28,11 +28,17 @@ from project_apps.products.api.views import (
     TagListCreateAPIView,
     AdminReviewApproveAPIView,
     AdminReviewListAPIView,
+    HeroBannerDetailAPIView,
+    HeroBannerListCreateAPIView,
 )
 
 app_name = 'products'
 
 urlpatterns = [
+    # Hero Banner URLs
+    path('hero-banners/', HeroBannerListCreateAPIView.as_view(), name='hero-banner-list'),
+    path('hero-banners/<int:pk>/', HeroBannerDetailAPIView.as_view(), name='hero-banner-detail'),
+
     # Category URLs
     path('categories/', CategoryListCreateAPIView.as_view(), name='category-list'),
     path('categories/<slug:slug>/', CategoryDetailAPIView.as_view(), name='category-detail'),

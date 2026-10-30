@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, Play, Pause } from 'lucide-react';
+import { useGetHeroBannersQuery } from '@/services/catalogApi';
 
 export interface SlideItem {
   id: string;
@@ -13,11 +14,10 @@ export interface SlideItem {
   priceNote: string;
 }
 
-// 5 User-provided Cloudinary images optimized with dynamic delivery parameters:
-// f_auto (AVIF/WebP), q_auto (smart compression), w_1000 (bandwidth optimization down from 4.5MB to ~150KB)
-export const SLIDES_DATA: SlideItem[] = [
+// Default fallback slides with optimized Cloudinary delivery parameters
+export const DEFAULT_SLIDES: SlideItem[] = [
   {
-    id: 'heritage',
+    id: '1',
     title: 'Habesha Heritage',
     subtitle: 'Handwoven Shema Cotton & Golden Tibeb',
     targetUrl: '/products?category=68',
@@ -28,21 +28,10 @@ export const SLIDES_DATA: SlideItem[] = [
     priceNote: 'From ETB 2,400',
   },
   {
-    id: 'footwear',
-    title: 'Artisan Footwear',
-    subtitle: 'Full-Grain Handcrafted Leather & Boots',
-    targetUrl: '/products?category=71',
-    imageUrl:
-      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285941/daniel-norris-ZN_86cZrSN0-unsplash.webp',
-    accentGlow: 'rgba(16, 185, 129, 0.25)', // emerald
-    tag: 'Authentic Leather',
-    priceNote: 'From ETB 3,200',
-  },
-  {
-    id: 'fashion',
+    id: '2',
     title: 'Modern Fashion',
     subtitle: 'Contemporary Dresses, Chinos & Casuals',
-    targetUrl: '/products?category=58',
+    targetUrl: '/products?category=70',
     imageUrl:
       'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285939/ola-szkolda-14P-6ySPm2Q-unsplash.webp',
     accentGlow: 'rgba(244, 63, 94, 0.25)', // rose
@@ -50,26 +39,37 @@ export const SLIDES_DATA: SlideItem[] = [
     priceNote: 'From ETB 1,150',
   },
   {
-    id: 'audio',
-    title: 'Audio & Gadgets',
-    subtitle: 'Studio Headphones & Hi-Fi Wireless Gear',
-    targetUrl: '/products?category=60',
+    id: '3',
+    title: 'Everyday Wardrobe',
+    subtitle: 'Premium Casual Wear, Chinos & Shirts',
+    targetUrl: '/products?category=69',
     imageUrl:
       'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285938/anas-cherur-4viKUnEGTq4-unsplash.webp',
-    accentGlow: 'rgba(59, 130, 246, 0.25)', // blue
-    tag: 'Audio Precision',
-    priceNote: 'From ETB 1,800',
+    accentGlow: 'rgba(99, 102, 241, 0.25)', // indigo
+    tag: 'Wardrobe Essentials',
+    priceNote: 'From ETB 850',
   },
   {
-    id: 'tech',
-    title: 'Tech & Workspaces',
-    subtitle: 'Laptops, High-Speed SSDs & Office Gear',
-    targetUrl: '/products?category=61',
+    id: '4',
+    title: 'Home & Appliances',
+    subtitle: 'Modern Cookware, Living & Home Essentials',
+    targetUrl: '/products?category=62',
+    imageUrl:
+      'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285941/daniel-norris-ZN_86cZrSN0-unsplash.webp',
+    accentGlow: 'rgba(16, 185, 129, 0.25)', // emerald
+    tag: 'Home & Living',
+    priceNote: 'From ETB 1,450',
+  },
+  {
+    id: '5',
+    title: 'Electronics & Tech',
+    subtitle: 'Audio, Laptops & Smart Productivity Gear',
+    targetUrl: '/products?category=60',
     imageUrl:
       'https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_1000,c_limit/v1793285935/firmbee-com-2mc2B5iX6as-unsplash.webp',
-    accentGlow: 'rgba(99, 102, 241, 0.25)', // indigo
-    tag: 'Productivity',
-    priceNote: 'From ETB 4,500',
+    accentGlow: 'rgba(59, 130, 246, 0.25)', // blue
+    tag: 'Smart Tech',
+    priceNote: 'From ETB 3,500',
   },
 ];
 
@@ -79,21 +79,41 @@ export const CurvedHeroSlider: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  // Preload all 5 images on mount for instantaneous, zero-delay transitions
+  // Live query to the HeroBanner database endpoint
+  const { data: dbBanners } = useGetHeroBannersQuery();
+
+  // Prefer database records, fall back seamlessly to default slides
+  const slides: SlideItem[] = useMemo(() => {
+    if (dbBanners && dbBanners.length > 0) {
+      return dbBanners.map((b) => ({
+        id: String(b.id),
+        title: b.title,
+        subtitle: b.subtitle,
+        targetUrl: b.target_url,
+        imageUrl: b.image_url,
+        accentGlow: b.accent_glow || 'rgba(59, 130, 246, 0.25)',
+        tag: b.tag || 'Featured',
+        priceNote: b.price_note || '',
+      }));
+    }
+    return DEFAULT_SLIDES;
+  }, [dbBanners]);
+
+  // Preload slide images on mount for instantaneous, zero-delay transitions
   useEffect(() => {
-    SLIDES_DATA.forEach((slide) => {
+    slides.forEach((slide) => {
       const img = new Image();
       img.src = slide.imageUrl;
     });
-  }, []);
+  }, [slides]);
 
   const handleNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % SLIDES_DATA.length);
-  }, []);
+    setActiveIndex((prev) => (prev + 1) % slides.length);
+  }, [slides.length]);
 
   const handlePrev = useCallback(() => {
-    setActiveIndex((prev) => (prev === 0 ? SLIDES_DATA.length - 1 : prev - 1));
-  }, []);
+    setActiveIndex((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  }, [slides.length]);
 
   // Smooth auto-advance timer
   useEffect(() => {
@@ -117,7 +137,8 @@ export const CurvedHeroSlider: React.FC = () => {
     touchStartX.current = null;
   };
 
-  const currentSlide = SLIDES_DATA[activeIndex];
+  const safeIndex = activeIndex < slides.length ? activeIndex : 0;
+  const currentSlide = slides[safeIndex] || DEFAULT_SLIDES[0];
 
   return (
     <div
@@ -140,8 +161,8 @@ export const CurvedHeroSlider: React.FC = () => {
 
         {/* Category Navigation Pills (Fast option for jumping directly to any slide) */}
         <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 overflow-x-auto no-scrollbar py-1">
-          {SLIDES_DATA.map((slide, idx) => {
-            const isActive = idx === activeIndex;
+          {slides.map((slide, idx) => {
+            const isActive = idx === safeIndex;
             return (
               <button
                 key={slide.id}
@@ -161,11 +182,11 @@ export const CurvedHeroSlider: React.FC = () => {
 
         {/* 60FPS Hardware-Accelerated Panoramic Stage */}
         <div className="relative w-full max-w-5xl mx-auto h-[380px] sm:h-[440px] md:h-[480px] flex items-center justify-center">
-          {SLIDES_DATA.map((slide, idx) => {
+          {slides.map((slide, idx) => {
             // Calculate relative offset: 0 = center, 1 = right, -1 = left, etc.
-            let offset = idx - activeIndex;
-            if (offset < -2) offset += SLIDES_DATA.length;
-            if (offset > 2) offset -= SLIDES_DATA.length;
+            let offset = idx - safeIndex;
+            if (offset < -2) offset += slides.length;
+            if (offset > 2) offset -= slides.length;
 
             const isCenter = offset === 0;
             const isLeft = offset === -1;
@@ -231,9 +252,11 @@ export const CurvedHeroSlider: React.FC = () => {
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                     {slide.tag}
                   </span>
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 text-slate-200 backdrop-blur-md border border-white/10">
-                    {slide.priceNote}
-                  </span>
+                  {slide.priceNote && (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white/15 text-slate-200 backdrop-blur-md border border-white/10">
+                      {slide.priceNote}
+                    </span>
+                  )}
                 </div>
 
                 {/* Bottom Content Card */}
@@ -280,8 +303,8 @@ export const CurvedHeroSlider: React.FC = () => {
           {/* Center Pill Indicators & Play/Pause */}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              {SLIDES_DATA.map((_, idx) => {
-                const isActive = idx === activeIndex;
+              {slides.map((_, idx) => {
+                const isActive = idx === safeIndex;
                 return (
                   <button
                     key={idx}

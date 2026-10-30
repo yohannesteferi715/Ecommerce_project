@@ -2,6 +2,7 @@ import { baseApi } from './baseApi';
 import type {
   Category,
   CreateReviewRequest,
+  HeroBanner,
   ProductDetail,
   ProductListItem,
   ProductQueryParams,
@@ -48,6 +49,13 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Product'],
     }),
+    getHeroBanners: builder.query<HeroBanner[], void>({
+      query: () => ({
+        url: '/products/hero-banners/',
+        method: 'GET',
+      }),
+      providesTags: ['Category'],
+    }),
   }),
 });
 
@@ -57,4 +65,5 @@ export const {
   useGetProductsQuery,
   useGetProductBySlugQuery,
   useCreateProductReviewMutation,
+  useGetHeroBannersQuery,
 } = catalogApi;

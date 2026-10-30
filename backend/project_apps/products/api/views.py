@@ -28,6 +28,7 @@ from project_apps.products.models import (
     ProductVariant,
     ProductVariantAttribute,
     Tag,
+    HeroBanner,
 )
 from project_apps.products.api.serializers import (
     AttributeSerializer,
@@ -42,6 +43,7 @@ from project_apps.products.api.serializers import (
     ProductVariantCreateUpdateSerializer,
     ProductVariantSerializer,
     TagSerializer,
+    HeroBannerSerializer,
 )
 from .permissions import IsAdminOrReadOnly, IsOwnerOrReadOnly
 
@@ -391,3 +393,25 @@ class ProductDeleteAPIView(DestroyAPIView):
     permission_classes = [IsAdminOrReadOnly]
     lookup_field = 'slug'
     lookup_url_kwarg = 'slug'
+
+
+# ---------------------------------------------------------------------------
+# Hero Banner Views
+# ---------------------------------------------------------------------------
+
+class HeroBannerListCreateAPIView(ListCreateAPIView):
+    """List active hero banners for homepage or create a new banner (Admin only)"""
+    queryset = HeroBanner.objects.filter(is_active=True).select_related('category')
+    serializer_class = HeroBannerSerializer
+    permission_classes = [IsAdminOrReadOnly]
+    filter_backends = [filters.OrderingFilter]
+    ordering_fields = ['sort_order', 'created_at']
+    ordering = ['sort_order', 'id']
+
+
+class HeroBannerDetailAPIView(RetrieveUpdateDestroyAPIView):
+    """Retrieve, update, or delete a hero banner (Admin only for modifications)"""
+    queryset = HeroBanner.objects.all().select_related('category')
+    serializer_class = HeroBannerSerializer
+    permission_classes = [IsAdminOrReadOnly]
+

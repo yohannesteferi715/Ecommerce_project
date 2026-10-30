@@ -130,3 +130,24 @@ export interface CreateReviewRequest {
   rating: number;
   comment: string;
 }
+
+export interface HeroBanner {
+  id: number;
+  title: string;
+  subtitle: string;
+  tag: string;
+  price_note: string;
+  image: string | null;
+  image_url: string;
+  category: number | null;
+  category_name?: string | null;
+  category_slug?: string | null;
+  link_url?: string;
+  target_url: string;
+  accent_glow: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
