@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link, Navigate } from 'react-router-dom';
 import { useLoginMutation } from '@/services/authApi';
-import { useAppDispatch } from '@/store/hooks';
-import { setCredentials } from '@/store/slices/authSlice';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  setCredentials,
+  selectIsAuthenticated,
+  selectCurrentUser,
+  selectIsHydrating,
+} from '@/store/slices/authSlice';
 import { ShieldCheck, Lock, Mail, ArrowLeft, KeyRound, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { EthiopianFlag } from '@/components/layout/Navbar';
 
 export const AdminLoginPage: React.FC = () => {
@@ -17,7 +23,28 @@ export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const user = useAppSelector(selectCurrentUser);
+  const isHydrating = useAppSelector(selectIsHydrating);
+
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/admin/dashboard';
+
+  // If already logged in with staff privileges, redirect directly to dashboard
+  if (isAuthenticated && user?.is_staff) {
+    return <Navigate to={from} replace />;
+  }
+
+  // If verifying existing session cookies, show spinner
+  if (isHydrating) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950 text-white">
+        <div className="flex flex-col items-center gap-3">
+          <LoadingSpinner size="lg" className="text-purple-500" />
+          <p className="text-sm font-medium text-slate-400">Verifying administrator session...</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

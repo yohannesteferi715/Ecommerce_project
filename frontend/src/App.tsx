@@ -3,11 +3,20 @@ import { RouterProvider } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store } from '@/store';
 import { router } from '@/router';
+import { useAuthBootstrap } from '@/hooks/useAuthBootstrap';
+
+const AuthInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Bootstrap authentication session from HttpOnly cookies globally on initial app mount
+  useAuthBootstrap();
+  return <>{children}</>;
+};
 
 export const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <RouterProvider router={router} />
+      <AuthInitializer>
+        <RouterProvider router={router} />
+      </AuthInitializer>
     </Provider>
   );
 };
