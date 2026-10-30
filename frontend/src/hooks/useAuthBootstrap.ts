@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useLazyGetCurrentUserQuery, useRefreshTokenMutation } from '@/services/authApi';
 import { useAppDispatch } from '@/store/hooks';
 import { clearCredentials, setCredentials, setHydrating } from '@/store/slices/authSlice';
@@ -7,25 +7,22 @@ export const useAuthBootstrap = () => {
   const dispatch = useAppDispatch();
   const [getCurrentUser] = useLazyGetCurrentUserQuery();
   const [refreshToken] = useRefreshTokenMutation();
-  const hasRunRef = useRef(false);
 
   useEffect(() => {
-    if (hasRunRef.current) return;
-    hasRunRef.current = true;
-    let isMounted = true;
+    let cancelled = false;
 
-    // Safety timeout: ensure hydrating spinner never hangs longer than 4 seconds
+    // Safety timeout: ensure hydrating state never hangs longer than 2.5 seconds
     const timeoutId = setTimeout(() => {
-      if (isMounted) {
+      if (!cancelled) {
         dispatch(setHydrating(false));
       }
-    }, 4000);
+    }, 2500);
 
     const bootstrapAuth = async () => {
       try {
         // Step 1: Try to get current user directly from HttpOnly cookie
         const user = await getCurrentUser().unwrap();
-        if (isMounted) {
+        if (!cancelled) {
           dispatch(setCredentials(user));
         }
       } catch {
@@ -34,18 +31,18 @@ export const useAuthBootstrap = () => {
           await refreshToken().unwrap();
           // Step 3: If token refresh succeeded, retry getting current user
           const user = await getCurrentUser().unwrap();
-          if (isMounted) {
+          if (!cancelled) {
             dispatch(setCredentials(user));
           }
         } catch {
           // If both fail, user is unauthenticated or session expired
-          if (isMounted) {
+          if (!cancelled) {
             dispatch(clearCredentials());
           }
         }
       } finally {
         clearTimeout(timeoutId);
-        if (isMounted) {
+        if (!cancelled) {
           dispatch(setHydrating(false));
         }
       }
@@ -54,7 +51,7 @@ export const useAuthBootstrap = () => {
     bootstrapAuth();
 
     return () => {
-      isMounted = false;
+      cancelled = true;
       clearTimeout(timeoutId);
     };
   }, [dispatch, getCurrentUser, refreshToken]);
