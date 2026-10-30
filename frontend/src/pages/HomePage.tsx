@@ -66,124 +66,133 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16">
+    <div className="space-y-10 sm:space-y-14 pb-16">
       {/* =========================================================================
-          HERO SECTION (Refined visual hierarchy, Manrope typography & precise spacing)
+          HERO & VALUE PILLARS CONTAINER
+          (Tightly coupled so trust strip seamlessly follows the hero slider,
+           drastically reducing the distance to top categories)
           ========================================================================= */}
-      <section className="relative pt-10 sm:pt-12 pb-2 overflow-hidden text-center bg-gradient-to-b from-purple-50/40 via-white to-slate-50/80 rounded-3xl border border-slate-200/70 shadow-sm">
-        {/* Subtle decorative background ambient glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-purple-100/40 to-transparent blur-2xl rounded-full pointer-events-none -z-0" />
+      <div className="space-y-3.5 sm:space-y-4">
+        {/* HERO SECTION (Refined visual hierarchy, Manrope typography & precise spacing) */}
+        <section className="relative pt-10 sm:pt-12 pb-2 overflow-hidden text-center bg-gradient-to-b from-purple-50/40 via-white to-slate-50/80 rounded-3xl border border-slate-200/70 shadow-sm">
+          {/* Subtle decorative background ambient glow */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-purple-100/40 to-transparent blur-2xl rounded-full pointer-events-none -z-0" />
 
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
-          {/* Eyebrow Badge (14–15px semibold, centered, subtle purple border & background) */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 text-brand-700 border border-brand-200/70 shadow-2xs mb-6 select-none transition-all duration-200">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 flex-shrink-0" />
-            <span>Ethiopia's Premier Online Marketplace</span>
-          </div>
+          <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
+            {/* Eyebrow Badge (14–15px semibold, centered, subtle purple border & background) */}
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 text-brand-700 border border-brand-200/70 shadow-2xs mb-6 select-none transition-all duration-200">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 flex-shrink-0" />
+              <span>Ethiopia's Premier Online Marketplace</span>
+            </div>
 
-          {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
-          <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.08] sm:leading-[1.08]">
-            Find Everything{' '}
-            <span className="inline-flex items-center align-middle mx-1 sm:mx-1.5 px-0.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full shadow-xs overflow-hidden h-7 sm:h-9 lg:h-11 w-13 sm:w-16 lg:w-20 transition-transform duration-300 hover:scale-105 flex-shrink-0">
-              <img
-                src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_180,h_100,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
-                alt="Ethiopian Lifestyle"
-                className="w-full h-full object-cover rounded-full"
-                width={80}
-                height={44}
-                loading="eager"
-              />
-            </span>{' '}
-            You Love in One Place
-            <br />
-            <span className="bg-gradient-to-r from-brand-600 via-indigo-600 to-amber-600 bg-clip-text text-transparent">
-              Fashion, Tech, Lifestyle & More
-            </span>
-          </h1>
+            {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
+            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.08] sm:leading-[1.08]">
+              Find Everything{' '}
+              <span className="inline-flex items-center align-middle mx-1 sm:mx-1.5 px-0.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full shadow-xs overflow-hidden h-7 sm:h-9 lg:h-11 w-13 sm:w-16 lg:w-20 transition-transform duration-300 hover:scale-105 flex-shrink-0">
+                <img
+                  src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_180,h_100,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
+                  alt="Ethiopian Lifestyle"
+                  className="w-full h-full object-cover rounded-full"
+                  width={80}
+                  height={44}
+                  loading="eager"
+                />
+              </span>{' '}
+              You Love in One Place
+              <br />
+              <span className="bg-gradient-to-r from-brand-600 via-indigo-600 to-amber-600 bg-clip-text text-transparent">
+                Fashion, Tech, Lifestyle & More
+              </span>
+            </h1>
 
-          {/* CTA Buttons (Height 48-50px, typography 16-17px font-semibold, hover & focus states) */}
-          <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <Link
-              to="/products"
-              className="h-12 sm:h-[50px] px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-[16px] sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-            >
-              Explore Products <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
-            <Link
-              to="/products?on_sale=true"
-              className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-            >
-              <Tag className="w-4 h-4 mr-2 text-brand-600" /> Special Deals
-            </Link>
-          </div>
-
-          {/* Popular Searches (Label 12-13px semibold, tags 13-14px font-medium, lightweight & clickable) */}
-          <div className="mt-9 mb-5 sm:mb-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-wider text-slate-400 mr-1.5 select-none">
-              POPULAR SEARCHES:
-            </span>
-            {quickSearchTags.map((tag) => (
+            {/* CTA Buttons (Height 48-50px, typography 16-17px font-semibold, hover & focus states) */}
+            <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <Link
-                key={tag.label}
-                to={`/products?search=${encodeURIComponent(tag.query)}`}
-                className="text-[13px] sm:text-[13.5px] font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200/90 active:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-lg transition-all duration-150 border border-slate-200/70 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                to="/products"
+                className="h-12 sm:h-[50px] px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-[16px] sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
-                {tag.label}
+                Explore Products <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
-            ))}
-          </div>
-        </div>
+              <Link
+                to="/products?on_sale=true"
+                className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              >
+                <Tag className="w-4 h-4 mr-2 text-brand-600" /> Special Deals
+              </Link>
+            </div>
 
-        {/* 60FPS Hardware-Accelerated Curved Hero Panoramic Slider */}
-        <div className="mt-3 sm:mt-4">
-          <CurvedHeroSlider />
-        </div>
-      </section>
+            {/* Popular Searches (Label 12-13px semibold, tags 13-14px font-medium, lightweight & clickable) */}
+            <div className="mt-9 mb-5 sm:mb-6 flex flex-wrap items-center justify-center gap-2">
+              <span className="text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-wider text-slate-400 mr-1.5 select-none">
+                POPULAR SEARCHES:
+              </span>
+              {quickSearchTags.map((tag) => (
+                <Link
+                  key={tag.label}
+                  to={`/products?search=${encodeURIComponent(tag.query)}`}
+                  className="text-[13px] sm:text-[13.5px] font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200/90 active:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-lg transition-all duration-150 border border-slate-200/70 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                >
+                  {tag.label}
+                </Link>
+              ))}
+            </div>
+          </div>
 
-      {/* =========================================================================
-          VALUE PILLARS / TRUST BADGES
-          ========================================================================= */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
-            <Truck className="w-5 h-5" />
+          {/* 60FPS Hardware-Accelerated Curved Hero Panoramic Slider */}
+          <div className="mt-3 sm:mt-4">
+            <CurvedHeroSlider />
           </div>
-          <div>
-            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Express Delivery</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Fast delivery across Addis & regions</p>
-          </div>
-        </div>
+        </section>
 
-        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm sm:text-base text-slate-900">100% Authentic</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Verified Ethiopian & global goods</p>
-          </div>
-        </div>
+        {/* SLEEK TRUST RIBBON (Lightweight inline strip, no heavy boxy cards) */}
+        <div className="py-2.5 sm:py-3 px-4 sm:px-6 rounded-2xl bg-white border border-slate-200/70 shadow-2xs">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            {/* Express Delivery */}
+            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                <Truck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Express Delivery</h4>
+                <p className="text-[11px] text-slate-500 truncate">Addis Ababa & regions</p>
+              </div>
+            </div>
 
-        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-            <CreditCard className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Telebirr & CBE</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Secure local & card payments</p>
-          </div>
-        </div>
+            {/* 100% Authentic */}
+            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">100% Authentic</h4>
+                <p className="text-[11px] text-slate-500 truncate">Verified quality products</p>
+              </div>
+            </div>
 
-        <div className="flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
-            <Headphones className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm sm:text-base text-slate-900">Local Support</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Amharic & English customer care</p>
+            {/* Local Payments Supported (Generic as requested: avoids naming specific companies) */}
+            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
+              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                <CreditCard className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Local Payments Supported</h4>
+                <p className="text-[11px] text-slate-500 truncate">Mobile banking & cards</p>
+              </div>
+            </div>
+
+            {/* Customer Care */}
+            <div className="flex items-center gap-2.5 sm:gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                <Headphones className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-semibold text-xs sm:text-[13px] text-slate-800 truncate">Local Support</h4>
+                <p className="text-[11px] text-slate-500 truncate">Amharic & English care</p>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </div>
 
       {/* =========================================================================
           FEATURED CATEGORIES (Live from Backend)
