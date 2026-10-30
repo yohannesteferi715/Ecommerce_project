@@ -8,6 +8,7 @@ import {
   X,
   Package,
   LogOut,
+  ChevronDown,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -17,17 +18,25 @@ import {
 } from '@/store/slices/authSlice';
 import { useLogoutMutation } from '@/services/authApi';
 import { useGetCartQuery } from '@/services/cartApi';
+import { useGetStoreBrandingQuery } from '@/services/catalogApi';
 import { baseApi } from '@/services/baseApi';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [logoLoadError, setLogoLoadError] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const user = useAppSelector(selectCurrentUser);
   const [logoutUser, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+  // Dynamic store branding from backend with Cloudinary fallback
+  const { data: branding } = useGetStoreBrandingQuery();
+  const logoUrl =
+    branding?.logo_url ||
+    'https://res.cloudinary.com/dheg0kjs0/image/upload/c_fit,h_80,q_auto,f_auto/v1793347785/YoShop_Purple_Shopping_Logo.png';
 
   // Connect live cart count from server
   const { data: cart } = useGetCartQuery(undefined, {
@@ -40,7 +49,7 @@ export const Navbar: React.FC = () => {
     try {
       await logoutUser().unwrap();
     } catch {
-      // Even if network failure occurs, clear local session
+      // Clear local session even if network drops
     } finally {
       dispatch(clearCredentials());
       dispatch(baseApi.util.resetApiState());
@@ -51,36 +60,65 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+    `px-3.5 py-2 text-[15px] rounded-xl transition-all duration-200 flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500/40 ${
       isActive
-        ? 'text-brand-600 bg-brand-50'
-        : 'text-gray-700 hover:text-brand-600 hover:bg-gray-50'
+        ? 'text-brand-600 bg-brand-50/80 font-semibold'
+        : 'text-slate-600 hover:text-brand-600 hover:bg-slate-50 font-medium'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand / Logo */}
-          <div className="flex items-center gap-8">
+        {/* Height between 68px and 80px (72px desktop) */}
+        <div className="flex items-center justify-between h-[70px] sm:h-[74px]">
+          {/* Left: Brand Logo & Navigation */}
+          <div className="flex items-center gap-6 lg:gap-8">
+            {/* Logo */}
             <Link
               to="/"
-              className="flex items-center gap-2.5 font-extrabold text-xl text-slate-900 tracking-tight group"
+              className="flex items-center gap-3 transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg py-1"
+              aria-label="YoShop Home"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-xs">
-                <ShoppingBag className="w-5 h-5" />
-              </div>
-              <div className="flex items-center">
-                <span className="text-xl font-black text-slate-900 tracking-tight">Yo</span>
-                <span className="text-xl font-black text-brand-600 tracking-tight">Shop</span>
-                <span className="text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-200/60 rounded px-1.5 py-0.5 ml-1.5 uppercase tracking-wider">
-                  ET
+              {!logoLoadError ? (
+                <img
+                  src={logoUrl}
+                  alt="YoShop"
+                  onError={() => setLogoLoadError(true)}
+                  className="h-8 sm:h-9 w-auto max-w-[145px] sm:max-w-[175px] object-contain"
+                  loading="eager"
+                />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shadow-xs">
+                    <ShoppingBag className="w-4 h-4" />
+                  </div>
+                  <span className="font-extrabold text-xl tracking-tight text-slate-900">
+                    Yo<span className="text-brand-600">Shop</span>
+                  </span>
+                </div>
+              )}
+
+              {/* Understandable Ethiopian Country/Locale Indicator */}
+              <div
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-100/80 transition-colors select-none"
+                title="Marketplace Region: Ethiopia • Currency: ETB"
+                aria-label="Ethiopia marketplace region, currency ETB"
+              >
+                {/* Ethiopian Flag Tri-color Indicator */}
+                <span className="flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden shadow-2xs">
+                  <span className="w-1/3 h-full bg-emerald-600" />
+                  <span className="w-1/3 h-full bg-amber-400" />
+                  <span className="w-1/3 h-full bg-rose-600" />
+                </span>
+                <span className="font-bold text-slate-800 tracking-wide text-[11px]">ET</span>
+                <span className="text-[10px] text-slate-400 font-medium border-l border-slate-200 pl-1.5">
+                  ETB
                 </span>
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-2">
+            {/* Desktop Navigation Links (Typography: 15-16px, weight 500) */}
+            <nav className="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Main Navigation">
               <NavLink to="/" className={navLinkClasses}>
                 Home
               </NavLink>
@@ -89,26 +127,29 @@ export const Navbar: React.FC = () => {
               </NavLink>
               <NavLink to="/products?on_sale=true" className={navLinkClasses}>
                 <span className="flex items-center gap-1.5">
-                  <span className="inline-block w-2 h-2 rounded-full bg-rose-500" />
-                  Deals
+                  <span>Deals</span>
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 leading-none">
+                    Sale
+                  </span>
                 </span>
               </NavLink>
             </nav>
           </div>
 
-          {/* Right Action Icons */}
-          <div className="flex items-center gap-3">
-            {/* Cart Icon Button */}
+          {/* Right Action Icons & Auth Actions */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Shopping Cart Button */}
             <button
+              type="button"
               onClick={() => navigate('/cart')}
-              className="relative p-2 text-gray-700 hover:text-brand-600 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
-              aria-label="Shopping Cart"
+              className="relative p-2.5 text-slate-700 hover:text-brand-600 hover:bg-slate-50 active:bg-slate-100 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              aria-label={`Shopping Cart with ${cartItemCount} items`}
             >
-              <ShoppingCart className="w-6 h-6" />
+              <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-slate-700" />
               {cartItemCount > 0 && (
                 <span
                   data-testid="cart-badge-count"
-                  className="absolute -top-1 -right-1 bg-brand-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-xs"
+                  className="absolute -top-1 -right-1 bg-brand-600 text-white text-[11px] font-bold min-w-5 h-5 px-1 rounded-full flex items-center justify-center shadow-xs"
                 >
                   {cartItemCount > 99 ? '99+' : cartItemCount}
                 </span>
@@ -121,48 +162,52 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="flex items-center gap-2 text-[15px] font-medium text-slate-700 hover:text-brand-600 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  aria-expanded={userDropdownOpen}
                 >
-                  <div className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">
                     {user.full_name ? user.full_name[0].toUpperCase() : 'U'}
                   </div>
-                  <span className="max-w-[120px] truncate">{user.full_name || user.email}</span>
+                  <span className="max-w-[120px] truncate text-slate-800 font-medium">
+                    {user.full_name || user.email}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                 </button>
 
                 {userDropdownOpen && (
                   <div
-                    className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 animate-fadeIn"
+                    className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-50 animate-fadeIn"
                     onMouseLeave={() => setUserDropdownOpen(false)}
                   >
-                    <div className="px-4 py-2 border-b border-gray-100">
-                      <p className="text-xs text-gray-500">Signed in as</p>
-                      <p className="text-xs font-semibold text-gray-800 truncate">
+                    <div className="px-4 py-2 border-b border-slate-100">
+                      <p className="text-xs text-slate-400 font-medium">Signed in as</p>
+                      <p className="text-xs font-semibold text-slate-800 truncate">
                         {user.email}
                       </p>
                     </div>
                     <Link
                       to="/orders"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-brand-600 font-medium transition-colors"
                     >
-                      <Package className="w-4 h-4 text-gray-500" />
+                      <Package className="w-4 h-4 text-slate-400" />
                       <span>My Orders</span>
                     </Link>
                     <Link
                       to="/account"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-brand-600 font-medium transition-colors"
                     >
-                      <UserIcon className="w-4 h-4 text-gray-500" />
+                      <UserIcon className="w-4 h-4 text-slate-400" />
                       <span>Account Profile</span>
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
                       disabled={isLoggingOut}
-                      className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-gray-100 transition-colors"
+                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 border-t border-slate-100 transition-colors font-medium"
                     >
-                      <LogOut className="w-4 h-4 text-red-500" />
+                      <LogOut className="w-4 h-4 text-rose-500" />
                       <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
                     </button>
                   </div>
@@ -172,87 +217,104 @@ export const Navbar: React.FC = () => {
               <div className="hidden md:flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="text-sm font-medium text-gray-700 hover:text-brand-600 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="text-[15px] font-medium text-slate-700 hover:text-brand-600 px-3.5 py-2 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                 >
                   Log In
                 </Link>
+                {/* Prominent Primary Action using Purple Brand Color */}
                 <Link
                   to="/register"
-                  className="text-sm font-medium bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition-colors shadow-sm"
+                  className="text-[15px] font-semibold bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white px-5 py-2.5 rounded-xl transition-all shadow-xs hover:shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
                 >
                   Register
                 </Link>
               </div>
             )}
 
-            {/* Mobile menu button */}
+            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none"
-              aria-label="Toggle menu"
+              className="md:hidden p-2.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-3 border-t border-gray-100 space-y-1">
+          <div className="md:hidden py-4 border-t border-slate-100 space-y-2">
+            {/* Mobile Locale Pill */}
+            <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl mb-2 text-xs font-medium text-slate-600">
+              <span className="flex items-center gap-2">
+                <span className="flex items-center h-2.5 w-3.5 rounded-xs overflow-hidden shadow-2xs">
+                  <span className="w-1/3 h-full bg-emerald-600" />
+                  <span className="w-1/3 h-full bg-amber-400" />
+                  <span className="w-1/3 h-full bg-rose-600" />
+                </span>
+                <span>Ethiopian Marketplace</span>
+              </span>
+              <span className="font-bold text-slate-800">ET · ETB</span>
+            </div>
+
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
             >
               Home
             </Link>
             <Link
               to="/products"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
             >
               Products
             </Link>
             <Link
               to="/products?on_sale=true"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2 rounded-md text-base font-semibold text-rose-600 hover:bg-rose-50"
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-rose-600 hover:bg-rose-50"
             >
               <span>Special Deals</span>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Sale</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                Sale
+              </span>
             </Link>
             <Link
               to="/cart"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50"
             >
-              Cart ({cartItemCount})
+              <span>Shopping Cart</span>
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
+                {cartItemCount}
+              </span>
             </Link>
-            <div className="pt-2 border-t border-gray-100">
+
+            <div className="pt-3 border-t border-slate-100">
               {isAuthenticated && user ? (
-                <>
-                  <div className="px-3 py-2 bg-gray-50 rounded-lg mb-2">
-                    <p className="text-xs text-gray-500">Signed in as</p>
-                    <p className="text-sm font-semibold text-gray-800 truncate">
-                      {user.full_name} ({user.email})
+                <div className="space-y-1">
+                  <div className="px-3 py-2.5 bg-slate-50 rounded-xl mb-2">
+                    <p className="text-xs text-slate-400 font-medium">Signed in as</p>
+                    <p className="text-sm font-semibold text-slate-800 truncate">
+                      {user.full_name ? `${user.full_name} (${user.email})` : user.email}
                     </p>
                   </div>
                   <Link
                     to="/orders"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     My Orders
                   </Link>
                   <Link
                     to="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50"
+                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Account Profile
                   </Link>
@@ -260,24 +322,24 @@ export const Navbar: React.FC = () => {
                     type="button"
                     onClick={handleLogout}
                     disabled={isLoggingOut}
-                    className="w-full text-left block px-3 py-2 rounded-md text-base font-medium text-red-600 hover:bg-red-50"
+                    className="w-full text-left block px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50"
                   >
                     {isLoggingOut ? 'Logging out...' : 'Log Out'}
                   </button>
-                </>
+                </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2 p-2">
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-center py-2 px-3 text-sm font-medium border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                    className="text-center py-2.5 px-3 text-sm font-semibold border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors"
                   >
                     Log In
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-center py-2 px-3 text-sm font-medium bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-sm"
+                    className="text-center py-2.5 px-3 text-sm font-semibold bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition-colors shadow-xs"
                   >
                     Register
                   </Link>

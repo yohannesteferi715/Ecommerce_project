@@ -32,6 +32,7 @@ from project_apps.products.models import (
     ProductVariantAttribute,
     Tag,
     HeroBanner,
+    StoreBranding,
 )
 from project_apps.products.api.serializers import (
     AttributeSerializer,
@@ -47,6 +48,7 @@ from project_apps.products.api.serializers import (
     ProductVariantSerializer,
     TagSerializer,
     HeroBannerSerializer,
+    StoreBrandingSerializer,
 )
 from .permissions import IsAdminOrReadOnly, IsOwnerOrReadOnly
 
@@ -474,5 +476,141 @@ class HeroBannerPhotoUploadAPIView(APIView):
                 {"error": f"Cloudinary upload failed: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+
+# ---------------------------------------------------------------------------
+# Store Branding Views (Logo & Favicon)
+# ---------------------------------------------------------------------------
+
+class StoreBrandingView(APIView):
+    """
+    Retrieve or update store branding (name, tagline, logo_url, favicon_url).
+    - GET: Public read for frontend layout (Navbar, Footer, HTML head)
+    - PUT / PATCH: Admin only for updating brand assets
+    """
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_permissions(self):
+        if self.request.method in ['GET', 'HEAD', 'OPTIONS']:
+            return [IsAuthenticatedOrReadOnly()]
+        return [IsAdminUser()]
+
+    def get_object(self):
+        branding = StoreBranding.objects.filter(is_active=True).first()
+        if not branding:
+            branding = StoreBranding.objects.create(
+                name="YoShop",
+                tagline="Ethiopia's Premier Online Marketplace",
+                logo_url="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793347785/YoShop_Purple_Shopping_Logo.png",
+                favicon_url="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793349336/Gemini_Generated_Image_h89n4kh89n4kh89n.jpg",
+                is_active=True,
+            )
+        return branding
+
+    def get(self, request):
+        branding = self.get_object()
+        serializer = StoreBrandingSerializer(branding)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def put(self, request):
+        branding = self.get_object()
+        serializer = StoreBrandingSerializer(branding, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        branding = self.get_object()
+        serializer = StoreBrandingSerializer(branding, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class StoreBrandingUploadLogoAPIView(APIView):
+    """Admin endpoint to upload a new store logo file directly to Cloudinary."""
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        logo_file = request.FILES.get('logo') or request.FILES.get('image') or request.FILES.get('file')
+        if not logo_file:
+            return Response(
+                {"error": "No logo file provided. Send file in 'logo' or 'image' field."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            upload_result = cloudinary.uploader.upload(
+                logo_file,
+                folder="logo",
+                resource_type="image",
+            )
+            secure_url = upload_result.get("secure_url")
+            public_id = upload_result.get("public_id")
+
+            branding = StoreBranding.objects.filter(is_active=True).first()
+            if not branding:
+                branding = StoreBranding.objects.create(name="YoShop")
+            branding.logo_url = secure_url
+            branding.save(update_fields=['logo_url', 'updated_at'])
+
+            return Response(
+                {
+                    "message": "Logo uploaded to Cloudinary successfully",
+                    "logo_url": secure_url,
+                    "public_id": public_id,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Failed to upload logo: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class StoreBrandingUploadFaviconAPIView(APIView):
+    """Admin endpoint to upload a new favicon file directly to Cloudinary."""
+    permission_classes = [IsAdminUser]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        favicon_file = request.FILES.get('favicon') or request.FILES.get('image') or request.FILES.get('file')
+        if not favicon_file:
+            return Response(
+                {"error": "No favicon file provided. Send file in 'favicon' or 'image' field."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            upload_result = cloudinary.uploader.upload(
+                favicon_file,
+                folder="logo",
+                resource_type="image",
+            )
+            secure_url = upload_result.get("secure_url")
+            public_id = upload_result.get("public_id")
+
+            branding = StoreBranding.objects.filter(is_active=True).first()
+            if not branding:
+                branding = StoreBranding.objects.create(name="YoShop")
+            branding.favicon_url = secure_url
+            branding.save(update_fields=['favicon_url', 'updated_at'])
+
+            return Response(
+                {
+                    "message": "Favicon uploaded to Cloudinary successfully",
+                    "favicon_url": secure_url,
+                    "public_id": public_id,
+                },
+                status=status.HTTP_201_CREATED,
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Failed to upload favicon: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 

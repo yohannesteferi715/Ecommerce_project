@@ -15,6 +15,7 @@ from project_apps.products.models import (
     ProductVariantAttribute,
     Tag,
     HeroBanner,
+    StoreBranding,
 )
 
 
@@ -341,4 +342,33 @@ class HeroBannerSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         data['image_url'] = instance.effective_image_url
         return data
+
+
+class StoreBrandingSerializer(serializers.ModelSerializer):
+    logo = serializers.ImageField(required=False, allow_null=True)
+    logo_url = serializers.CharField(required=False, allow_blank=True)
+    favicon = serializers.ImageField(required=False, allow_null=True)
+    favicon_url = serializers.CharField(required=False, allow_blank=True)
+
+    class Meta:
+        model = StoreBranding
+        fields = [
+            'id',
+            'name',
+            'tagline',
+            'logo',
+            'logo_url',
+            'favicon',
+            'favicon_url',
+            'is_active',
+            'created_at',
+            'updated_at',
+        ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['logo_url'] = instance.effective_logo_url
+        data['favicon_url'] = instance.effective_favicon_url
+        return data
+
 

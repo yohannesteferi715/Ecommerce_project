@@ -31,11 +31,19 @@ from project_apps.products.api.views import (
     HeroBannerDetailAPIView,
     HeroBannerListCreateAPIView,
     HeroBannerPhotoUploadAPIView,
+    StoreBrandingView,
+    StoreBrandingUploadLogoAPIView,
+    StoreBrandingUploadFaviconAPIView,
 )
 
 app_name = 'products'
 
 urlpatterns = [
+    # Store Branding URLs (Logo & Favicon)
+    path('branding/', StoreBrandingView.as_view(), name='store-branding'),
+    path('branding/upload-logo/', StoreBrandingUploadLogoAPIView.as_view(), name='store-branding-upload-logo'),
+    path('branding/upload-favicon/', StoreBrandingUploadFaviconAPIView.as_view(), name='store-branding-upload-favicon'),
+
     # Hero Banner URLs
     path('hero-banners/', HeroBannerListCreateAPIView.as_view(), name='hero-banner-list'),
     path('hero-banners/<int:pk>/', HeroBannerDetailAPIView.as_view(), name='hero-banner-detail'),

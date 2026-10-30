@@ -10,6 +10,7 @@ from .models import (
     ProductReview,
     Tag,
     HeroBanner,
+    StoreBranding,
 )
 
 for model in [Category, Product, Attribute, AttributeValue, ProductVariant, ProductVariantAttribute, ProductImage, ProductReview, Tag]:
@@ -22,4 +23,12 @@ class HeroBannerAdmin(admin.ModelAdmin):
     list_editable = ['sort_order', 'is_active']
     search_fields = ['title', 'subtitle', 'tag']
     list_filter = ['is_active', 'category']
+
+
+@admin.register(StoreBranding)
+class StoreBrandingAdmin(admin.ModelAdmin):
+    list_display = ['name', 'tagline', 'is_active', 'updated_at']
+    list_editable = ['is_active']
+    search_fields = ['name', 'tagline']
+
 

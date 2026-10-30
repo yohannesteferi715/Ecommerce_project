@@ -151,3 +151,17 @@ export interface HeroBanner {
   updated_at: string;
 }
 
+export interface StoreBranding {
+  id: number;
+  name: string;
+  tagline: string;
+  logo: string | null;
+  logo_url: string;
+  favicon: string | null;
+  favicon_url: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+

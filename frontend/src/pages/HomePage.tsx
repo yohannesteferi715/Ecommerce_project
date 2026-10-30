@@ -46,13 +46,12 @@ export const HomePage: React.FC = () => {
   });
 
   const quickSearchTags = [
-    { label: 'Traditional Kemis', query: 'Kemis' },
-    { label: 'Yirgacheffe Coffee', query: 'Yirgacheffe' },
-    { label: 'Anbessa Leather', query: 'Anbessa' },
-    { label: 'Samsung Galaxy', query: 'Samsung' },
-    { label: 'Authentic Berbere', query: 'Berbere' },
-    { label: 'Smart TVs', query: 'Awash' },
-    { label: 'MacBook & Laptops', query: 'Laptop' },
+    { label: 'Traditional Kemis', query: 'Traditional Kemis' },
+    { label: 'Yirgacheffe Coffee', query: 'Yirgacheffe Coffee' },
+    { label: 'Anbessa Leather', query: 'Anbessa Leather' },
+    { label: 'Samsung Galaxy', query: 'Samsung Galaxy' },
+    { label: 'Authentic Berbere', query: 'Authentic Berbere' },
+    { label: 'Smart TVs', query: 'Smart TVs' },
   ];
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
@@ -69,67 +68,70 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-16 sm:space-y-24 pb-16">
       {/* =========================================================================
-          HERO SECTION (Modeled on reference design with embedded image pill & 3D carousel)
+          HERO SECTION (Refined visual hierarchy, Manrope typography & precise spacing)
           ========================================================================= */}
-      <section className="relative pt-6 sm:pt-10 pb-0 overflow-hidden text-center bg-gradient-to-b from-slate-50 via-white to-slate-100 rounded-3xl border border-slate-200/60 shadow-sm">
-        {/* Subtle decorative background circles */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-80 bg-blue-100/30 blur-3xl rounded-full pointer-events-none -z-0" />
+      <section className="relative pt-10 sm:pt-12 pb-2 overflow-hidden text-center bg-gradient-to-b from-purple-50/40 via-white to-slate-50/80 rounded-3xl border border-slate-200/70 shadow-sm">
+        {/* Subtle decorative background ambient glow */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-purple-100/40 to-transparent blur-2xl rounded-full pointer-events-none -z-0" />
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
-          {/* Top Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200/60 shadow-sm mb-6">
-            <Sparkles className="w-4 h-4 text-amber-500" />
+          {/* Eyebrow Badge (14–15px semibold, centered, subtle purple border & background) */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 text-brand-700 border border-brand-200/70 shadow-2xs mb-6 select-none transition-all duration-200">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 flex-shrink-0" />
             <span>Ethiopia's Premier Online Marketplace</span>
           </div>
 
-          {/* Main Headline with Embedded Oval Image Pill (Optimized Cloudinary Thumbnail) */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15] sm:leading-[1.15]">
+          {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
+          <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.08] sm:leading-[1.08]">
             Find Everything{' '}
-            <span className="inline-flex items-center align-middle mx-1 px-1 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full shadow-sm overflow-hidden h-8 sm:h-11 w-14 sm:w-20 transition-transform duration-300 hover:scale-105">
+            <span className="inline-flex items-center align-middle mx-1 sm:mx-1.5 px-0.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full shadow-xs overflow-hidden h-7 sm:h-9 lg:h-11 w-13 sm:w-16 lg:w-20 transition-transform duration-300 hover:scale-105 flex-shrink-0">
               <img
                 src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_180,h_100,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
                 alt="Ethiopian Lifestyle"
                 className="w-full h-full object-cover rounded-full"
                 width={80}
                 height={44}
+                loading="eager"
               />
             </span>{' '}
             You Love in One Place
             <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-indigo-600 to-amber-600">
+            <span className="bg-gradient-to-r from-brand-600 via-indigo-600 to-amber-600 bg-clip-text text-transparent">
               Fashion, Tech, Lifestyle & More
             </span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
-            Discover a curated shopping experience designed for today's lifestyle. From authentic Ethiopian fashion and specialty coffee to cutting-edge electronics and beauty essentials—explore verified merchandise with fast local delivery.
+          {/* Supporting Description (17-18px desktop, line-height 1.6, centered, high contrast) */}
+          <p className="mt-5 text-[16px] sm:text-[17.5px] text-slate-600 max-w-2xl sm:max-w-3xl mx-auto font-normal leading-[1.6]">
+            Discover authentic Ethiopian products, specialty coffee, electronics, fashion, and everyday essentials—all in one convenient marketplace, with trusted sellers and fast local delivery.
           </p>
 
-          {/* Professional CTA Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <Link to="/products">
-              <Button variant="primary" size="lg" className="rounded-xl px-7 shadow-sm hover:shadow font-semibold">
-                Explore Products <ArrowRight className="w-4 h-4 ml-1.5" />
-              </Button>
+          {/* CTA Buttons (Height 48-50px, typography 16-17px font-semibold, hover & focus states) */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link
+              to="/products"
+              className="h-12 sm:h-[50px] px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-[16px] sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+            >
+              Explore Products <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
-            <Link to="/products?on_sale=true">
-              <Button variant="outline" size="lg" className="rounded-xl px-6 bg-white hover:bg-slate-50 border-slate-200 text-slate-800 font-semibold shadow-2xs">
-                <Tag className="w-4 h-4 mr-1.5 text-brand-600" /> Special Deals
-              </Button>
+            <Link
+              to="/products?on_sale=true"
+              className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+            >
+              <Tag className="w-4 h-4 mr-2 text-brand-600" /> Special Deals
             </Link>
           </div>
 
-          {/* Quick Category Discovery Chips */}
-          <div className="mt-8 mb-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">
-              Popular Searches:
+          {/* Popular Searches (Label 12-13px semibold, tags 13-14px font-medium, lightweight & clickable) */}
+          <div className="mt-9 mb-5 sm:mb-6 flex flex-wrap items-center justify-center gap-2">
+            <span className="text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-wider text-slate-400 mr-1.5 select-none">
+              POPULAR SEARCHES:
             </span>
             {quickSearchTags.map((tag) => (
               <Link
-                key={tag.query}
+                key={tag.label}
                 to={`/products?search=${encodeURIComponent(tag.query)}`}
-                className="text-xs font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-lg transition-colors border border-slate-200/50"
+                className="text-[13px] sm:text-[13.5px] font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200/90 active:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-lg transition-all duration-150 border border-slate-200/70 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 {tag.label}
               </Link>
@@ -138,7 +140,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* 60FPS Hardware-Accelerated Curved Hero Panoramic Slider */}
-        <div className="mt-4 sm:mt-6">
+        <div className="mt-3 sm:mt-4">
           <CurvedHeroSlider />
         </div>
       </section>

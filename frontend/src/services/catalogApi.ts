@@ -7,6 +7,7 @@ import type {
   ProductListItem,
   ProductQueryParams,
   ProductReview,
+  StoreBranding,
 } from '@/types/catalog';
 
 export const catalogApi = baseApi.injectEndpoints({
@@ -56,6 +57,12 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Category'],
     }),
+    getStoreBranding: builder.query<StoreBranding, void>({
+      query: () => ({
+        url: '/products/branding/',
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -66,4 +73,5 @@ export const {
   useGetProductBySlugQuery,
   useCreateProductReviewMutation,
   useGetHeroBannersQuery,
+  useGetStoreBrandingQuery,
 } = catalogApi;

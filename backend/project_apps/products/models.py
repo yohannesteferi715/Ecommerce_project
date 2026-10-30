@@ -203,3 +203,51 @@ class HeroBanner(models.Model):
             return f"/products?category={self.category.id}"
         return "/products"
 
+
+class StoreBranding(models.Model):
+    name = models.CharField(max_length=100, default="YoShop")
+    tagline = models.CharField(
+        max_length=255,
+        default="Ethiopia's Premier Online Marketplace",
+        blank=True,
+    )
+    logo = models.ImageField(upload_to='branding/', blank=True, null=True)
+    logo_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793347785/YoShop_Purple_Shopping_Logo.png",
+    )
+    favicon = models.ImageField(upload_to='branding/', blank=True, null=True)
+    favicon_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="https://res.cloudinary.com/dheg0kjs0/image/upload/v1793349336/Gemini_Generated_Image_h89n4kh89n4kh89n.jpg",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Store Branding"
+        verbose_name_plural = "Store Branding"
+
+    def __str__(self):
+        return f"{self.name} Branding"
+
+    @property
+    def effective_logo_url(self):
+        if self.logo_url:
+            return self.logo_url
+        if self.logo:
+            return self.logo.url
+        return "https://res.cloudinary.com/dheg0kjs0/image/upload/v1793347785/YoShop_Purple_Shopping_Logo.png"
+
+    @property
+    def effective_favicon_url(self):
+        if self.favicon_url:
+            return self.favicon_url
+        if self.favicon:
+            return self.favicon.url
+        return "https://res.cloudinary.com/dheg0kjs0/image/upload/v1793349336/Gemini_Generated_Image_h89n4kh89n4kh89n.jpg"
+
+
