@@ -6,6 +6,8 @@ import { useCheckoutMutation } from '@/services/ordersApi';
 import type { ShippingAddress } from '@/types/orders';
 import { ShippingAddressForm } from '@/components/checkout/ShippingAddressForm';
 import { CheckoutReview } from '@/components/checkout/CheckoutReview';
+import { PaymentMethodSelector } from '@/components/checkout/PaymentMethodSelector';
+import { useInitializePaymentMutation } from '@/services/paymentsApi';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -18,6 +20,10 @@ export const CheckoutPage: React.FC = () => {
   // Load cart state
   const { data: cart, isLoading: isCartLoading, isError: isCartError } = useGetCartQuery();
   const [submitCheckout, { isLoading: isSubmitting }] = useCheckoutMutation();
+  const [initializePayment, { isLoading: isInitializingPayment }] = useInitializePaymentMutation();
+
+  const [paymentMethod, setPaymentMethod] = useState<'chapa' | 'cod'>('chapa');
+  const [checkoutStatusText, setCheckoutStatusText] = useState<string | null>(null);
 
   // Stable idempotency key generated once per checkout session
   const idempotencyKeyRef = useRef<string>(
@@ -82,7 +88,8 @@ export const CheckoutPage: React.FC = () => {
     e.preventDefault();
     setSubmissionError(null);
 
-    if (isSubmitting) return; // Prevent double submission
+    const isProcessing = isSubmitting || isInitializingPayment;
+    if (isProcessing) return; // Prevent double submission
 
     if (!validateAddress()) {
       return;
@@ -94,6 +101,7 @@ export const CheckoutPage: React.FC = () => {
     }
 
     try {
+      setCheckoutStatusText('Creating your order...');
       const order = await submitCheckout({
         idempotency_key: idempotencyKeyRef.current,
         cart_id: cart.id ?? undefined,
@@ -109,12 +117,40 @@ export const CheckoutPage: React.FC = () => {
         },
       }).unwrap();
 
+      if (paymentMethod === 'chapa') {
+        setCheckoutStatusText('Connecting to Chapa Hosted Checkout...');
+        try {
+          const returnUrl = `${window.location.origin}/payment/return`;
+          const paymentResult = await initializePayment({
+            order_id: order.id,
+            return_url: returnUrl,
+          }).unwrap();
+
+          if (paymentResult?.data?.checkout_url) {
+            window.location.href = paymentResult.data.checkout_url;
+            return;
+          }
+        } catch (initErr: unknown) {
+          console.error('Payment initialization error:', initErr);
+          navigate(`/checkout/confirmation/${order.id}`, {
+            state: {
+              order,
+              paymentError:
+                'Order placed successfully, but could not connect to payment gateway. You can retry paying from your order page.',
+            },
+            replace: true,
+          });
+          return;
+        }
+      }
+
       // Navigate to confirmation only when backend confirms the order exists
       navigate(`/checkout/confirmation/${order.id}`, {
         state: { order },
         replace: true,
       });
     } catch (err: unknown) {
+      setCheckoutStatusText(null);
       if (typeof err === 'object' && err !== null && 'data' in err) {
         const errorData = (err as { data: Record<string, unknown> }).data;
         if (typeof errorData === 'object' && errorData !== null) {
@@ -210,13 +246,19 @@ export const CheckoutPage: React.FC = () => {
 
       <form onSubmit={handlePlaceOrder} noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Shipping Address */}
+          {/* Left Column: Shipping Address & Payment Method */}
           <div className="lg:col-span-7 space-y-6">
             <ShippingAddressForm
               address={address}
               onChange={setAddress}
               errors={fieldErrors}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isInitializingPayment}
+            />
+
+            <PaymentMethodSelector
+              selectedMethod={paymentMethod}
+              onSelect={setPaymentMethod}
+              disabled={isSubmitting || isInitializingPayment}
             />
           </div>
 
@@ -228,12 +270,18 @@ export const CheckoutPage: React.FC = () => {
               type="submit"
               variant="primary"
               size="lg"
-              disabled={isSubmitting || hasUnavailableItems}
-              isLoading={isSubmitting}
+              disabled={isSubmitting || isInitializingPayment || hasUnavailableItems}
+              isLoading={isSubmitting || isInitializingPayment}
               className="w-full flex items-center justify-center gap-2 shadow-md py-3 text-base"
             >
               <ShieldCheck className="w-5 h-5" />
-              <span>{isSubmitting ? 'Processing Transaction...' : 'Place Order'}</span>
+              <span>
+                {isSubmitting || isInitializingPayment
+                  ? checkoutStatusText || 'Processing Transaction...'
+                  : paymentMethod === 'chapa'
+                  ? 'Place Order & Pay with Chapa'
+                  : 'Place Order'}
+              </span>
             </Button>
 
             <p className="text-xs text-center text-gray-400">

@@ -24,6 +24,7 @@ export const baseApi = createApi({
     'HeroBanner',
     'StoreBranding',
     'AdminStats',
+    'Payment',
   ],
   endpoints: () => ({}),
 });

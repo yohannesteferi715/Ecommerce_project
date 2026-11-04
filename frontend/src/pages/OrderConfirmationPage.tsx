@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
-import { CheckCircle2, Package, MapPin, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Package, MapPin, ArrowRight, CreditCard, AlertCircle } from 'lucide-react';
 import { useGetOrderByIdQuery } from '@/services/ordersApi';
+import { useInitializePaymentMutation } from '@/services/paymentsApi';
 import type { OrderDetail } from '@/types/orders';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -14,6 +15,10 @@ export const OrderConfirmationPage: React.FC = () => {
 
   // Try to use order passed in route state for instant display, or fetch via RTK Query
   const stateOrder = location.state?.order as OrderDetail | undefined;
+  const initialPaymentError = location.state?.paymentError as string | undefined;
+
+  const [initializePayment, { isLoading: isInitiatingPayment }] = useInitializePaymentMutation();
+  const [payError, setPayError] = useState<string | null>(initialPaymentError || null);
 
   const {
     data: fetchedOrder,
@@ -24,6 +29,23 @@ export const OrderConfirmationPage: React.FC = () => {
   });
 
   const order = stateOrder || fetchedOrder;
+
+  const handlePayNow = async () => {
+    if (!order) return;
+    setPayError(null);
+    try {
+      const res = await initializePayment({
+        order_id: order.id,
+        return_url: `${window.location.origin}/payment/return`,
+      }).unwrap();
+      if (res?.data?.checkout_url) {
+        window.location.href = res.data.checkout_url;
+      }
+    } catch (err: unknown) {
+      const errObj = err as { data?: { detail?: string }; error?: string };
+      setPayError(errObj?.data?.detail || errObj?.error || 'Failed to initialize payment.');
+    }
+  };
 
   if (isLoading) {
     return (
@@ -92,6 +114,40 @@ export const OrderConfirmationPage: React.FC = () => {
           </Badge>
         </div>
       </div>
+
+      {/* Online Payment Callout if Unpaid */}
+      {order.payment_status !== 'paid' && order.status !== 'cancelled' && (
+        <Card className="border-purple-200 bg-purple-50/30">
+          <CardBody className="p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-1 text-center sm:text-left">
+              <h3 className="font-bold text-gray-900 text-base flex items-center justify-center sm:justify-start gap-2">
+                <CreditCard className="w-5 h-5 text-purple-600" />
+                <span>Complete Payment Online with Chapa</span>
+              </h3>
+              <p className="text-xs text-gray-600">
+                Pay seamlessly with Telebirr, CBE Birr, Awash Birr, or Credit/Debit Card.
+              </p>
+              {payError && (
+                <p className="text-xs text-red-600 pt-1 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>{payError}</span>
+                </p>
+              )}
+            </div>
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full sm:w-auto shrink-0 shadow-sm"
+              disabled={isInitiatingPayment}
+              isLoading={isInitiatingPayment}
+              onClick={handlePayNow}
+            >
+              <CreditCard className="w-4 h-4 mr-2" />
+              <span>Pay Now with Chapa</span>
+            </Button>
+          </CardBody>
+        </Card>
+      )}
 
       {/* Order Items & Breakdown */}
       <Card>

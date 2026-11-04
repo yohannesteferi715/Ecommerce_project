@@ -86,17 +86,63 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
-            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.08] sm:leading-[1.08]">
+            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.12] sm:leading-[1.1]">
               Find Everything{' '}
-              <span className="inline-flex items-center align-middle mx-1 sm:mx-1.5 px-0.5 py-0.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-full shadow-xs overflow-hidden h-7 sm:h-9 lg:h-11 w-13 sm:w-16 lg:w-20 transition-transform duration-300 hover:scale-105 flex-shrink-0">
-                <img
-                  src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_180,h_100,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
-                  alt="Ethiopian Lifestyle"
-                  className="w-full h-full object-cover rounded-full"
-                  width={80}
-                  height={44}
-                  loading="eager"
+              <span
+                className="group relative inline-flex items-center justify-center align-middle mx-1.5 sm:mx-2 lg:mx-2.5 -mt-1 sm:-mt-1.5 lg:-mt-2 flex-shrink-0 select-none cursor-pointer"
+                title="Authentic Ethiopian Lifestyle & Heritage"
+              >
+                {/* Ambient authentic gold halo glow */}
+                <span
+                  className="absolute -inset-1 sm:-inset-1.5 rounded-full blur-xs opacity-60 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(234,179,8,0.45) 0%, rgba(180,130,30,0.2) 65%, transparent 100%)',
+                  }}
+                  aria-hidden="true"
                 />
+
+                {/* Outer 24K Multi-Stop Metallic Gold Ring with Embossed Bevel & Luster */}
+                <span
+                  className="relative p-[2.5px] sm:p-[3.5px] lg:p-[4px] rounded-full aspect-square w-10 h-10 sm:w-13 sm:h-13 lg:w-16 lg:h-16 shadow-[0_3px_12px_rgba(180,130,30,0.38),0_1px_3px_rgba(0,0,0,0.18)] transition-all duration-300 ease-out group-hover:scale-108 group-hover:shadow-[0_6px_22px_rgba(212,175,55,0.6),0_2px_4px_rgba(0,0,0,0.22)]"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #bf953f 0%, #fcf6ba 26%, #b38728 51%, #fbf5b7 76%, #8a5a18 100%)',
+                  }}
+                >
+                  {/* Concentric Precision Inner Gold Hairline Rim */}
+                  <span
+                    className="relative flex w-full h-full rounded-full p-[1.5px] sm:p-[2px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),inset_0_-1px_1px_rgba(255,255,255,0.7)]"
+                    style={{
+                      background:
+                        'linear-gradient(45deg, #7a5214 0%, #f7d774 45%, #ffffff 50%, #f7d774 55%, #8c6721 100%)',
+                    }}
+                  >
+                    {/* Photo Container Frame with Inset Shadow */}
+                    <span className="relative w-full h-full rounded-full overflow-hidden bg-slate-900 shadow-inner">
+                      <img
+                        src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_240,h_240,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
+                        alt="Ethiopian Lifestyle"
+                        className="w-full h-full object-cover rounded-full scale-105 group-hover:scale-115 transition-transform duration-500 ease-out"
+                        width={80}
+                        height={80}
+                        loading="eager"
+                      />
+
+                      {/* Realistic Curved Lens Gloss Reflection */}
+                      <span
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/35 via-white/5 to-transparent pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity"
+                        aria-hidden="true"
+                      />
+
+                      {/* Micro-gleam highlight on upper-left quadrant */}
+                      <span
+                        className="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-white/60 rounded-full blur-[1px] pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </span>
+                </span>
               </span>{' '}
               You Love in One Place
               <br />

@@ -33,6 +33,7 @@ urlpatterns = [
     path("api/cart/", include("project_apps.cart.api.urls")),
     path("api/checkout/", include("project_apps.orders.api.checkout_urls")),
     path("api/orders/", include("project_apps.orders.api.urls")),
+    path("api/payments/", include("project_apps.payments.api.urls")),
     
     
     # Allauth URLs for OAuth callbacks

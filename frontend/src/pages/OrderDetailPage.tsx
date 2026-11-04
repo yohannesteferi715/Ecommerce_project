@@ -8,8 +8,11 @@ import {
   Receipt,
   XCircle,
   Ban,
+  CreditCard,
+  CheckCircle2,
 } from 'lucide-react';
 import { useGetOrderByIdQuery, useCancelOrderMutation } from '@/services/ordersApi';
+import { useInitializePaymentMutation } from '@/services/paymentsApi';
 import { OrderStatusBadge, PaymentStatusBadge, FulfillmentStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { OrderTimeline } from '@/components/orders/OrderTimeline';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -26,11 +29,30 @@ export const OrderDetailPage: React.FC = () => {
   });
 
   const [cancelOrder, { isLoading: isCancelling }] = useCancelOrderMutation();
+  const [initializePayment, { isLoading: isInitiatingPayment }] = useInitializePaymentMutation();
 
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelSuccess, setCancelSuccess] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+
+  const handlePayWithChapa = async () => {
+    if (!order) return;
+    setPayError(null);
+    try {
+      const res = await initializePayment({
+        order_id: order.id,
+        return_url: `${window.location.origin}/payment/return`,
+      }).unwrap();
+      if (res?.data?.checkout_url) {
+        window.location.href = res.data.checkout_url;
+      }
+    } catch (err: unknown) {
+      const errObj = err as { data?: { detail?: string }; error?: string };
+      setPayError(errObj?.data?.detail || errObj?.error || 'Failed to initialize Chapa payment.');
+    }
+  };
 
   const isCancellable = order && (order.status === 'pending' || order.status === 'confirmed');
 
@@ -312,6 +334,38 @@ export const OrderDetailPage: React.FC = () => {
                   </span>
                 </span>
               </div>
+
+              {/* Chapa Payment Action */}
+              {order.payment_status !== 'paid' && order.status !== 'cancelled' && (
+                <div className="pt-4 border-t border-gray-100 space-y-3">
+                  {payError && (
+                    <p className="text-xs text-red-600 bg-red-50 p-2 rounded border border-red-200">
+                      {payError}
+                    </p>
+                  )}
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full flex items-center justify-center gap-2 shadow-sm"
+                    disabled={isInitiatingPayment}
+                    isLoading={isInitiatingPayment}
+                    onClick={handlePayWithChapa}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Pay with Chapa (Telebirr / Cards)</span>
+                  </Button>
+                  <p className="text-[11px] text-gray-500 text-center">
+                    Pay securely using Telebirr, CBE Birr, Awash Birr, or Bank Card.
+                  </p>
+                </div>
+              )}
+
+              {order.payment_status === 'paid' && (
+                <div className="pt-3 border-t border-gray-100 flex items-center gap-2 text-emerald-700 bg-emerald-50/60 p-3 rounded-lg text-xs font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Verified & Paid via Chapa Gateway</span>
+                </div>
+              )}
             </CardBody>
           </Card>
         </div>

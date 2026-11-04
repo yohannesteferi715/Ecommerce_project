@@ -11,6 +11,7 @@ import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
 import { AccountPage } from '@/pages/AccountPage';
 import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
 import { OrderDetailPage } from '@/pages/OrderDetailPage';
+import { PaymentReturnPage } from '@/pages/PaymentReturnPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -161,6 +162,26 @@ export const router = createBrowserRouter([
           {
             path: 'orders/:orderId',
             element: <OrderDetailPage />,
+          },
+          {
+            path: 'payment/return',
+            element: <PaymentReturnPage />,
+          },
+          {
+            path: 'payment/success',
+            element: <PaymentReturnPage />,
+          },
+          {
+            path: 'payment/failed',
+            element: <PaymentReturnPage />,
+          },
+          {
+            path: 'payment/pending',
+            element: <PaymentReturnPage />,
+          },
+          {
+            path: 'payment/cancelled',
+            element: <PaymentReturnPage />,
           },
         ],
       },

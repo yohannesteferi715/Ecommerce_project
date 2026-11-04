@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "project_apps.accounts",
     "project_apps.cart",
     "project_apps.orders",
+    "project_apps.payments",
     
     
     ###
@@ -276,4 +277,17 @@ MAX_CART_ITEM_QUANTITY = 99
 
 # ISO 4217 code stored on orders. All catalog prices currently use 2 decimal
 # places; checkout quantizes to the same scale. No FX conversion is implemented.
-DEFAULT_CURRENCY = "USD"
+DEFAULT_CURRENCY = config("DEFAULT_CURRENCY", default="ETB")
+
+# ---------------------------------------------------------------------------
+# Chapa Payment Gateway (API v2)
+# ---------------------------------------------------------------------------
+CHAPA_SECRET_KEY = config("CHAPA_SECRET_KEY", default="")
+CHAPA_PUBLIC_KEY = config("CHAPA_PUBLIC_KEY", default="")
+CHAPA_ENCRYPTION_KEY = config("CHAPA_ENCRYPTION_KEY", default="")
+CHAPA_WEBHOOK_SECRET = config("CHAPA_WEBHOOK_SECRET", default=CHAPA_SECRET_KEY)
+CHAPA_BASE_URL = config("CHAPA_BASE_URL", default="https://api.chapa.global").rstrip("/")
+CHAPA_ENVIRONMENT = config("CHAPA_ENVIRONMENT", default="test").lower()
+CHAPA_WEBHOOK_URL = config("CHAPA_WEBHOOK_URL", default="")
+CHAPA_RETURN_URL = config("CHAPA_RETURN_URL", default="http://localhost:3000/payment/return")
+
