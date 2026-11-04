@@ -472,3 +472,103 @@ class HeroBannerApiTest(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertIn("No image file provided", resp.data["error"])
 
+
+class ProductPaginationApiTest(TestCase):
+    """Verify DRF server-side pagination on the products endpoint."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.category_a = Category.objects.create(name="Habesha Apparel", slug="habesha-apparel")
+        cls.category_b = Category.objects.create(name="Ethiopian Coffee", slug="ethiopian-coffee")
+
+        # Create 25 products to thoroughly test multi-page scenarios (12 per page)
+        cls.products = []
+        for i in range(25):
+            category = cls.category_a if i < 15 else cls.category_b
+            product = Product.objects.create(
+                name=f"Paginated Test Item {i + 1:02d}",
+                slug=f"paginated-test-item-{i + 1:02d}",
+                category=category,
+                description=f"High quality item {i + 1} with coffee blend" if i % 2 == 0 else f"Description {i + 1}",
+                is_active=True,
+            )
+            cls.products.append(product)
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_page_one_returns_default_page_size_and_metadata(self):
+        response = self.client.get('/api/products/?page=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('count', response.data)
+        self.assertIn('next', response.data)
+        self.assertIn('previous', response.data)
+        self.assertIn('results', response.data)
+
+        self.assertEqual(response.data['count'], 25)
+        self.assertEqual(len(response.data['results']), 12)
+        self.assertIsNone(response.data['previous'])
+        self.assertIsNotNone(response.data['next'])
+        self.assertIn('page=2', response.data['next'])
+
+    def test_page_two_returns_next_set_of_products(self):
+        page_1_resp = self.client.get('/api/products/?page=1')
+        page_2_resp = self.client.get('/api/products/?page=2')
+
+        self.assertEqual(page_2_resp.status_code, 200)
+        self.assertEqual(len(page_2_resp.data['results']), 12)
+        self.assertIsNotNone(page_2_resp.data['previous'])
+        self.assertIsNotNone(page_2_resp.data['next'])
+        self.assertIn('page=3', page_2_resp.data['next'])
+
+        page_1_ids = [p['id'] for p in page_1_resp.data['results']]
+        page_2_ids = [p['id'] for p in page_2_resp.data['results']]
+        # Confirm no duplicate products across pages
+        self.assertTrue(set(page_1_ids).isdisjoint(set(page_2_ids)))
+
+    def test_last_page_has_remaining_items_and_null_next(self):
+        # 25 items with page_size=12 -> Page 3 has 1 item
+        page_3_resp = self.client.get('/api/products/?page=3')
+        self.assertEqual(page_3_resp.status_code, 200)
+        self.assertEqual(len(page_3_resp.data['results']), 1)
+        self.assertIsNone(page_3_resp.data['next'])
+        self.assertIsNotNone(page_3_resp.data['previous'])
+
+    def test_invalid_page_number_returns_404(self):
+        response = self.client.get('/api/products/?page=9999')
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.data.get('detail'), 'Invalid page.')
+
+    def test_custom_page_size_query_param(self):
+        response = self.client.get('/api/products/?page=1&page_size=5')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data['results']), 5)
+        self.assertEqual(response.data['count'], 25)
+
+    def test_pagination_with_filtering_and_search(self):
+        # Filter by category_b which has 10 items
+        response = self.client.get(f'/api/products/?category={self.category_b.id}&page=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 10)
+        self.assertEqual(len(response.data['results']), 10)
+        self.assertIsNone(response.data['next'])
+
+        # Search for "coffee" in description/name/category
+        search_resp = self.client.get('/api/products/?search=coffee&page=1')
+        self.assertEqual(search_resp.status_code, 200)
+        self.assertGreater(search_resp.data['count'], 0)
+        matched_ids = [p['id'] for p in search_resp.data['results']]
+        for product in Product.objects.filter(id__in=matched_ids):
+            self.assertTrue(
+                'coffee' in product.name.lower()
+                or 'coffee' in (product.description or '').lower()
+                or 'coffee' in product.category.name.lower()
+            )
+
+    def test_all_query_param_bypasses_pagination(self):
+        response = self.client.get('/api/products/?all=true')
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(response.data, list)
+        self.assertEqual(len(response.data), 25)
+
+

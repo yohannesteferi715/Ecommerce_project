@@ -51,6 +51,7 @@ from project_apps.products.api.serializers import (
     StoreBrandingSerializer,
 )
 from .permissions import IsAdminOrReadOnly, IsOwnerOrReadOnly
+from project_apps.products.pagination import ProductPagination
 
 
 # ---------------------------------------------------------------------------
@@ -320,6 +321,7 @@ class ProductVariantDetailAPIView(RetrieveUpdateDestroyAPIView):
 class ProductListAPIView(ListAPIView):
     """List all active products with filtering, searching and ordering"""
     serializer_class = ProductListSerializer
+    pagination_class = ProductPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'is_active', 'tags']
     search_fields = ['name', 'description', 'category__name']

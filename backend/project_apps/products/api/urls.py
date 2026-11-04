@@ -67,6 +67,7 @@ urlpatterns = [
     path('attribute-values/<int:pk>/', AttributeValueDetailAPIView.as_view(), name='attribute-value-detail'),
 
     # Product URLs
+    path('', ProductListAPIView.as_view(), name='product-list-root'),
     path('products/', ProductListAPIView.as_view(), name='product-list'),
     path('products/create/', ProductCreateAPIView.as_view(), name='product-create'),
     path('products/<slug:slug>/', ProductDetailAPIView.as_view(), name='product-detail'),

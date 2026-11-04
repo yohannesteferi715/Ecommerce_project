@@ -39,7 +39,10 @@ export const adminApi = baseApi.injectEndpoints({
               fetchWithBQ('/products/admin/reviews/'),
             ]);
 
-          const products = (productsRes.data as ProductListItem[]) || [];
+          const products: ProductListItem[] =
+            (Array.isArray(productsRes.data)
+              ? (productsRes.data as ProductListItem[])
+              : ((productsRes.data as any)?.results as ProductListItem[])) || [];
           const orders = (ordersRes.data as OrderSummaryItem[]) || [];
           const categories = (categoriesRes.data as Category[]) || [];
           const users = (usersRes.data as AdminUser[]) || [];
@@ -153,6 +156,9 @@ export const adminApi = baseApi.injectEndpoints({
         if (params.category) queryParams.set('category', params.category.toString());
         if (params.is_active !== undefined) queryParams.set('is_active', params.is_active.toString());
         return `/products/products/?${queryParams.toString()}`;
+      },
+      transformResponse: (response: ProductListItem[] | { results: ProductListItem[] }) => {
+        return Array.isArray(response) ? response : response.results || [];
       },
       providesTags: (result) =>
         result

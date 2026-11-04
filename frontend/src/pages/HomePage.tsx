@@ -30,9 +30,10 @@ export const HomePage: React.FC = () => {
   // Live queries to working backend
   const { data: categories, isLoading: isCategoriesLoading } = useGetCategoriesQuery();
 
-  const { data: onSaleProducts, isLoading: isOnSaleLoading } = useGetProductsQuery({
+  const { data: onSaleData, isLoading: isOnSaleLoading } = useGetProductsQuery({
     on_sale: 'true',
   });
+  const onSaleProducts = onSaleData?.results || [];
 
   const orderingParam =
     activeTab === 'bestseller'
@@ -41,9 +42,10 @@ export const HomePage: React.FC = () => {
       ? '-views_count'
       : '-created_at';
 
-  const { data: tabProducts, isLoading: isTabLoading } = useGetProductsQuery({
+  const { data: tabData, isLoading: isTabLoading } = useGetProductsQuery({
     ordering: orderingParam,
   });
+  const tabProducts = tabData?.results || [];
 
   const quickSearchTags = [
     { label: 'Traditional Kemis', query: 'Traditional Kemis' },
@@ -433,7 +435,7 @@ export const HomePage: React.FC = () => {
         <div className="text-center pt-4">
           <Link to="/products">
             <Button variant="primary" size="lg" className="rounded-xl px-8 shadow-sm">
-              Browse Full Catalog ({tabProducts?.length || 100}+ Products)
+              Browse Full Catalog ({tabData?.count || tabProducts.length || 100}+ Products)
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>

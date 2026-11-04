@@ -3,6 +3,7 @@ import type {
   Category,
   CreateReviewRequest,
   HeroBanner,
+  PaginatedResponse,
   ProductDetail,
   ProductListItem,
   ProductQueryParams,
@@ -27,7 +28,7 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       providesTags: (_result, _error, slug) => [{ type: 'Category', id: slug }],
     }),
-    getProducts: builder.query<ProductListItem[], ProductQueryParams | void>({
+    getProducts: builder.query<PaginatedResponse<ProductListItem>, ProductQueryParams | void>({
       query: (params) => ({
         url: '/products/products/',
         method: 'GET',
