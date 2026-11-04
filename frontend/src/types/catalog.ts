@@ -60,11 +60,19 @@ export interface ProductVariant {
 export interface ProductReview {
   id: number;
   product: number;
+  product_name?: string;
+  product_slug?: string;
   user: number;
   user_name: string;
   rating: number;
+  title?: string;
   comment: string;
+  status?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FLAGGED';
   is_approved: boolean;
+  verified_purchase?: boolean;
+  helpful_votes?: number;
+  unhelpful_votes?: number;
+  user_vote?: 'HELPFUL' | 'NOT_HELPFUL' | null;
   created_at: string;
   updated_at: string;
 }
@@ -138,7 +146,60 @@ export interface ProductQueryParams {
 export interface CreateReviewRequest {
   productId: number;
   rating: number;
+  title: string;
   comment: string;
+}
+
+export interface UpdateReviewRequest {
+  reviewId: number;
+  rating?: number;
+  title?: string;
+  comment?: string;
+}
+
+export type ReviewVoteType = 'HELPFUL' | 'NOT_HELPFUL';
+
+export interface ReviewVoteRequest {
+  reviewId: number;
+  vote_type: ReviewVoteType;
+}
+
+export interface ReviewVoteResponse {
+  message: string;
+  vote_type?: ReviewVoteType;
+  helpful_votes: number;
+  unhelpful_votes: number;
+  user_vote: ReviewVoteType | null;
+}
+
+export interface RatingSummaryResponse {
+  average_rating: number;
+  total_reviews: number;
+  rating_distribution: Record<string, number>;
+  rating_percentages: Record<string, number>;
+}
+
+export interface ReviewEligibilityResponse {
+  can_review: boolean;
+  reason: 'AUTHENTICATION_REQUIRED' | 'NOT_PURCHASED' | 'ORDER_IN_PROGRESS' | 'ALREADY_REVIEWED' | 'PRODUCT_UNAVAILABLE' | null;
+  message: string;
+  existing_review_id: number | null;
+  existing_review?: {
+    id: number;
+    rating: number;
+    title: string;
+    comment: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FLAGGED';
+    created_at: string;
+  } | null;
+}
+
+export interface ReviewListQueryParams {
+  productId: number;
+  page?: number;
+  page_size?: number;
+  rating?: number;
+  ordering?: 'newest' | 'oldest' | 'highest_rating' | 'lowest_rating' | 'most_helpful';
 }
 
 export interface HeroBanner {

@@ -19,6 +19,11 @@ from project_apps.products.api.views import (
     ProductListAPIView,
     ProductReviewDetailAPIView,
     ProductReviewListCreateAPIView,
+    ProductRatingSummaryAPIView,
+    ProductReviewEligibilityAPIView,
+    MyReviewListAPIView,
+    MyReviewDetailAPIView,
+    ReviewVoteAPIView,
     ProductUpdateAPIView,
     ProductVariantAttributeDetailAPIView,
     ProductVariantAttributeListCreateAPIView,
@@ -27,6 +32,8 @@ from project_apps.products.api.views import (
     TagDetailAPIView,
     TagListCreateAPIView,
     AdminReviewApproveAPIView,
+    AdminReviewRejectAPIView,
+    AdminReviewFlagAPIView,
     AdminReviewListAPIView,
     HeroBannerDetailAPIView,
     HeroBannerListCreateAPIView,
@@ -89,11 +96,26 @@ urlpatterns = [
     path('variants/<int:variant_id>/images/', ProductImageListCreateAPIView.as_view(), name='product-image-list-by-variant'),
     path('product-images/<int:pk>/', ProductImageDetailAPIView.as_view(), name='product-image-detail'),
 
-    # Product Review URLs
+    # Product Review & Rating URLs (both /api/products/<id>/reviews/ and /api/products/products/<id>/reviews/)
+    path('<int:product_id>/reviews/', ProductReviewListCreateAPIView.as_view(), name='product-review-list-short'),
     path('products/<int:product_id>/reviews/', ProductReviewListCreateAPIView.as_view(), name='product-review-list'),
+    path('<int:product_id>/rating-summary/', ProductRatingSummaryAPIView.as_view(), name='product-rating-summary-short'),
+    path('products/<int:product_id>/rating-summary/', ProductRatingSummaryAPIView.as_view(), name='product-rating-summary'),
+    path('<int:product_id>/review-eligibility/', ProductReviewEligibilityAPIView.as_view(), name='product-review-eligibility-short'),
+    path('products/<int:product_id>/review-eligibility/', ProductReviewEligibilityAPIView.as_view(), name='product-review-eligibility'),
+    path('<int:product_id>/eligibility/', ProductReviewEligibilityAPIView.as_view(), name='product-review-eligibility-alias-short'),
+    path('products/<int:product_id>/eligibility/', ProductReviewEligibilityAPIView.as_view(), name='product-review-eligibility-alias'),
     path('reviews/<int:pk>/', ProductReviewDetailAPIView.as_view(), name='product-review-detail'),
+    path('reviews/<int:review_id>/vote/', ReviewVoteAPIView.as_view(), name='review-vote'),
+    path('products/reviews/<int:review_id>/vote/', ReviewVoteAPIView.as_view(), name='review-vote-alias'),
 
-    # Admin Review URLs
+    # Customer Reviews URLs
+    path('my-reviews/', MyReviewListAPIView.as_view(), name='my-reviews-list'),
+    path('my-reviews/<int:pk>/', MyReviewDetailAPIView.as_view(), name='my-reviews-detail'),
+
+    # Admin Review Moderation URLs
     path('admin/reviews/', AdminReviewListAPIView.as_view(), name='admin-review-list'),
     path('admin/reviews/<int:pk>/approve/', AdminReviewApproveAPIView.as_view(), name='admin-review-approve'),
+    path('admin/reviews/<int:pk>/reject/', AdminReviewRejectAPIView.as_view(), name='admin-review-reject'),
+    path('admin/reviews/<int:pk>/flag/', AdminReviewFlagAPIView.as_view(), name='admin-review-flag'),
 ]

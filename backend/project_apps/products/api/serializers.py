@@ -4,6 +4,8 @@ from django.utils.text import slugify
 
 from rest_framework import serializers
 
+from project_apps.products.services import is_verified_purchase, calculate_product_rating_summary
+
 from project_apps.products.models import (
     Attribute,
     AttributeValue,
@@ -11,6 +13,7 @@ from project_apps.products.models import (
     Product,
     ProductImage,
     ProductReview,
+    ReviewVote,
     ProductVariant,
     ProductVariantAttribute,
     Tag,
@@ -96,21 +99,163 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 
 class ProductReviewSerializer(serializers.ModelSerializer):
-    # B3 FIX: CustomUser has 'full_name', not 'name'
     user_name = serializers.CharField(source='user.full_name', read_only=True)
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_slug = serializers.CharField(source='product.slug', read_only=True)
+    verified_purchase = serializers.SerializerMethodField()
+    helpful_votes = serializers.SerializerMethodField()
+    unhelpful_votes = serializers.SerializerMethodField()
+    user_vote = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductReview
-        # C2 FIX: removed duplicate 'model = ProductReview' line
-        fields = ['id', 'product', 'user', 'user_name', 'rating',
-                  'comment', 'is_approved', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'user', 'created_at', 'updated_at']
+        fields = [
+            'id',
+            'product',
+            'product_name',
+            'product_slug',
+            'user',
+            'user_name',
+            'rating',
+            'title',
+            'comment',
+            'status',
+            'is_approved',
+            'verified_purchase',
+            'helpful_votes',
+            'unhelpful_votes',
+            'user_vote',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = [
+            'id',
+            'user',
+            'product',
+            'product_name',
+            'product_slug',
+            'status',
+            'is_approved',
+            'created_at',
+            'updated_at',
+        ]
+
+    def get_verified_purchase(self, obj) -> bool:
+        if hasattr(obj, 'is_verified'):
+            return obj.is_verified
+        return is_verified_purchase(obj.user, obj.product)
+
+    def get_helpful_votes(self, obj) -> int:
+        if hasattr(obj, 'helpful_count'):
+            return obj.helpful_count
+        return obj.votes.filter(vote_type=ReviewVote.VoteType.HELPFUL).count()
+
+    def get_unhelpful_votes(self, obj) -> int:
+        if hasattr(obj, 'unhelpful_count'):
+            return obj.unhelpful_count
+        return obj.votes.filter(vote_type=ReviewVote.VoteType.NOT_HELPFUL).count()
+
+    def get_user_vote(self, obj):
+        request = self.context.get('request')
+        if not request or not request.user.is_authenticated:
+            return None
+        user_votes_map = self.context.get('user_votes_map')
+        if user_votes_map is not None:
+            return user_votes_map.get(obj.id)
+        vote = obj.votes.filter(user=request.user).first()
+        return vote.vote_type if vote else None
+
+
+class ProductReviewCreateUpdateSerializer(serializers.ModelSerializer):
+    rating = serializers.IntegerField(
+        min_value=1,
+        max_value=5,
+        required=True,
+        error_messages={
+            'min_value': 'Rating must be at least 1 star.',
+            'max_value': 'Rating cannot exceed 5 stars.',
+            'invalid': 'Rating must be an integer between 1 and 5.',
+        },
+    )
+    title = serializers.CharField(
+        min_length=5,
+        max_length=120,
+        required=True,
+        error_messages={
+            'min_length': 'Review title must be at least 5 characters.',
+            'max_length': 'Review title cannot exceed 120 characters.',
+            'blank': 'Review title cannot be empty.',
+        },
+    )
+    comment = serializers.CharField(
+        min_length=20,
+        max_length=3000,
+        required=True,
+        error_messages={
+            'min_length': 'Review description must be at least 20 characters.',
+            'max_length': 'Review description cannot exceed 3000 characters.',
+            'blank': 'Review description cannot be empty.',
+        },
+    )
+
+    class Meta:
+        model = ProductReview
+        fields = ['rating', 'title', 'comment']
+
+    def validate_title(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 5:
+            raise serializers.ValidationError("Review title must be at least 5 characters.")
+        if len(trimmed) > 120:
+            raise serializers.ValidationError("Review title cannot exceed 120 characters.")
+        return trimmed
+
+    def validate_comment(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 20:
+            raise serializers.ValidationError("Review description must be at least 20 characters.")
+        if len(trimmed) > 3000:
+            raise serializers.ValidationError("Review description cannot exceed 3000 characters.")
+        return trimmed
 
     def validate_rating(self, value):
-        if value < 0 or value > 5:
-            raise serializers.ValidationError("Rating must be between 0 and 5.")
+        if not isinstance(value, int) or value < 1 or value > 5:
+            raise serializers.ValidationError("Rating must be an integer between 1 and 5.")
         return value
-    # C3 FIX: removed no-op create() override that only called super().create()
+
+
+class ReviewVoteSerializer(serializers.ModelSerializer):
+    vote_type = serializers.ChoiceField(
+        choices=ReviewVote.VoteType.choices,
+        required=True,
+    )
+
+    class Meta:
+        model = ReviewVote
+        fields = ['id', 'review', 'user', 'vote_type', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'review', 'user', 'created_at', 'updated_at']
+
+
+class AdminReviewModerationSerializer(serializers.ModelSerializer):
+    status = serializers.ChoiceField(choices=ProductReview.ReviewStatus.choices, required=False)
+    is_approved = serializers.BooleanField(required=False)
+
+    class Meta:
+        model = ProductReview
+        fields = ['status', 'is_approved']
+
+    def validate(self, attrs):
+        if 'status' not in attrs and 'is_approved' not in attrs:
+            raise serializers.ValidationError("Either 'status' or 'is_approved' must be provided.")
+        if 'is_approved' in attrs and 'status' not in attrs:
+            attrs['status'] = (
+                ProductReview.ReviewStatus.APPROVED
+                if attrs['is_approved']
+                else ProductReview.ReviewStatus.REJECTED
+            )
+        elif 'status' in attrs:
+            attrs['is_approved'] = (attrs['status'] == ProductReview.ReviewStatus.APPROVED)
+        return attrs
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):

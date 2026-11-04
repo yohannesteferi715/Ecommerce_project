@@ -22,6 +22,11 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
     SpectacularRedocView,
 )
+from project_apps.products.api.views import (
+    MyReviewListAPIView,
+    MyReviewDetailAPIView,
+    ReviewVoteAPIView,
+)
 
 
 
@@ -34,6 +39,9 @@ urlpatterns = [
     path("api/checkout/", include("project_apps.orders.api.checkout_urls")),
     path("api/orders/", include("project_apps.orders.api.urls")),
     path("api/payments/", include("project_apps.payments.api.urls")),
+    path("api/my-reviews/", MyReviewListAPIView.as_view(), name="my-reviews-root-list"),
+    path("api/my-reviews/<int:pk>/", MyReviewDetailAPIView.as_view(), name="my-reviews-root-detail"),
+    path("api/reviews/<int:review_id>/vote/", ReviewVoteAPIView.as_view(), name="review-vote-root"),
     
     
     # Allauth URLs for OAuth callbacks

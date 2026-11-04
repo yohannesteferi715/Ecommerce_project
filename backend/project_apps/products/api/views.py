@@ -1,4 +1,4 @@
-from django.db.models import F, Min, Max, Q
+from django.db.models import F, Min, Max, Q, Count, Avg
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -17,7 +17,7 @@ from rest_framework.generics import (
     UpdateAPIView,
 )
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import IsAdminUser, IsAuthenticatedOrReadOnly
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,6 +28,7 @@ from project_apps.products.models import (
     Product,
     ProductImage,
     ProductReview,
+    ReviewVote,
     ProductVariant,
     ProductVariantAttribute,
     Tag,
@@ -43,12 +44,20 @@ from project_apps.products.api.serializers import (
     ProductImageSerializer,
     ProductListSerializer,
     ProductReviewSerializer,
+    ProductReviewCreateUpdateSerializer,
+    ReviewVoteSerializer,
+    AdminReviewModerationSerializer,
     ProductVariantAttributeSerializer,
     ProductVariantCreateUpdateSerializer,
     ProductVariantSerializer,
     TagSerializer,
     HeroBannerSerializer,
     StoreBrandingSerializer,
+)
+from project_apps.products.services import (
+    check_user_review_eligibility,
+    calculate_product_rating_summary,
+    is_verified_purchase,
 )
 from .permissions import IsAdminOrReadOnly, IsOwnerOrReadOnly
 from project_apps.products.pagination import ProductPagination
@@ -204,39 +213,229 @@ class ProductImageDetailAPIView(RetrieveUpdateDestroyAPIView):
 # ---------------------------------------------------------------------------
 
 class ProductReviewListCreateAPIView(ListCreateAPIView):
-    """List product reviews or create a new review"""
-    serializer_class = ProductReviewSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    """
+    GET: List approved reviews for a product with pagination, rating filter, and sorting.
+    POST: Submit a new review after independent backend verification of purchase eligibility.
+    """
+    pagination_class = ProductPagination
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
-    filterset_fields = ['rating', 'is_approved']
-    ordering_fields = ['rating', 'created_at']
+    filterset_fields = ['rating']
+    ordering_fields = ['created_at', 'rating', 'helpful_count']
     ordering = ['-created_at']
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsAuthenticated()]
+        return [AllowAny()]
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return ProductReviewCreateUpdateSerializer
+        return ProductReviewSerializer
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request.user and self.request.user.is_authenticated:
+            product_id = self.kwargs.get('product_id')
+            user_votes = ReviewVote.objects.filter(
+                user=self.request.user,
+                review__product_id=product_id,
+            ).values_list('review_id', 'vote_type')
+            context['user_votes_map'] = dict(user_votes)
+        return context
 
     def get_queryset(self):
         product_id = self.kwargs.get('product_id')
-        # B12 FIX: always return a queryset; never implicitly return None
-        if product_id:
-            return ProductReview.objects.filter(
+        queryset = (
+            ProductReview.objects.filter(
                 product_id=product_id,
-                is_approved=True,
+                status=ProductReview.ReviewStatus.APPROVED,
             )
-        return ProductReview.objects.filter(is_approved=True)
+            .select_related('user', 'product')
+            .annotate(
+                helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
+                unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
+            )
+        )
 
-    def perform_create(self, serializer):
+        rating_param = self.request.query_params.get('rating')
+        if rating_param and rating_param.isdigit():
+            queryset = queryset.filter(rating=int(rating_param))
+
+        ordering_param = self.request.query_params.get('ordering')
+        if ordering_param == 'newest' or ordering_param == '-created_at':
+            queryset = queryset.order_by('-created_at')
+        elif ordering_param == 'oldest' or ordering_param == 'created_at':
+            queryset = queryset.order_by('created_at')
+        elif ordering_param == 'highest_rating':
+            queryset = queryset.order_by('-rating', '-created_at')
+        elif ordering_param == 'lowest_rating':
+            queryset = queryset.order_by('rating', '-created_at')
+        elif ordering_param == 'most_helpful':
+            queryset = queryset.order_by('-helpful_count', '-created_at')
+        else:
+            queryset = queryset.order_by('-created_at')
+
+        return queryset
+
+    def create(self, request, *args, **kwargs):
         product_id = self.kwargs.get('product_id')
         product = get_object_or_404(Product, id=product_id, is_active=True)
-        serializer.save(user=self.request.user, product=product)
+
+        eligibility = check_user_review_eligibility(request.user, product)
+        if not eligibility['can_review']:
+            if eligibility['reason'] == 'ALREADY_REVIEWED':
+                return Response(eligibility, status=status.HTTP_409_CONFLICT)
+            return Response(eligibility, status=status.HTTP_403_FORBIDDEN)
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        review = serializer.save(
+            user=request.user,
+            product=product,
+            status=ProductReview.ReviewStatus.PENDING,
+            is_approved=False,
+        )
+
+        output_serializer = ProductReviewSerializer(review, context={'request': request})
+        return Response(output_serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ProductRatingSummaryAPIView(APIView):
+    """Retrieve aggregate rating statistics for approved reviews of a product"""
+    permission_classes = [AllowAny]
+
+    def get(self, request, product_id):
+        product = get_object_or_404(Product, id=product_id)
+        summary = calculate_product_rating_summary(product)
+        return Response(summary, status=status.HTTP_200_OK)
+
+
+class ProductReviewEligibilityAPIView(APIView):
+    """Check if the requesting user is eligible to review the given product"""
+    permission_classes = [AllowAny]
+
+    def get(self, request, product_id):
+        product = get_object_or_404(Product, id=product_id)
+        eligibility = check_user_review_eligibility(request.user, product)
+        return Response(eligibility, status=status.HTTP_200_OK)
+
+
+class MyReviewListAPIView(ListAPIView):
+    """Retrieve all reviews written by the authenticated customer"""
+    permission_classes = [IsAuthenticated]
+    serializer_class = ProductReviewSerializer
+    pagination_class = ProductPagination
+
+    def get_queryset(self):
+        return (
+            ProductReview.objects.filter(user=self.request.user)
+            .select_related('product', 'user')
+            .annotate(
+                helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
+                unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
+            )
+            .order_by('-created_at')
+        )
+
+
+class MyReviewDetailAPIView(RetrieveUpdateDestroyAPIView):
+    """Retrieve, update or delete a customer's own review"""
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
+
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            return ProductReviewCreateUpdateSerializer
+        return ProductReviewSerializer
+
+    def get_queryset(self):
+        return (
+            ProductReview.objects.filter(user=self.request.user)
+            .select_related('product', 'user')
+            .annotate(
+                helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
+                unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
+            )
+        )
+
+    def perform_update(self, serializer):
+        serializer.save(
+            status=ProductReview.ReviewStatus.PENDING,
+            is_approved=False,
+        )
 
 
 class ProductReviewDetailAPIView(RetrieveUpdateDestroyAPIView):
-    """Retrieve, update or delete a product review"""
-    queryset = ProductReview.objects.all()
-    serializer_class = ProductReviewSerializer
+    """Retrieve, update or delete a product review by ID (Owner or Admin)"""
+    queryset = ProductReview.objects.all().select_related('user', 'product')
     permission_classes = [IsOwnerOrReadOnly]
 
+    def get_serializer_class(self):
+        if self.request.method in ['PUT', 'PATCH']:
+            return ProductReviewCreateUpdateSerializer
+        return ProductReviewSerializer
+
     def perform_update(self, serializer):
-        # Reset approval status when a review is edited
-        serializer.save(is_approved=False)
+        serializer.save(
+            status=ProductReview.ReviewStatus.PENDING,
+            is_approved=False,
+        )
+
+
+class ReviewVoteAPIView(APIView):
+    """Submit, update, or remove a helpfulness vote on a review"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, review_id):
+        review = get_object_or_404(ProductReview, id=review_id)
+
+        if review.user == request.user:
+            return Response(
+                {"detail": "You cannot vote on your own review."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = ReviewVoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        vote_type = serializer.validated_data['vote_type']
+
+        vote, created = ReviewVote.objects.update_or_create(
+            review=review,
+            user=request.user,
+            defaults={'vote_type': vote_type},
+        )
+
+        helpful_votes = review.votes.filter(vote_type=ReviewVote.VoteType.HELPFUL).count()
+        unhelpful_votes = review.votes.filter(vote_type=ReviewVote.VoteType.NOT_HELPFUL).count()
+
+        return Response(
+            {
+                "message": "Vote recorded successfully.",
+                "vote_type": vote.vote_type,
+                "helpful_votes": helpful_votes,
+                "unhelpful_votes": unhelpful_votes,
+                "user_vote": vote.vote_type,
+            },
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    def delete(self, request, review_id):
+        review = get_object_or_404(ProductReview, id=review_id)
+        ReviewVote.objects.filter(review=review, user=request.user).delete()
+
+        helpful_votes = review.votes.filter(vote_type=ReviewVote.VoteType.HELPFUL).count()
+        unhelpful_votes = review.votes.filter(vote_type=ReviewVote.VoteType.NOT_HELPFUL).count()
+
+        return Response(
+            {
+                "message": "Vote removed successfully.",
+                "helpful_votes": helpful_votes,
+                "unhelpful_votes": unhelpful_votes,
+                "user_vote": None,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -244,31 +443,36 @@ class ProductReviewDetailAPIView(RetrieveUpdateDestroyAPIView):
 # ---------------------------------------------------------------------------
 
 class AdminReviewListAPIView(ListAPIView):
-    """List all reviews for admin with filtering"""
+    """List all reviews for admin with filtering by status and rating"""
     serializer_class = ProductReviewSerializer
     permission_classes = [IsAdminUser]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['rating', 'is_approved', 'product']
-    # B3 / model fix: corrected field name from user__name to user__full_name
-    search_fields = ['comment', 'user__email', 'user__full_name']
+    filterset_fields = ['rating', 'is_approved', 'status', 'product']
+    search_fields = ['title', 'comment', 'user__email', 'user__full_name', 'product__name']
 
     def get_queryset(self):
-        return ProductReview.objects.select_related('user', 'product')
+        return (
+            ProductReview.objects.select_related('user', 'product')
+            .annotate(
+                helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
+                unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
+            )
+            .order_by('-created_at')
+        )
 
 
 class AdminReviewApproveAPIView(APIView):
+    """Admin action to approve a review"""
     permission_classes = [IsAdminUser]
 
     def _handle_approval(self, request, pk):
         review = get_object_or_404(ProductReview, pk=pk)
-        data = request.data.copy() if hasattr(request.data, 'copy') else dict(request.data)
-        if 'is_approved' not in data:
-            data['is_approved'] = True
-        serializer = ProductReviewSerializer(review, data=data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+        review.status = ProductReview.ReviewStatus.APPROVED
+        review.is_approved = True
+        review.save(update_fields=['status', 'is_approved', 'updated_at'])
+        serializer = ProductReviewSerializer(review, context={'request': request})
         return Response(
-            {"message": "Review updated successfully", "review": serializer.data},
+            {"message": "Review approved successfully", "review": serializer.data},
             status=status.HTTP_200_OK,
         )
 
@@ -277,6 +481,38 @@ class AdminReviewApproveAPIView(APIView):
 
     def post(self, request, pk):
         return self._handle_approval(request, pk)
+
+
+class AdminReviewRejectAPIView(APIView):
+    """Admin action to reject a review"""
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        review = get_object_or_404(ProductReview, pk=pk)
+        review.status = ProductReview.ReviewStatus.REJECTED
+        review.is_approved = False
+        review.save(update_fields=['status', 'is_approved', 'updated_at'])
+        serializer = ProductReviewSerializer(review, context={'request': request})
+        return Response(
+            {"message": "Review rejected successfully", "review": serializer.data},
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdminReviewFlagAPIView(APIView):
+    """Admin action to flag a review for moderation review"""
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        review = get_object_or_404(ProductReview, pk=pk)
+        review.status = ProductReview.ReviewStatus.FLAGGED
+        review.is_approved = False
+        review.save(update_fields=['status', 'is_approved', 'updated_at'])
+        serializer = ProductReviewSerializer(review, context={'request': request})
+        return Response(
+            {"message": "Review flagged for moderation", "review": serializer.data},
+            status=status.HTTP_200_OK,
+        )
 
 
 # ---------------------------------------------------------------------------

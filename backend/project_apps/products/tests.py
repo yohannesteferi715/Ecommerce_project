@@ -21,6 +21,8 @@ from project_apps.products.models import (
     AttributeValue,
     Category,
     Product,
+    ProductReview,
+    ReviewVote,
     ProductVariant,
     ProductVariantAttribute,
     Tag,
@@ -570,5 +572,377 @@ class ProductPaginationApiTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIsInstance(response.data, list)
         self.assertEqual(len(response.data), 25)
+
+
+class ProductReviewSystemApiTest(TestCase):
+    """Verify end-to-end review lifecycle, purchase verification, voting, moderation, and aggregation."""
+
+    def setUp(self):
+        self.client = APIClient()
+
+        # Users
+        self.buyer_a = User.objects.create_user(
+            email="buyer_a@yoshop.et",
+            full_name="Abebe Bikila",
+            password="SecurePassword123!",
+        )
+        self.buyer_b = User.objects.create_user(
+            email="buyer_b@yoshop.et",
+            full_name="Derartu Tulu",
+            password="SecurePassword123!",
+        )
+        self.admin = User.objects.create_user(
+            email="moderator@yoshop.et",
+            full_name="Staff Moderator",
+            password="SecurePassword123!",
+            is_staff=True,
+        )
+
+        # Catalog setup
+        self.category = Category.objects.create(name="Ethiopian Coffee", slug="ethiopian-coffee-reviews")
+        self.product = Product.objects.create(
+            name="Harrar Longberry Raw Coffee",
+            slug="harrar-longberry-raw-coffee",
+            category=self.category,
+            description="Wild mocha and blackberry natural sun-dried Ethiopian coffee.",
+            is_active=True,
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            sku="HARRAR-RAW-1KG",
+            price="950.00",
+            stock=100,
+            is_active=True,
+        )
+
+    def _create_order_for_user(self, user, variant, order_status="completed", fulfillment_status="delivered"):
+        from project_apps.orders.models import Order, OrderItem
+        order = Order.objects.create(
+            user=user,
+            order_number=f"ORD-REV-{user.id}-{variant.id}",
+            status=order_status,
+            payment_status="paid",
+            fulfillment_status=fulfillment_status,
+            subtotal=950.00,
+            shipping_fee=50.00,
+            discount_amount=0.00,
+            tax_amount=0.00,
+            total=1000.00,
+            shipping_address={"city": "Addis Ababa", "street": "Bole Road"},
+        )
+        OrderItem.objects.create(
+            order=order,
+            variant=variant,
+            product_name=variant.product.name,
+            sku=variant.sku,
+            unit_price=950.00,
+            quantity=1,
+            line_total=950.00,
+        )
+        return order
+
+    def test_anonymous_cannot_create_review(self):
+        resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Superb Ethiopian Coffee",
+            "comment": "Authentic aroma and wild berry flavor. Truly impressive quality product.",
+        })
+        self.assertEqual(resp.status_code, 401)
+
+    def test_user_without_purchase_cannot_create_review(self):
+        self.client.force_authenticate(user=self.buyer_a)
+        resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Superb Ethiopian Coffee",
+            "comment": "Authentic aroma and wild berry flavor. Truly impressive quality product.",
+        })
+        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.data.get('reason'), 'NOT_PURCHASED')
+
+    def test_user_with_uncompleted_order_cannot_create_review(self):
+        # Order exists but is in PENDING/UNFULFILLED state
+        self._create_order_for_user(
+            self.buyer_a, self.variant,
+            order_status="pending", fulfillment_status="unfulfilled"
+        )
+        self.client.force_authenticate(user=self.buyer_a)
+
+        resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Superb Ethiopian Coffee",
+            "comment": "Authentic aroma and wild berry flavor. Truly impressive quality product.",
+        })
+        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.data.get('reason'), 'ORDER_IN_PROGRESS')
+
+    def test_user_with_completed_order_can_create_review(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Outstanding Fresh Roast",
+            "comment": "The natural sun-dried fruit notes are unmistakably Harrar. Highly recommend!",
+        })
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.data['rating'], 5)
+        self.assertEqual(resp.data['title'], "Outstanding Fresh Roast")
+        self.assertEqual(resp.data['status'], "PENDING")
+        self.assertFalse(resp.data['is_approved'])
+        self.assertTrue(resp.data['verified_purchase'])
+
+    def test_one_review_per_product_rule_and_duplicate_prevention(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        # First review submission
+        resp_1 = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Initial Great Feedback",
+            "comment": "The natural sun-dried fruit notes are unmistakably Harrar. Highly recommend!",
+        })
+        self.assertEqual(resp_1.status_code, 201)
+
+        # Second review submission should be rejected with 409 CONFLICT
+        resp_2 = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 4,
+            "title": "Attempting Duplicate Review",
+            "comment": "Trying to submit another review for the same product to test uniqueness.",
+        })
+        self.assertEqual(resp_2.status_code, 409)
+        self.assertEqual(resp_2.data.get('reason'), 'ALREADY_REVIEWED')
+
+    def test_rating_validation_rejects_out_of_bounds_and_non_integers(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        for invalid_rating in [0, 6, -1, 3.5]:
+            resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+                "rating": invalid_rating,
+                "title": "Valid Review Title",
+                "comment": "Valid description length containing more than twenty characters for testing.",
+            })
+            self.assertEqual(resp.status_code, 400)
+
+    def test_review_content_length_validation(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        # Title too short (< 5 chars)
+        resp_short_title = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Good",
+            "comment": "Valid description length containing more than twenty characters for testing.",
+        })
+        self.assertEqual(resp_short_title.status_code, 400)
+
+        # Comment too short (< 20 chars)
+        resp_short_comment = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Valid Review Title",
+            "comment": "Too short.",
+        })
+        self.assertEqual(resp_short_comment.status_code, 400)
+
+    def test_unapproved_review_not_publicly_visible_and_not_in_average_rating(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        # Create review (starts in PENDING status)
+        self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 5,
+            "title": "Pending Moderation Item",
+            "comment": "This review is pending and must not show up in the public list or aggregate.",
+        })
+
+        # Public list should return 0 reviews
+        public_resp = self.client.get(f'/api/products/{self.product.id}/reviews/')
+        self.assertEqual(public_resp.status_code, 200)
+        self.assertEqual(public_resp.data['count'], 0)
+
+        # Rating summary should return 0.0 average and 0 reviews
+        summary_resp = self.client.get(f'/api/products/{self.product.id}/rating-summary/')
+        self.assertEqual(summary_resp.status_code, 200)
+        self.assertEqual(summary_resp.data['total_reviews'], 0)
+        self.assertEqual(summary_resp.data['average_rating'], 0.0)
+
+    def test_customer_can_retrieve_update_and_delete_own_review(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        self.client.force_authenticate(user=self.buyer_a)
+
+        create_resp = self.client.post(f'/api/products/{self.product.id}/reviews/', {
+            "rating": 4,
+            "title": "Initial Great Feedback",
+            "comment": "Very nice aroma and delicious finish. Would recommend to friends.",
+        })
+        review_id = create_resp.data['id']
+
+        # Approve review first to test editing resets status
+        review = ProductReview.objects.get(id=review_id)
+        review.status = ProductReview.ReviewStatus.APPROVED
+        review.is_approved = True
+        review.save()
+
+        # Customer updates review
+        update_resp = self.client.patch(f'/api/my-reviews/{review_id}/', {
+            "rating": 5,
+            "title": "Updated Even Better Review",
+            "comment": "After another brewing, this coffee definitely deserves a full five stars!",
+        })
+        self.assertEqual(update_resp.status_code, 200)
+
+        # Verify editing resets status to PENDING for re-moderation
+        review.refresh_from_db()
+        self.assertEqual(review.status, ProductReview.ReviewStatus.PENDING)
+        self.assertFalse(review.is_approved)
+
+        # Customer deletes own review
+        delete_resp = self.client.delete(f'/api/my-reviews/{review_id}/')
+        self.assertEqual(delete_resp.status_code, 204)
+        self.assertFalse(ProductReview.objects.filter(id=review_id).exists())
+
+    def test_customer_cannot_update_another_users_review(self):
+        self._create_order_for_user(self.buyer_a, self.variant, order_status="completed")
+        review = ProductReview.objects.create(
+            user=self.buyer_a,
+            product=self.product,
+            rating=5,
+            title="Abebe's Great Review",
+            comment="Wonderful coffee that represents Ethiopian coffee tradition wonderfully.",
+            status=ProductReview.ReviewStatus.APPROVED,
+            is_approved=True,
+        )
+
+        # User B attempts to edit User A's review
+        self.client.force_authenticate(user=self.buyer_b)
+        resp = self.client.patch(f'/api/my-reviews/{review.id}/', {
+            "rating": 1,
+            "title": "Malicious Tampering",
+            "comment": "Attempting to change another customer's review text maliciously.",
+        })
+        self.assertIn(resp.status_code, [403, 404])
+
+    def test_review_voting_helpful_and_unhelpful(self):
+        review = ProductReview.objects.create(
+            user=self.buyer_a,
+            product=self.product,
+            rating=5,
+            title="Abebe's Coffee Review",
+            comment="Authentic flavors and wonderful customer service from the sellers.",
+            status=ProductReview.ReviewStatus.APPROVED,
+            is_approved=True,
+        )
+
+        # Buyer B votes HELPFUL
+        self.client.force_authenticate(user=self.buyer_b)
+        vote_resp = self.client.post(f'/api/reviews/{review.id}/vote/', {
+            "vote_type": "HELPFUL",
+        })
+        self.assertEqual(vote_resp.status_code, 201)
+        self.assertEqual(vote_resp.data['helpful_votes'], 1)
+        self.assertEqual(vote_resp.data['unhelpful_votes'], 0)
+        self.assertEqual(vote_resp.data['user_vote'], 'HELPFUL')
+
+        # Buyer B switches vote to NOT_HELPFUL
+        switch_resp = self.client.post(f'/api/reviews/{review.id}/vote/', {
+            "vote_type": "NOT_HELPFUL",
+        })
+        self.assertEqual(switch_resp.status_code, 200)
+        self.assertEqual(switch_resp.data['helpful_votes'], 0)
+        self.assertEqual(switch_resp.data['unhelpful_votes'], 1)
+
+        # Buyer B removes vote
+        delete_resp = self.client.delete(f'/api/reviews/{review.id}/vote/')
+        self.assertEqual(delete_resp.status_code, 200)
+        self.assertEqual(delete_resp.data['unhelpful_votes'], 0)
+
+    def test_user_cannot_vote_on_own_review(self):
+        review = ProductReview.objects.create(
+            user=self.buyer_a,
+            product=self.product,
+            rating=5,
+            title="Self Review to Test Voting",
+            comment="Checking that authors cannot artificially boost their own helpfulness count.",
+            status=ProductReview.ReviewStatus.APPROVED,
+            is_approved=True,
+        )
+
+        self.client.force_authenticate(user=self.buyer_a)
+        resp = self.client.post(f'/api/reviews/{review.id}/vote/', {
+            "vote_type": "HELPFUL",
+        })
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("cannot vote on your own review", resp.data['detail'])
+
+    def test_rating_summary_aggregation_accuracy(self):
+        # Create approved reviews: 2x 5-star, 1x 4-star, 1x 3-star
+        # Expected total: 4 reviews, Average: (5+5+4+3)/4 = 4.25 -> 4.3 rounded
+        ProductReview.objects.create(
+            user=self.buyer_a, product=self.product, rating=5,
+            title="5 Star Review One", comment="Description is twenty characters minimum long.",
+            status=ProductReview.ReviewStatus.APPROVED, is_approved=True,
+        )
+        ProductReview.objects.create(
+            user=self.buyer_b, product=self.product, rating=5,
+            title="5 Star Review Two", comment="Description is twenty characters minimum long.",
+            status=ProductReview.ReviewStatus.APPROVED, is_approved=True,
+        )
+        user_c = User.objects.create_user(email="user_c@yoshop.et", full_name="User C", password="Pass123!Password")
+        ProductReview.objects.create(
+            user=user_c, product=self.product, rating=4,
+            title="4 Star Review Three", comment="Description is twenty characters minimum long.",
+            status=ProductReview.ReviewStatus.APPROVED, is_approved=True,
+        )
+        user_d = User.objects.create_user(email="user_d@yoshop.et", full_name="User D", password="Pass123!Password")
+        ProductReview.objects.create(
+            user=user_d, product=self.product, rating=3,
+            title="3 Star Review Four", comment="Description is twenty characters minimum long.",
+            status=ProductReview.ReviewStatus.APPROVED, is_approved=True,
+        )
+
+        resp = self.client.get(f'/api/products/{self.product.id}/rating-summary/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data['total_reviews'], 4)
+        self.assertEqual(resp.data['average_rating'], 4.2)
+        self.assertEqual(resp.data['rating_distribution']['5'], 2)
+        self.assertEqual(resp.data['rating_distribution']['4'], 1)
+        self.assertEqual(resp.data['rating_distribution']['3'], 1)
+        self.assertEqual(resp.data['rating_percentages']['5'], 50.0)
+        self.assertEqual(resp.data['rating_percentages']['4'], 25.0)
+
+    def test_admin_can_approve_reject_and_flag_reviews(self):
+        review = ProductReview.objects.create(
+            user=self.buyer_a,
+            product=self.product,
+            rating=5,
+            title="Moderation Test Review",
+            comment="Review that will be approved, rejected, and flagged by admin staff.",
+            status=ProductReview.ReviewStatus.PENDING,
+            is_approved=False,
+        )
+
+        self.client.force_authenticate(user=self.admin)
+
+        # Approve review
+        resp_approve = self.client.post(f'/api/products/admin/reviews/{review.id}/approve/')
+        self.assertEqual(resp_approve.status_code, 200)
+        review.refresh_from_db()
+        self.assertEqual(review.status, ProductReview.ReviewStatus.APPROVED)
+        self.assertTrue(review.is_approved)
+
+        # Reject review
+        resp_reject = self.client.post(f'/api/products/admin/reviews/{review.id}/reject/')
+        self.assertEqual(resp_reject.status_code, 200)
+        review.refresh_from_db()
+        self.assertEqual(review.status, ProductReview.ReviewStatus.REJECTED)
+        self.assertFalse(review.is_approved)
+
+        # Flag review
+        resp_flag = self.client.post(f'/api/products/admin/reviews/{review.id}/flag/')
+        self.assertEqual(resp_flag.status_code, 200)
+        review.refresh_from_db()
+        self.assertEqual(review.status, ProductReview.ReviewStatus.FLAGGED)
+        self.assertFalse(review.is_approved)
+
 
 

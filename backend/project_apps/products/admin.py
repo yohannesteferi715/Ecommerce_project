@@ -8,12 +8,13 @@ from .models import (
     ProductVariantAttribute,
     ProductImage,
     ProductReview,
+    ReviewVote,
     Tag,
     HeroBanner,
     StoreBranding,
 )
 
-for model in [Category, Product, Attribute, AttributeValue, ProductVariant, ProductVariantAttribute, ProductImage, ProductReview, Tag]:
+for model in [Category, Product, Attribute, AttributeValue, ProductVariant, ProductVariantAttribute, ProductImage, ProductReview, ReviewVote, Tag]:
     admin.site.register(model)
 
 

@@ -10,6 +10,7 @@ import {
   Clock,
   Check,
   X,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   useGetAdminReviewsQuery,
@@ -262,13 +263,24 @@ export const AdminReviewsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Comment Body */}
+                    {/* Review Title & Comment Body */}
+                    {review.title && (
+                      <h4 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 pl-11">
+                        {review.title}
+                      </h4>
+                    )}
                     <p className="text-sm text-neutral-700 dark:text-neutral-300 pl-11 italic">
                       "{review.comment}"
                     </p>
 
                     {/* Status Badge */}
-                    <div className="pl-11 pt-1 flex items-center gap-2">
+                    <div className="pl-11 pt-1 flex items-center gap-2 flex-wrap">
+                      {review.verified_purchase && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                          <ShieldCheck className="w-3 h-3" />
+                          Verified Purchase
+                        </span>
+                      )}
                       {review.is_approved ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
                           <CheckCircle2 className="w-3 h-3" />

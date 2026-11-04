@@ -134,16 +134,85 @@ class ProductImage(models.Model):
 
 
 class ProductReview(models.Model):
+    class ReviewStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        APPROVED = 'APPROVED', 'Approved'
+        REJECTED = 'REJECTED', 'Rejected'
+        FLAGGED = 'FLAGGED', 'Flagged'
+
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews')
-    # B4 FIX: MaxValueValidator was 1, corrected to 5
     rating = models.PositiveSmallIntegerField(
-        validators=[MinValueValidator(0), MaxValueValidator(5)]
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
-    comment = models.TextField(blank=True)
-    is_approved = models.BooleanField(default=False)
+    title = models.CharField(max_length=120, blank=True, default='')
+    comment = models.TextField()
+    status = models.CharField(
+        max_length=20,
+        choices=ReviewStatus.choices,
+        default=ReviewStatus.PENDING,
+        db_index=True,
+    )
+    is_approved = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'product'],
+                name='unique_user_product_review',
+            ),
+            models.CheckConstraint(
+                check=models.Q(rating__gte=1, rating__lte=5),
+                name='product_review_rating_1_to_5',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['product', 'status']),
+            models.Index(fields=['product', 'rating']),
+            models.Index(fields=['user', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.product.name} ({self.rating}★)"
+
+    def save(self, *args, **kwargs):
+        # Synchronize is_approved boolean flag with moderation status
+        if self.status == self.ReviewStatus.APPROVED:
+            self.is_approved = True
+        elif self.status in [self.ReviewStatus.REJECTED, self.ReviewStatus.PENDING, self.ReviewStatus.FLAGGED]:
+            self.is_approved = False
+        super().save(*args, **kwargs)
+
+
+class ReviewVote(models.Model):
+    class VoteType(models.TextChoices):
+        HELPFUL = 'HELPFUL', 'Helpful'
+        NOT_HELPFUL = 'NOT_HELPFUL', 'Not Helpful'
+
+    review = models.ForeignKey(ProductReview, on_delete=models.CASCADE, related_name='votes')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='review_votes')
+    vote_type = models.CharField(max_length=20, choices=VoteType.choices)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['review', 'user'],
+                name='unique_review_user_vote',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['review', 'vote_type']),
+            models.Index(fields=['user', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.user} - {self.vote_type} on review #{self.review_id}"
 
 
 class Tag(models.Model):
