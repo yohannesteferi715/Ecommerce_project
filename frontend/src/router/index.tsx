@@ -12,6 +12,7 @@ import { AccountPage } from '@/pages/AccountPage';
 import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
 import { OrderDetailPage } from '@/pages/OrderDetailPage';
 import { PaymentReturnPage } from '@/pages/PaymentReturnPage';
+import { InfoPage } from '@/pages/InfoPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -124,6 +125,35 @@ export const router = createBrowserRouter([
       {
         path: 'oauth/callback',
         element: <OAuthCallbackPage />,
+      },
+      // Customer Support & Policies
+      {
+        path: 'privacy',
+        element: <InfoPage initialTab="privacy" />,
+      },
+      {
+        path: 'terms',
+        element: <InfoPage initialTab="terms" />,
+      },
+      {
+        path: 'shipping',
+        element: <InfoPage initialTab="shipping" />,
+      },
+      {
+        path: 'returns',
+        element: <InfoPage initialTab="returns" />,
+      },
+      {
+        path: 'faq',
+        element: <InfoPage initialTab="faq" />,
+      },
+      {
+        path: 'contact',
+        element: <InfoPage initialTab="contact" />,
+      },
+      {
+        path: 'support',
+        element: <InfoPage initialTab="support" />,
       },
       // Guest-only routes
       {
