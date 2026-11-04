@@ -73,13 +73,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
   return (
     <section className="space-y-8 pt-12 border-t-2 border-slate-200 dark:border-neutral-800" aria-labelledby="reviews-heading">
-      {/* Section Header */}
+      {/* Section Header - Styled with purple as requested */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 id="reviews-heading" className="text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h3 id="reviews-heading" className="text-2xl md:text-3xl font-black tracking-tight text-purple-900 dark:text-purple-300">
             Customer Reviews & Ratings
           </h3>
-          <p className="text-sm font-semibold text-slate-600 dark:text-neutral-400 mt-1">
+          <p className="text-sm font-bold text-purple-700 dark:text-purple-400 mt-1">
             Real feedback from verified purchasers to help inform your decision.
           </p>
         </div>
@@ -91,7 +91,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
             variant="primary"
             size="md"
             onClick={() => setIsWritingReview(true)}
-            className="flex items-center gap-2 self-start sm:self-auto font-bold shadow-sm px-5"
+            className="flex items-center gap-2 self-start sm:self-auto font-bold shadow-xs px-5 bg-purple-700 hover:bg-purple-800 text-white border-purple-700"
           >
             <Plus className="w-4 h-4" />
             Write a Review
@@ -120,7 +120,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         </div>
       )}
 
-      {/* Rating Breakdown & Distribution Summary */}
+      {/* Professional Rating Breakdown & Distribution Summary */}
       <ProductRatingSummary
         summary={ratingSummary}
         averageRating={averageRating}
@@ -172,7 +172,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 </p>
               </div>
               <Link to="/login">
-                <Button variant="primary" size="sm" className="whitespace-nowrap font-bold shadow-2xs px-5">
+                <Button variant="primary" size="sm" className="whitespace-nowrap font-bold shadow-2xs px-5 bg-purple-700 hover:bg-purple-800 text-white border-purple-700">
                   Sign In to Review
                 </Button>
               </Link>
@@ -181,11 +181,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* 2. Authenticated user who already reviewed */}
           {isAuthenticated && eligibility?.reason === 'ALREADY_REVIEWED' && (
-            <div className="p-6 bg-indigo-50/80 dark:bg-indigo-950/30 rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+            <div className="p-6 bg-purple-50/70 dark:bg-purple-950/30 rounded-2xl border-2 border-purple-200 dark:border-purple-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
               <div className="flex items-start gap-3.5">
-                <CheckCircle2 className="w-5 h-5 text-indigo-700 dark:text-indigo-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-base font-extrabold text-indigo-950 dark:text-white flex items-center gap-2">
+                  <h4 className="text-base font-extrabold text-purple-950 dark:text-white flex items-center gap-2">
                     You have reviewed this product
                     {eligibility.existing_review?.status && eligibility.existing_review.status !== 'APPROVED' && (
                       <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
@@ -195,7 +195,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                       </span>
                     )}
                   </h4>
-                  <p className="text-xs font-semibold text-indigo-900/90 dark:text-neutral-300 mt-1">
+                  <p className="text-xs font-semibold text-purple-900/90 dark:text-neutral-300 mt-1">
                     Your feedback is saved. You may update or edit your review anytime.
                   </p>
                 </div>
@@ -223,9 +223,9 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                       setIsWritingReview(true);
                     }
                   }}
-                  className="flex items-center gap-2 shrink-0 bg-white dark:bg-neutral-800 text-indigo-900 dark:text-white border-2 border-indigo-400 dark:border-indigo-600 font-bold hover:bg-indigo-50 shadow-2xs"
+                  className="flex items-center gap-2 shrink-0 bg-white dark:bg-neutral-800 text-purple-900 dark:text-white border-2 border-purple-400 dark:border-purple-600 font-bold hover:bg-purple-50 shadow-2xs"
                 >
-                  <Pencil className="w-3.5 h-3.5 text-indigo-600" />
+                  <Pencil className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />
                   Edit Your Review
                 </Button>
               )}
