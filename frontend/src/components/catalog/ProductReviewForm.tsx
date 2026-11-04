@@ -121,16 +121,16 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-gray-200 dark:border-neutral-800 shadow-xs">
-      <div className="flex items-center justify-between border-b border-gray-100 dark:border-neutral-800 pb-3">
-        <h4 className="font-bold text-base text-gray-900 dark:text-white">
+    <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-neutral-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-neutral-800 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-neutral-800 pb-4">
+        <h4 className="font-extrabold text-lg md:text-xl text-slate-900 dark:text-white">
           {isEditing ? 'Edit Your Review' : 'Write a Customer Review'}
         </h4>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="text-xs font-medium text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300"
+            className="text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white px-3 py-1.5 rounded-lg border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors shadow-2xs"
           >
             Cancel
           </button>
@@ -145,11 +145,11 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
 
       {/* Star Rating Picker */}
       <div>
-        <label className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wider mb-2">
-          Overall Rating <span className="text-red-500">*</span>
+        <label className="block text-xs font-bold text-slate-900 dark:text-neutral-100 uppercase tracking-wider mb-2">
+          Overall Rating <span className="text-red-600 font-black">*</span>
         </label>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -157,21 +157,21 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
                 onMouseEnter={() => setHoveredRating(star)}
                 onMouseLeave={() => setHoveredRating(null)}
                 onClick={() => setRating(star)}
-                className="p-1 rounded-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-transform hover:scale-110"
+                className="p-1 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-500 transition-transform hover:scale-110"
                 aria-label={`Rate ${star} star${star > 1 ? 's' : ''}: ${RATING_LABELS[star]}`}
               >
                 <Star
-                  className={`w-7 h-7 transition-colors ${
+                  className={`w-8 h-8 transition-colors ${
                     star <= currentRating
-                      ? 'fill-current text-amber-400'
-                      : 'text-gray-200 dark:text-neutral-700 hover:text-amber-200'
+                      ? 'text-amber-500 fill-amber-500 drop-shadow-2xs'
+                      : 'text-slate-300 dark:text-neutral-700 fill-slate-100 dark:fill-neutral-800 hover:text-amber-300'
                   }`}
                 />
               </button>
             ))}
           </div>
 
-          <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">
+          <span className="text-sm font-bold text-amber-900 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-3 py-1 rounded-full border border-amber-300 dark:border-amber-800 shadow-2xs">
             {RATING_LABELS[currentRating] || ''}
           </span>
         </div>
@@ -180,10 +180,10 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
       {/* Review Headline/Title */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="review-title" className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wider">
-            Review Title <span className="text-red-500">*</span>
+          <label htmlFor="review-title" className="block text-xs font-bold text-slate-900 dark:text-neutral-100 uppercase tracking-wider">
+            Review Title <span className="text-red-600 font-black">*</span>
           </label>
-          <span className={`text-xs ${title.length > 120 ? 'text-red-500 font-bold' : 'text-gray-400 dark:text-neutral-500'}`}>
+          <span className={`text-xs font-bold ${title.length > 120 ? 'text-red-600' : 'text-slate-600 dark:text-neutral-400'}`}>
             {title.length} / 120
           </span>
         </div>
@@ -195,20 +195,20 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
           maxLength={120}
           required
           placeholder="e.g. Excellent build quality, exceeded my expectations!"
-          className="w-full text-sm px-3.5 py-2.5 bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-neutral-900 transition-colors"
+          className="w-full text-sm px-4 py-2.5 bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 font-medium focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 shadow-2xs transition-colors"
         />
-        <p className="text-xs text-gray-500 dark:text-neutral-400 mt-1">
-          Minimum 5 characters. Keep it clear and concise.
+        <p className="text-xs font-semibold text-slate-600 dark:text-neutral-400 mt-1.5">
+          Minimum 5 characters. Keep it clear, concise, and descriptive.
         </p>
       </div>
 
       {/* Review Description */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="review-comment" className="block text-xs font-semibold text-gray-700 dark:text-neutral-300 uppercase tracking-wider">
-            Review Details <span className="text-red-500">*</span>
+          <label htmlFor="review-comment" className="block text-xs font-bold text-slate-900 dark:text-neutral-100 uppercase tracking-wider">
+            Review Details <span className="text-red-600 font-black">*</span>
           </label>
-          <span className={`text-xs ${comment.length > 3000 ? 'text-red-500 font-bold' : 'text-gray-400 dark:text-neutral-500'}`}>
+          <span className={`text-xs font-bold ${comment.length > 3000 ? 'text-red-600' : 'text-slate-600 dark:text-neutral-400'}`}>
             {comment.length} / 3,000
           </span>
         </div>
@@ -220,9 +220,9 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
           maxLength={3000}
           required
           placeholder="What did you like or dislike? How does it fit your use case? Would you recommend it?"
-          className="w-full text-sm p-3.5 bg-gray-50 dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white dark:focus:bg-neutral-900 transition-colors"
+          className="w-full text-sm p-4 bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 font-medium focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 shadow-2xs transition-colors"
         />
-        <p className="text-xs text-gray-500 dark:text-neutral-400 mt-1">
+        <p className="text-xs font-semibold text-slate-600 dark:text-neutral-400 mt-1.5">
           Minimum 20 characters. Honest, detailed reviews help the community most.
         </p>
       </div>
@@ -235,6 +235,7 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
             size="md"
             disabled={isSubmitting}
             onClick={onCancel}
+            className="border-slate-300 text-slate-800 font-bold hover:bg-slate-50"
           >
             Cancel
           </Button>
@@ -245,6 +246,7 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
           variant="primary"
           size="md"
           isLoading={isSubmitting}
+          className="font-bold shadow-xs px-6"
         >
           {isEditing ? 'Save Changes' : 'Submit Review'}
         </Button>

@@ -38,14 +38,29 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
 
   const renderStars = (rating: number) => {
     return (
-      <div className="flex items-center gap-0.5 text-amber-400" aria-label={`Rating: ${rating.toFixed(1)} out of 5 stars`}>
+      <div className="flex items-center gap-1" aria-label={`Rating: ${rating.toFixed(1)} out of 5 stars`}>
         {[1, 2, 3, 4, 5].map((star) => {
           if (rating >= star) {
-            return <Star key={star} className="w-5 h-5 fill-current text-amber-400" />;
+            return (
+              <Star
+                key={star}
+                className="w-5 h-5 text-amber-500 fill-amber-500 drop-shadow-2xs"
+              />
+            );
           } else if (rating >= star - 0.5) {
-            return <StarHalf key={star} className="w-5 h-5 fill-current text-amber-400" />;
+            return (
+              <StarHalf
+                key={star}
+                className="w-5 h-5 text-amber-500 fill-amber-500 drop-shadow-2xs"
+              />
+            );
           } else {
-            return <Star key={star} className="w-5 h-5 text-gray-200 dark:text-neutral-700" />;
+            return (
+              <Star
+                key={star}
+                className="w-5 h-5 text-slate-200 dark:text-neutral-700 fill-slate-100 dark:fill-neutral-800"
+              />
+            );
           }
         })}
       </div>
@@ -53,19 +68,21 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 rounded-2xl p-6 shadow-xs">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+    <div className="bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-2xl p-6 md:p-8 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
         {/* Overall Rating Block */}
-        <div className="md:col-span-5 flex flex-col items-center justify-center text-center p-4 border-b md:border-b-0 md:border-r border-gray-100 dark:border-neutral-800">
-          <div className="text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+        <div className="md:col-span-5 flex flex-col items-center justify-center text-center p-4 border-b md:border-b-0 md:border-r border-slate-200 dark:border-neutral-800">
+          <div className="text-6xl font-black text-slate-900 dark:text-white tracking-tight">
             {avg > 0 ? avg.toFixed(1) : '0.0'}
           </div>
-          <div className="my-2">
+          <div className="my-3">
             {renderStars(avg)}
           </div>
-          <p className="text-sm text-gray-500 dark:text-neutral-400 font-medium">
+          <p className="text-sm text-slate-600 dark:text-neutral-400 font-semibold">
             {total > 0 ? (
-              <>Based on <span className="font-semibold text-gray-800 dark:text-neutral-200">{total}</span> verified {total === 1 ? 'review' : 'reviews'}</>
+              <>
+                Based on <span className="font-extrabold text-slate-900 dark:text-white">{total}</span> verified {total === 1 ? 'review' : 'reviews'}
+              </>
             ) : (
               'No customer ratings yet'
             )}
@@ -75,17 +92,17 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
             <button
               type="button"
               onClick={() => onSelectRating(null)}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 transition-colors"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white hover:text-brand-600 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-700 border border-slate-300 dark:border-neutral-700 transition-colors shadow-2xs"
             >
-              <Filter className="w-3 h-3" />
+              <Filter className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
               Showing {selectedRating}-star only
-              <X className="w-3 h-3 ml-0.5" />
+              <X className="w-3.5 h-3.5 ml-0.5 text-slate-500" />
             </button>
           )}
         </div>
 
         {/* Breakdown Bars */}
-        <div className="md:col-span-7 space-y-2.5">
+        <div className="md:col-span-7 space-y-3">
           {[5, 4, 3, 2, 1].map((stars) => {
             const count = distribution[stars] || distribution[String(stars)] || 0;
             const pct = percentages[stars] ?? percentages[String(stars)] ?? (total > 0 ? Math.round((count / total) * 100) : 0);
@@ -97,34 +114,38 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
                 type="button"
                 disabled={isLoading}
                 onClick={() => onSelectRating && onSelectRating(isSelected ? null : stars)}
-                className={`w-full group flex items-center gap-3 text-left py-1 px-2 rounded-lg transition-all ${
+                className={`w-full group flex items-center gap-3.5 text-left py-1.5 px-3 rounded-xl transition-all ${
                   isSelected
-                    ? 'bg-amber-50 dark:bg-amber-950/30 ring-1 ring-amber-300 dark:ring-amber-800'
-                    : 'hover:bg-gray-50 dark:hover:bg-neutral-800/60'
+                    ? 'bg-amber-50 dark:bg-amber-950/40 ring-2 ring-amber-400 dark:ring-amber-700 shadow-xs'
+                    : 'hover:bg-slate-50 dark:hover:bg-neutral-800/70'
                 }`}
                 aria-label={`Filter by ${stars} stars, ${count} reviews (${pct}%)`}
               >
-                <div className="flex items-center gap-1 w-14 shrink-0 text-xs font-semibold text-gray-700 dark:text-neutral-300">
-                  <span>{stars}</span>
-                  <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
+                {/* Star label */}
+                <div className="flex items-center gap-1.5 w-16 shrink-0 text-xs font-bold text-slate-800 dark:text-neutral-200">
+                  <span className="text-sm">{stars}</span>
+                  <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                 </div>
 
-                <div className="flex-1 h-2.5 bg-gray-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                {/* Progress bar container */}
+                <div className="flex-1 h-3 bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden border border-slate-200/60 dark:border-neutral-700">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       isSelected
-                        ? 'bg-amber-500'
+                        ? 'bg-amber-500 shadow-xs'
                         : 'bg-amber-400 group-hover:bg-amber-500'
                     }`}
                     style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                   />
                 </div>
 
-                <div className="w-12 text-right text-xs font-medium text-gray-500 dark:text-neutral-400 shrink-0">
+                {/* Percentage */}
+                <div className="w-12 text-right text-xs font-bold text-slate-900 dark:text-neutral-100 shrink-0">
                   {pct}%
                 </div>
 
-                <div className="w-8 text-right text-xs text-gray-400 dark:text-neutral-500 shrink-0">
+                {/* Count */}
+                <div className="w-10 text-right text-xs font-semibold text-slate-600 dark:text-neutral-400 shrink-0">
                   ({count})
                 </div>
               </button>

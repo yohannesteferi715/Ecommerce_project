@@ -57,9 +57,11 @@ export const ReviewHelpfulActions: React.FC<ReviewHelpfulActionsProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-start gap-1">
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500 dark:text-neutral-400 font-medium">Was this review helpful?</span>
+    <div className="flex flex-col items-start gap-1.5">
+      <div className="flex items-center gap-2.5 flex-wrap">
+        <span className="text-xs text-slate-800 dark:text-neutral-200 font-bold">
+          Was this review helpful?
+        </span>
 
         {/* Helpful (Thumbs Up) */}
         <button
@@ -67,16 +69,16 @@ export const ReviewHelpfulActions: React.FC<ReviewHelpfulActionsProps> = ({
           disabled={isBusy || isOwnReview}
           onClick={() => handleVote('HELPFUL')}
           title={isOwnReview ? 'You cannot vote on your own review' : 'Mark as helpful'}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
             userVote === 'HELPFUL'
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800'
-              : 'bg-white dark:bg-neutral-800 text-gray-600 dark:text-neutral-300 border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-500 shadow-xs'
+              : 'bg-white dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-700 hover:border-slate-400 shadow-2xs'
           } ${isOwnReview ? 'opacity-50 cursor-not-allowed' : ''}`}
           aria-label={`Mark helpful, currently ${helpfulVotes} votes`}
         >
-          <ThumbsUp className={`w-3.5 h-3.5 ${userVote === 'HELPFUL' ? 'fill-current' : ''}`} />
+          <ThumbsUp className={`w-3.5 h-3.5 ${userVote === 'HELPFUL' ? 'fill-current text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-neutral-400'}`} />
           <span>Helpful</span>
-          {helpfulVotes > 0 && <span className="font-semibold">({helpfulVotes})</span>}
+          {helpfulVotes > 0 && <span className="font-extrabold text-slate-900 dark:text-white">({helpfulVotes})</span>}
         </button>
 
         {/* Not Helpful (Thumbs Down) */}
@@ -85,20 +87,21 @@ export const ReviewHelpfulActions: React.FC<ReviewHelpfulActionsProps> = ({
           disabled={isBusy || isOwnReview}
           onClick={() => handleVote('NOT_HELPFUL')}
           title={isOwnReview ? 'You cannot vote on your own review' : 'Mark as not helpful'}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
             userVote === 'NOT_HELPFUL'
-              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-800'
-              : 'bg-white dark:bg-neutral-800 text-gray-600 dark:text-neutral-300 border-gray-200 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700'
+              ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-2 border-rose-500 shadow-xs'
+              : 'bg-white dark:bg-neutral-800 text-slate-800 dark:text-neutral-200 border border-slate-300 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-700 hover:border-slate-400 shadow-2xs'
           } ${isOwnReview ? 'opacity-50 cursor-not-allowed' : ''}`}
           aria-label={`Mark unhelpful, currently ${unhelpfulVotes} votes`}
         >
-          <ThumbsDown className={`w-3.5 h-3.5 ${userVote === 'NOT_HELPFUL' ? 'fill-current' : ''}`} />
-          {unhelpfulVotes > 0 && <span className="font-semibold">({unhelpfulVotes})</span>}
+          <ThumbsDown className={`w-3.5 h-3.5 ${userVote === 'NOT_HELPFUL' ? 'fill-current text-rose-700 dark:text-rose-400' : 'text-slate-600 dark:text-neutral-400'}`} />
+          <span>Not Helpful</span>
+          {unhelpfulVotes > 0 && <span className="font-extrabold text-slate-900 dark:text-white">({unhelpfulVotes})</span>}
         </button>
       </div>
 
       {notice && (
-        <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+        <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 rounded-md border border-amber-300 dark:border-amber-800">
           {notice}
         </span>
       )}
