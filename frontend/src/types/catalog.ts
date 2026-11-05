@@ -53,6 +53,14 @@ export interface ProductVariant {
   images: ProductImage[];
   discount_start: string | null;
   discount_end: string | null;
+  applied_promotion?: 'deal' | 'variant_discount' | 'regular';
+  deal_info?: {
+    deal_id: number;
+    deal_name: string;
+    deal_price: string;
+    discount_percentage: number;
+    remaining_deal_quantity: number | null;
+  } | null;
   created_at: string;
   updated_at: string;
 }

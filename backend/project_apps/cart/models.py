@@ -110,20 +110,28 @@ class CartItem(models.Model):
     # ------------------------------------------------------------------
 
     @property
-    def unit_price(self):
-        """Effective price at query time (respects active discount window)."""
-        from django.utils import timezone
+    def pricing_resolution(self):
+        """Returns structured pricing resolution for this item's variant."""
+        from project_apps.deals.pricing import resolve_variant_price
 
-        v = self.variant
-        now = timezone.now()
-        if (
-            v.discount_price is not None
-            and v.discount_start is not None
-            and v.discount_end is not None
-            and v.discount_start <= now <= v.discount_end
-        ):
-            return v.discount_price
-        return v.price
+        return resolve_variant_price(self.variant, quantity_needed=self.quantity)
+
+    @property
+    def unit_price(self):
+        """Effective price at query time (respects Deal Sale priority and variant discount window)."""
+        return self.pricing_resolution.final_price
+
+    @property
+    def applied_promotion(self):
+        return self.pricing_resolution.applied_promotion
+
+    @property
+    def deal_id(self):
+        return self.pricing_resolution.deal_id
+
+    @property
+    def deal_name(self):
+        return self.pricing_resolution.deal_name
 
     @property
     def line_total(self):

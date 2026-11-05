@@ -162,7 +162,7 @@ export const HomePage: React.FC = () => {
                 Explore Products <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
               <Link
-                to="/products?on_sale=true"
+                to="/deals"
                 className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
                 <Tag className="w-4 h-4 mr-2 text-brand-600" /> Special Deals
@@ -362,9 +362,9 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="text-center pt-2">
-            <Link to="/products?on_sale=true">
+            <Link to="/deals">
               <Button variant="outline" size="md" className="font-semibold text-slate-700 border-slate-300 hover:bg-slate-50 rounded-xl">
-                View All {onSaleProducts.length} Discounted Products <ArrowRight className="w-4 h-4 ml-1.5" />
+                View All Deals & Special Sales <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>
           </div>

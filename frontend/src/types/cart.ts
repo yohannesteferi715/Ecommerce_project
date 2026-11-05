@@ -20,6 +20,9 @@ export interface CartItem {
   quantity: number;
   unit_price: string;
   line_total: string;
+  applied_promotion?: 'deal' | 'variant_discount' | 'regular';
+  deal_id?: number | null;
+  deal_name?: string | null;
   availability: ItemAvailability;
   added_at: string;
   updated_at: string;

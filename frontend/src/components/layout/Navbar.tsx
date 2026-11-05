@@ -104,6 +104,17 @@ export const Navbar: React.FC = () => {
         : 'text-slate-600 hover:text-brand-600 hover:bg-slate-50 font-medium'
     }`;
 
+  const handleNavClick = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  };
+
+  const handleMobileNavClick = () => {
+    setMobileMenuOpen(false);
+    handleNavClick();
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -114,6 +125,7 @@ export const Navbar: React.FC = () => {
             {/* Logo */}
             <Link
               to="/"
+              onClick={handleNavClick}
               className="flex items-center gap-3 transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg py-1"
               aria-label="YoShop Home"
             >
@@ -149,13 +161,13 @@ export const Navbar: React.FC = () => {
 
             {/* Desktop Navigation Links (Typography: 15-16px, weight 500) */}
             <nav className="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Main Navigation">
-              <NavLink to="/" className={navLinkClasses}>
+              <NavLink to="/" className={navLinkClasses} onClick={handleNavClick}>
                 Home
               </NavLink>
-              <NavLink to="/products" className={navLinkClasses}>
+              <NavLink to="/products" className={navLinkClasses} onClick={handleNavClick}>
                 Products
               </NavLink>
-              <NavLink to="/products?on_sale=true" className={navLinkClasses}>
+              <NavLink to="/deals" className={navLinkClasses} onClick={handleNavClick}>
                 <span className="flex items-center gap-1.5">
                   <span>Deals</span>
                   <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 leading-none">
@@ -288,21 +300,21 @@ export const Navbar: React.FC = () => {
 
             <Link
               to="/"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleMobileNavClick}
               className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
             >
               Home
             </Link>
             <Link
               to="/products"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={handleMobileNavClick}
               className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
             >
               Products
             </Link>
             <Link
-              to="/products?on_sale=true"
-              onClick={() => setMobileMenuOpen(false)}
+              to="/deals"
+              onClick={handleMobileNavClick}
               className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-rose-600 hover:bg-rose-50"
             >
               <span>Special Deals</span>

@@ -259,42 +259,51 @@ class AdminReviewModerationSerializer(serializers.ModelSerializer):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
-    """Product variant serializer with nested attributes and images"""
+    """Product variant serializer with nested attributes, images, and deal-aware pricing"""
     variant_attributes = ProductVariantAttributeSerializer(many=True, read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
     current_price = serializers.SerializerMethodField()
     is_on_discount = serializers.SerializerMethodField()
+    applied_promotion = serializers.SerializerMethodField()
+    deal_info = serializers.SerializerMethodField()
     in_stock = serializers.BooleanField(source='stock', read_only=True)
 
     class Meta:
         model = ProductVariant
         fields = ['id', 'product', 'sku', 'price', 'discount_price', 'current_price',
-                  'is_on_discount', 'stock', 'in_stock', 'weight', 'dimensions',
-                  'is_active', 'variant_attributes', 'images', 'discount_start',
-                  'discount_end', 'created_at', 'updated_at']
+                  'is_on_discount', 'applied_promotion', 'deal_info', 'stock', 'in_stock',
+                  'weight', 'dimensions', 'is_active', 'variant_attributes', 'images',
+                  'discount_start', 'discount_end', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']
 
+    def _resolve_pricing(self, obj):
+        if not hasattr(obj, '_cached_pricing'):
+            from project_apps.deals.pricing import resolve_variant_price
+            obj._cached_pricing = resolve_variant_price(obj)
+        return obj._cached_pricing
+
     def get_current_price(self, obj):
-        """Calculate current price considering active discount window"""
-        now = timezone.now()
-        if (
-            obj.discount_price is not None
-            and obj.discount_start is not None
-            and obj.discount_end is not None
-            and obj.discount_start <= now <= obj.discount_end
-        ):
-            return obj.discount_price
-        return obj.price
+        """Calculate current price considering Deal Sale priority and active discount window"""
+        return str(self._resolve_pricing(obj).final_price)
 
     def get_is_on_discount(self, obj):
-        """Check if variant is currently within its discount window"""
-        now = timezone.now()
-        return (
-            obj.discount_price is not None
-            and obj.discount_start is not None
-            and obj.discount_end is not None
-            and obj.discount_start <= now <= obj.discount_end
-        )
+        """Check if variant is currently on promotion (deal sale or variant discount)"""
+        return self._resolve_pricing(obj).applied_promotion in ['deal', 'variant_discount']
+
+    def get_applied_promotion(self, obj):
+        return self._resolve_pricing(obj).applied_promotion
+
+    def get_deal_info(self, obj):
+        pricing = self._resolve_pricing(obj)
+        if pricing.applied_promotion == 'deal':
+            return {
+                'deal_id': pricing.deal_id,
+                'deal_name': pricing.deal_name,
+                'deal_price': str(pricing.deal_price),
+                'discount_percentage': float(pricing.discount_percentage),
+                'remaining_deal_quantity': pricing.remaining_deal_quantity,
+            }
+        return None
 
     def validate_sku(self, value):
         """Ensure SKU is unique, excluding the current instance on update"""
@@ -308,18 +317,11 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 
 def _get_current_price_for_variant(variant):
     """
-    Helper used by list/detail serializers to compute a variant's effective price
-    in Python without a model method.  Mirrors the logic in ProductVariantSerializer.
+    Helper used by list/detail serializers to compute a variant's effective price.
+    Uses centralized resolve_variant_price to guarantee Deal priority.
     """
-    now = timezone.now()
-    if (
-        variant.discount_price is not None
-        and variant.discount_start is not None
-        and variant.discount_end is not None
-        and variant.discount_start <= now <= variant.discount_end
-    ):
-        return variant.discount_price
-    return variant.price
+    from project_apps.deals.pricing import resolve_variant_price
+    return resolve_variant_price(variant).final_price
 
 
 class ProductListSerializer(serializers.ModelSerializer):

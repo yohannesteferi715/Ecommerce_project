@@ -161,33 +161,53 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {/* Price and Stock Status */}
-          <div className="flex items-center justify-between py-3 border-y border-gray-200">
-            <div className="flex items-baseline gap-3">
-              {effectivePrice !== null ? (
-                <>
-                  <span className="text-3xl font-extrabold text-gray-900">
-                    ${effectivePrice.toFixed(2)}
-                  </span>
-                  {selectedVariant?.is_on_discount && originalPrice && (
-                    <span className="text-base text-gray-400 line-through">
-                      ${originalPrice.toFixed(2)}
+          <div className="flex flex-col gap-2 py-3 border-y border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-baseline gap-3">
+                {effectivePrice !== null ? (
+                  <>
+                    <span className="text-3xl font-extrabold text-gray-900">
+                      ${effectivePrice.toFixed(2)}
                     </span>
-                  )}
-                </>
-              ) : (
-                <span className="text-xl font-bold text-gray-700">
-                  Select a variant
-                </span>
+                    {(selectedVariant?.applied_promotion === 'deal' || (selectedVariant?.is_on_discount && originalPrice)) &&
+                      originalPrice &&
+                      originalPrice > effectivePrice && (
+                        <span className="text-base text-gray-400 line-through">
+                          ${originalPrice.toFixed(2)}
+                        </span>
+                      )}
+                    {selectedVariant?.applied_promotion === 'deal' && (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
+                        <span>⚡ Flash Deal</span>
+                        {selectedVariant.deal_info?.discount_percentage ? (
+                          <span>(-{Math.round(selectedVariant.deal_info.discount_percentage)}%)</span>
+                        ) : null}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-xl font-bold text-gray-700">
+                    Select a variant
+                  </span>
+                )}
+              </div>
+
+              {selectedVariant && (
+                <Badge variant={isAvailable ? 'success' : 'danger'}>
+                  {isAvailable
+                    ? `${selectedVariant.stock} available`
+                    : 'Out of stock'}
+                </Badge>
               )}
             </div>
 
-            {selectedVariant && (
-              <Badge variant={isAvailable ? 'success' : 'danger'}>
-                {isAvailable
-                  ? `${selectedVariant.stock} available`
-                  : 'Out of stock'}
-              </Badge>
-            )}
+            {selectedVariant?.applied_promotion === 'deal' &&
+              selectedVariant.deal_info?.remaining_deal_quantity !== null &&
+              selectedVariant.deal_info?.remaining_deal_quantity !== undefined && (
+                <p className="text-xs font-semibold text-rose-600">
+                  🔥 Limited stock: Only {selectedVariant.deal_info.remaining_deal_quantity} units remaining at this promotional deal price!
+                </p>
+              )}
           </div>
 
           {/* Description */}

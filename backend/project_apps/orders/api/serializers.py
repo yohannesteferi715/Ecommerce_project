@@ -62,6 +62,10 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "unit_price",
             "quantity",
             "line_total",
+            "original_price",
+            "applied_promotion",
+            "deal",
+            "promotion_metadata",
         ]
         read_only_fields = fields
 

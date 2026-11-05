@@ -13,6 +13,7 @@ import { OrderHistoryPage } from '@/pages/OrderHistoryPage';
 import { OrderDetailPage } from '@/pages/OrderDetailPage';
 import { PaymentReturnPage } from '@/pages/PaymentReturnPage';
 import { InfoPage } from '@/pages/InfoPage';
+import { DealsPage } from '@/pages/DealsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
@@ -32,6 +33,8 @@ import { AdminReviewsPage } from '@/pages/admin/AdminReviewsPage';
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { AdminBannersPage } from '@/pages/admin/AdminBannersPage';
 import { AdminBrandingPage } from '@/pages/admin/AdminBrandingPage';
+import { AdminDealsPage } from '@/pages/admin/AdminDealsPage';
+import { AdminDealDetailPage } from '@/pages/admin/AdminDealDetailPage';
 
 export const router = createBrowserRouter([
   // Admin Login route (outside customer AppLayout)
@@ -89,6 +92,14 @@ export const router = createBrowserRouter([
             element: <AdminUsersPage />,
           },
           {
+            path: 'deals',
+            element: <AdminDealsPage />,
+          },
+          {
+            path: 'deals/:id',
+            element: <AdminDealDetailPage />,
+          },
+          {
             path: 'banners',
             element: <AdminBannersPage />,
           },
@@ -113,6 +124,10 @@ export const router = createBrowserRouter([
       {
         path: 'products',
         element: <ProductListPage />,
+      },
+      {
+        path: 'deals',
+        element: <DealsPage />,
       },
       {
         path: 'products/:slug',

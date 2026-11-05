@@ -64,6 +64,11 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
             </span>
             <span>•</span>
             <span>Unit: ${parseFloat(unit_price).toFixed(2)}</span>
+            {item.applied_promotion === 'deal' && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                ⚡ {item.deal_name || 'Deal Applied'}
+              </span>
+            )}
           </div>
 
           {/* Warnings */}

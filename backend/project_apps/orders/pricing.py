@@ -38,22 +38,16 @@ def quantize_money(amount: Decimal) -> Decimal:
     return amount.quantize(MONEY_QUANT, rounding=ROUND_HALF_UP)
 
 
-def get_effective_unit_price(variant, *, now=None) -> Decimal:
+def get_effective_unit_price(variant, *, now=None, quantity_needed: int = 1) -> Decimal:
     """
     Return the current sell price for *variant*.
 
-    Mirrors CartItem.unit_price and ProductVariantSerializer.get_current_price:
-    discount_price applies only when discount_start/end bound the current time.
+    Respects Deal Sale priority over existing variant discount and regular price.
     """
-    now = now or timezone.now()
-    if (
-        variant.discount_price is not None
-        and variant.discount_start is not None
-        and variant.discount_end is not None
-        and variant.discount_start <= now <= variant.discount_end
-    ):
-        return quantize_money(variant.discount_price)
-    return quantize_money(variant.price)
+    from project_apps.deals.pricing import resolve_variant_price
+
+    resolved = resolve_variant_price(variant, now=now, quantity_needed=quantity_needed)
+    return resolved.final_price
 
 
 def calculate_line_total(unit_price: Decimal, quantity: int) -> Decimal:

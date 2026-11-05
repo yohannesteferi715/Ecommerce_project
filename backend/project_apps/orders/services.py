@@ -293,8 +293,27 @@ def checkout_cart(
             .order_by("pk")
         }
 
+        # Lock active candidate deal items to prevent overselling deal quotas under concurrency
+        from project_apps.deals.models import Deal, DealItem
+        from project_apps.deals.pricing import resolve_variant_price
+        from django.db.models.functions import Greatest
+
+        now = timezone.now()
+        list(
+            DealItem.objects.select_for_update()
+            .select_related("deal")
+            .filter(
+                variant_id__in=variant_ids,
+                deal__status__in=[Deal.DealStatus.SCHEDULED, Deal.DealStatus.ACTIVE],
+                deal__start_date__lte=now,
+                deal__end_date__gte=now,
+            )
+            .order_by("id")
+        )
+
         priced_lines: list[dict] = []
         line_totals: list[Decimal] = []
+        deal_sold_increments: dict[int, int] = {}
         for item in items:
             variant = locked_variants.get(item.variant_id)
             if variant is None:
@@ -306,14 +325,25 @@ def checkout_cart(
             if item.quantity < 1:
                 raise InvalidQuantity("Cart item quantity must be at least 1.")
 
-            unit_price = get_effective_unit_price(variant)
+            resolved = resolve_variant_price(variant, now=now, quantity_needed=item.quantity)
+            unit_price = resolved.final_price
             line_total = calculate_line_total(unit_price, item.quantity)
             line_totals.append(line_total)
+
+            if resolved.applied_promotion == "deal" and resolved.deal_item_id:
+                deal_sold_increments[resolved.deal_item_id] = (
+                    deal_sold_increments.get(resolved.deal_item_id, 0) + item.quantity
+                )
+
             priced_lines.append(
                 {
                     "variant": variant,
                     "quantity": item.quantity,
                     "unit_price": unit_price,
+                    "original_price": resolved.regular_price,
+                    "applied_promotion": resolved.applied_promotion,
+                    "deal_id": resolved.deal_id,
+                    "promotion_metadata": resolved.to_dict(),
                     "line_total": line_total,
                     "product_name": variant.product.name,
                     "sku": variant.sku,
@@ -332,6 +362,12 @@ def checkout_cart(
             raise OrderPricingError(str(exc)) from exc
 
         _deduct_stock(locked_variants, items)
+
+        # Update consumed deal quota allocations
+        for deal_item_id, qty in deal_sold_increments.items():
+            DealItem.objects.filter(pk=deal_item_id).update(
+                quantity_sold=F("quantity_sold") + qty
+            )
 
         currency = getattr(settings, "DEFAULT_CURRENCY", "USD")
         order = _create_order_with_number(
@@ -360,6 +396,10 @@ def checkout_cart(
                     unit_price=line["unit_price"],
                     quantity=line["quantity"],
                     line_total=line["line_total"],
+                    original_price=line["original_price"],
+                    applied_promotion=line["applied_promotion"],
+                    deal_id=line["deal_id"],
+                    promotion_metadata=line["promotion_metadata"],
                 )
                 for line in priced_lines
             ]
@@ -391,6 +431,16 @@ def _restore_inventory(order: Order) -> None:
             ProductVariant.objects.filter(pk=item.variant_id).update(
                 stock=F("stock") + item.quantity
             )
+            if item.deal_id:
+                from project_apps.deals.models import DealItem
+                from django.db.models.functions import Greatest
+
+                DealItem.objects.filter(
+                    deal_id=item.deal_id,
+                    variant_id=item.variant_id,
+                ).update(
+                    quantity_sold=Greatest(0, F("quantity_sold") - item.quantity)
+                )
 
     order.inventory_restored = True
 

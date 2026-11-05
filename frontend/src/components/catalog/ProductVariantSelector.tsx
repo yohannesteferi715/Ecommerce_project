@@ -72,13 +72,20 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
                 </Badge>
               </div>
 
-              <div className="flex items-baseline gap-2">
-                <span className="font-bold text-sm text-gray-900">
-                  ${parseFloat(String(v.current_price)).toFixed(2)}
-                </span>
-                {v.is_on_discount && v.discount_price && (
-                  <span className="text-xs text-gray-400 line-through">
-                    ${parseFloat(v.price).toFixed(2)}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-bold text-sm text-gray-900">
+                    ${parseFloat(String(v.current_price)).toFixed(2)}
+                  </span>
+                  {(v.applied_promotion === 'deal' || (v.is_on_discount && v.discount_price)) && (
+                    <span className="text-xs text-gray-400 line-through">
+                      ${parseFloat(v.price).toFixed(2)}
+                    </span>
+                  )}
+                </div>
+                {v.applied_promotion === 'deal' && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
+                    Deal Sale
                   </span>
                 )}
               </div>

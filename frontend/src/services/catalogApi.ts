@@ -1,4 +1,5 @@
 import { baseApi } from './baseApi';
+import type { Deal, PaginatedDealsResponse } from '@/types/deals';
 import type {
   Category,
   CreateReviewRequest,
@@ -152,6 +153,39 @@ export const catalogApi = baseApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getDeals: builder.query<
+      PaginatedDealsResponse,
+      { page?: number; upcoming?: boolean; featured?: boolean; search?: string } | void
+    >({
+      query: (params) => ({
+        url: '/deals/',
+        method: 'GET',
+        params: params || undefined,
+      }),
+      providesTags: ['Deal'],
+    }),
+    getFeaturedDeals: builder.query<PaginatedDealsResponse, void>({
+      query: () => ({
+        url: '/deals/featured/',
+        method: 'GET',
+      }),
+      providesTags: ['Deal'],
+    }),
+    getDealById: builder.query<Deal, number>({
+      query: (id) => ({
+        url: `/deals/${id}/`,
+        method: 'GET',
+      }),
+      providesTags: (_result, _error, id) => [{ type: 'Deal', id }],
+    }),
+    getDealItems: builder.query<PaginatedDealsResponse, { dealId: number; page?: number }>({
+      query: ({ dealId, ...params }) => ({
+        url: `/deals/${dealId}/items/`,
+        method: 'GET',
+        params: params || undefined,
+      }),
+      providesTags: (_result, _error, { dealId }) => [{ type: 'Deal', id: dealId }],
+    }),
   }),
 });
 
@@ -171,4 +205,8 @@ export const {
   useGetMyReviewsQuery,
   useGetHeroBannersQuery,
   useGetStoreBrandingQuery,
+  useGetDealsQuery,
+  useGetFeaturedDealsQuery,
+  useGetDealByIdQuery,
+  useGetDealItemsQuery,
 } = catalogApi;

@@ -217,6 +217,22 @@ class OrderItem(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(0)],
     )
+    original_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    applied_promotion = models.CharField(max_length=50, default="regular")
+    deal = models.ForeignKey(
+        "deals.Deal",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="order_items",
+    )
+    promotion_metadata = models.JSONField(default=dict, blank=True)
 
     class Meta:
         ordering = ["product_name", "sku"]

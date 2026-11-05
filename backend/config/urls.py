@@ -39,6 +39,8 @@ urlpatterns = [
     path("api/checkout/", include("project_apps.orders.api.checkout_urls")),
     path("api/orders/", include("project_apps.orders.api.urls")),
     path("api/payments/", include("project_apps.payments.api.urls")),
+    path("api/deals/", include("project_apps.deals.api.urls")),
+    path("api/admin/deals/", include("project_apps.deals.api.admin_urls")),
     path("api/my-reviews/", MyReviewListAPIView.as_view(), name="my-reviews-root-list"),
     path("api/my-reviews/<int:pk>/", MyReviewDetailAPIView.as_view(), name="my-reviews-root-detail"),
     path("api/reviews/<int:review_id>/vote/", ReviewVoteAPIView.as_view(), name="review-vote-root"),

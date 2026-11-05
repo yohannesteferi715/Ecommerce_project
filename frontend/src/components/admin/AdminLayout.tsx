@@ -7,6 +7,7 @@ import {
   ShoppingCart,
   Star,
   Users,
+  Flame,
   Image as ImageIcon,
   Palette,
   ExternalLink,
@@ -77,6 +78,11 @@ export const AdminLayout: React.FC = () => {
       icon: ShoppingCart,
       badge: stats?.ordersByStatus.pending ? stats.ordersByStatus.pending : undefined,
       badgeColor: 'bg-amber-500 text-white',
+    },
+    {
+      label: 'Deal Sales',
+      to: '/admin/deals',
+      icon: Flame,
     },
     {
       label: 'Reviews',

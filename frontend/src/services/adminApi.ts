@@ -1,5 +1,14 @@
 import { baseApi } from './baseApi';
 import type {
+  Deal,
+  DealItem,
+  PaginatedDealsResponse,
+  CreateDealInput,
+  UpdateDealInput,
+  CreateDealItemInput,
+  UpdateDealItemInput,
+} from '@/types/deals';
+import type {
   Category,
   ProductListItem,
   ProductDetail,
@@ -172,6 +181,14 @@ export const adminApi = baseApi.injectEndpoints({
     getAdminProductDetail: builder.query<ProductDetail, string>({
       query: (slug) => `/products/products/${slug}/`,
       providesTags: (_res, _err, slug) => [{ type: 'Product', id: slug }],
+    }),
+
+    getAllVariants: builder.query<ProductVariant[], void>({
+      query: () => '/products/variants/',
+      transformResponse: (response: ProductVariant[] | { results: ProductVariant[] }) => {
+        return Array.isArray(response) ? response : response.results || [];
+      },
+      providesTags: ['Product'],
     }),
 
     createProduct: builder.mutation<ProductDetail, FormData | CreateProductInput>({
@@ -452,12 +469,88 @@ export const adminApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['StoreBranding'],
     }),
+
+    // ------------------------------------------------------------------------
+    // Deal Campaigns Management
+    // ------------------------------------------------------------------------
+    getAdminDeals: builder.query<
+      PaginatedDealsResponse,
+      { page?: number; status?: string; search?: string; is_featured?: boolean } | void
+    >({
+      query: (params) => ({
+        url: '/admin/deals/',
+        method: 'GET',
+        params: params || undefined,
+      }),
+      providesTags: ['AdminDeal'],
+    }),
+    getAdminDealById: builder.query<Deal, number>({
+      query: (id) => ({
+        url: `/admin/deals/${id}/`,
+        method: 'GET',
+      }),
+      providesTags: (_result, _error, id) => [{ type: 'AdminDeal', id }],
+    }),
+    createAdminDeal: builder.mutation<Deal, CreateDealInput>({
+      query: (body) => ({
+        url: '/admin/deals/',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['AdminDeal', 'Deal'],
+    }),
+    updateAdminDeal: builder.mutation<Deal, UpdateDealInput>({
+      query: ({ id, ...body }) => ({
+        url: `/admin/deals/${id}/`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: 'AdminDeal', id }, 'AdminDeal', 'Deal'],
+    }),
+    deleteAdminDeal: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/admin/deals/${id}/`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['AdminDeal', 'Deal'],
+    }),
+    cancelAdminDeal: builder.mutation<Deal, number>({
+      query: (id) => ({
+        url: `/admin/deals/${id}/cancel/`,
+        method: 'POST',
+      }),
+      invalidatesTags: (_result, _error, id) => [{ type: 'AdminDeal', id }, 'AdminDeal', 'Deal'],
+    }),
+    addAdminDealItem: builder.mutation<DealItem, CreateDealItemInput>({
+      query: ({ deal_id, ...body }) => ({
+        url: `/admin/deals/${deal_id}/items/`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { deal_id }) => [{ type: 'AdminDeal', id: deal_id }, 'Deal'],
+    }),
+    updateAdminDealItem: builder.mutation<DealItem, UpdateDealItemInput>({
+      query: ({ deal_id, item_id, ...body }) => ({
+        url: `/admin/deals/${deal_id}/items/${item_id}/`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: (_result, _error, { deal_id }) => [{ type: 'AdminDeal', id: deal_id }, 'Deal'],
+    }),
+    deleteAdminDealItem: builder.mutation<void, { dealId: number; itemId: number }>({
+      query: ({ dealId, itemId }) => ({
+        url: `/admin/deals/${dealId}/items/${itemId}/`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, { dealId }) => [{ type: 'AdminDeal', id: dealId }, 'Deal'],
+    }),
   }),
 });
 
 export const {
   useGetAdminDashboardStatsQuery,
   useGetAdminProductsQuery,
+  useGetAllVariantsQuery,
   useGetAdminProductDetailQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
@@ -488,4 +581,13 @@ export const {
   useUpdateAdminBrandingMutation,
   useUploadBrandingLogoMutation,
   useUploadBrandingFaviconMutation,
+  useGetAdminDealsQuery,
+  useGetAdminDealByIdQuery,
+  useCreateAdminDealMutation,
+  useUpdateAdminDealMutation,
+  useDeleteAdminDealMutation,
+  useCancelAdminDealMutation,
+  useAddAdminDealItemMutation,
+  useUpdateAdminDealItemMutation,
+  useDeleteAdminDealItemMutation,
 } = adminApi;

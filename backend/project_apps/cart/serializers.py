@@ -99,6 +99,10 @@ class CartItemSerializer(serializers.ModelSerializer):
         help_text="Real-time availability of this variant."
     )
 
+    applied_promotion = serializers.CharField(read_only=True)
+    deal_id = serializers.IntegerField(read_only=True, allow_null=True)
+    deal_name = serializers.CharField(read_only=True, allow_null=True)
+
     class Meta:
         model = CartItem
         fields = [
@@ -107,6 +111,9 @@ class CartItemSerializer(serializers.ModelSerializer):
             "quantity",
             "unit_price",
             "line_total",
+            "applied_promotion",
+            "deal_id",
+            "deal_name",
             "availability",
             "added_at",
             "updated_at",

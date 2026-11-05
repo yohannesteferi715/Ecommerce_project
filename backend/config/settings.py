@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "project_apps.cart",
     "project_apps.orders",
     "project_apps.payments",
+    "project_apps.deals",
     
     
     ###
