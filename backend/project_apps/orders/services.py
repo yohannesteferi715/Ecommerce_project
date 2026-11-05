@@ -413,6 +413,11 @@ def transition_order_status(*, order_id, user, new_status: str) -> Order:
             raise OrderNotFound("Order not found.")
         if not user.is_staff:
             raise OrderNotFound("Order not found.")
+        if (
+            new_status == Order.Status.CANCELLED
+            and order.fulfillment_status == Order.FulfillmentStatus.DELIVERED
+        ):
+            raise InvalidTransition("A delivered order cannot be cancelled.")
         _apply_status(order, new_status)
         order.save(update_fields=["status", "updated_at"])
         return order
@@ -426,6 +431,13 @@ def transition_fulfillment_status(*, order_id, user, new_status: str) -> Order:
             raise OrderNotFound("Order not found.")
         if not user.is_staff:
             raise OrderNotFound("Order not found.")
+        if order.status == Order.Status.CANCELLED:
+            raise InvalidTransition("Cannot fulfill or deliver a cancelled order.")
+        if (
+            new_status == Order.FulfillmentStatus.DELIVERED
+            and order.status == Order.Status.CANCELLED
+        ):
+            raise InvalidTransition("A cancelled order cannot be delivered.")
         allowed = ALLOWED_FULFILLMENT_TRANSITIONS.get(order.fulfillment_status, set())
         if new_status not in allowed:
             raise InvalidTransition(

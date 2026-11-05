@@ -87,6 +87,10 @@ export const AdminOrderDetailPage: React.FC = () => {
 
   const handleFulfillmentTransition = async (newFulfillment: FulfillmentStatus) => {
     setActionError(null);
+    if (order.status === 'cancelled') {
+      setActionError('Cannot fulfill or deliver a cancelled order.');
+      return;
+    }
     try {
       await transitionOrderStatus({
         orderId: order.id,
@@ -272,41 +276,50 @@ export const AdminOrderDetailPage: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {order.fulfillment_status === 'unfulfilled' && (
-                <button
-                  onClick={() => handleFulfillmentTransition('processing')}
-                  disabled={isTransitioning}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition disabled:opacity-50"
-                >
-                  Process Packing
-                </button>
-              )}
-
-              {order.fulfillment_status === 'processing' && (
-                <button
-                  onClick={() => handleFulfillmentTransition('shipped')}
-                  disabled={isTransitioning}
-                  className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold transition disabled:opacity-50"
-                >
-                  Mark as Shipped
-                </button>
-              )}
-
-              {order.fulfillment_status === 'shipped' && (
-                <button
-                  onClick={() => handleFulfillmentTransition('delivered')}
-                  disabled={isTransitioning}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition disabled:opacity-50"
-                >
-                  Confirm Delivery
-                </button>
-              )}
-
-              {order.fulfillment_status === 'delivered' && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                  <Truck className="w-4 h-4" />
-                  Parcel delivered to customer
+              {order.status === 'cancelled' ? (
+                <span className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium bg-red-50 dark:bg-red-950/40 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900">
+                  <XCircle className="w-4 h-4" />
+                  Cancelled orders cannot be fulfilled or delivered
                 </span>
+              ) : (
+                <>
+                  {order.fulfillment_status === 'unfulfilled' && (
+                    <button
+                      onClick={() => handleFulfillmentTransition('processing')}
+                      disabled={isTransitioning}
+                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition disabled:opacity-50"
+                    >
+                      Process Packing
+                    </button>
+                  )}
+
+                  {order.fulfillment_status === 'processing' && (
+                    <button
+                      onClick={() => handleFulfillmentTransition('shipped')}
+                      disabled={isTransitioning}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold transition disabled:opacity-50"
+                    >
+                      Mark as Shipped
+                    </button>
+                  )}
+
+                  {order.fulfillment_status === 'shipped' && (
+                    <button
+                      onClick={() => handleFulfillmentTransition('delivered')}
+                      disabled={isTransitioning}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition disabled:opacity-50"
+                    >
+                      Confirm Delivery
+                    </button>
+                  )}
+
+                  {order.fulfillment_status === 'delivered' && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                      <Truck className="w-4 h-4" />
+                      Parcel delivered to customer
+                    </span>
+                  )}
+                </>
               )}
             </div>
           </div>

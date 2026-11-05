@@ -17,6 +17,7 @@ import secrets
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -158,7 +159,24 @@ class Order(models.Model):
                 ),
                 name="order_total_matches_components",
             ),
+            models.CheckConstraint(
+                check=~models.Q(
+                    status="cancelled",
+                    fulfillment_status="delivered",
+                ),
+                name="order_cancelled_not_delivered",
+            ),
         ]
+
+    def clean(self) -> None:
+        super().clean()
+        if (
+            self.status == self.Status.CANCELLED
+            and self.fulfillment_status == self.FulfillmentStatus.DELIVERED
+        ):
+            raise ValidationError(
+                {"fulfillment_status": "A cancelled order cannot be delivered."}
+            )
 
     def __str__(self) -> str:
         return f"{self.order_number} [{self.status}]"

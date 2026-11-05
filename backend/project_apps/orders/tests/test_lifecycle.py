@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from rest_framework import status
 
 from project_apps.cart.services import add_item
@@ -186,3 +187,44 @@ class LifecycleTests(OrdersTestCase):
             new_status=Order.FulfillmentStatus.PROCESSING,
         )
         self.assertEqual(updated.status, Order.Status.PROCESSING)
+
+    def test_cancelled_order_cannot_be_delivered_or_fulfilled(self):
+        order = self._order()
+        cancelled = cancel_order(order_id=order.pk, user=self.user, reason="Cancelled test")
+        self.assertEqual(cancelled.status, Order.Status.CANCELLED)
+
+        # Attempt to transition fulfillment to processing, shipped, or delivered must fail
+        with self.assertRaises(InvalidTransition) as ctx:
+            transition_fulfillment_status(
+                order_id=order.pk,
+                user=self.staff_user,
+                new_status=Order.FulfillmentStatus.PROCESSING,
+            )
+        self.assertIn("Cannot fulfill or deliver a cancelled order", str(ctx.exception))
+
+        with self.assertRaises(InvalidTransition) as ctx:
+            transition_fulfillment_status(
+                order_id=order.pk,
+                user=self.staff_user,
+                new_status=Order.FulfillmentStatus.DELIVERED,
+            )
+        self.assertIn("cancelled", str(ctx.exception).lower())
+
+    def test_order_clean_rejects_cancelled_delivered(self):
+        order = self._order()
+        order.status = Order.Status.CANCELLED
+        order.fulfillment_status = Order.FulfillmentStatus.DELIVERED
+        with self.assertRaises(ValidationError) as ctx:
+            order.clean()
+        self.assertIn("A cancelled order cannot be delivered.", str(ctx.exception))
+
+    def test_http_cannot_deliver_cancelled_order(self):
+        order = self._order()
+        cancel_order(order_id=order.pk, user=self.user)
+        res = self._auth(self.staff_user).patch(
+            f"/api/orders/{order.pk}/transition/",
+            {"fulfillment_status": "delivered"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Cannot fulfill or deliver a cancelled order", res.json()["detail"])
