@@ -18,14 +18,48 @@ class UserRegistrationView(APIView):
     def post(self, request):
         serializer = UserRegistrationSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
-            return Response(
+            user = serializer.save()
+
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+            secure = not settings.DEBUG
+
+            user_data = {
+                "id": user.id,
+                "email": user.email,
+                "full_name": user.full_name,
+                "is_staff": user.is_staff,
+                "is_superuser": user.is_superuser,
+            }
+
+            response = Response(
                 {
-                    "email": serializer.instance.email,
-                    "full_name": serializer.instance.full_name,
+                    "message": "Registration successful",
+                    "user": user_data,
+                    "email": user.email,
+                    "full_name": user.full_name,
                 },
                 status=status.HTTP_201_CREATED,
             )
+            response.set_cookie(
+                key="access_token",
+                value=str(access_token),
+                httponly=True,
+                secure=secure,
+                samesite="Lax",
+                max_age=60 * 15,
+                path="/",
+            )
+            response.set_cookie(
+                key="refresh_token",
+                value=str(refresh),
+                httponly=True,
+                secure=secure,
+                samesite="Lax",
+                max_age=60 * 60 * 24 * 7,
+                path="/",
+            )
+            return response
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -76,6 +110,7 @@ class LoginView(APIView):
             secure=secure,
             samesite="Lax",
             max_age=60 * 15,
+            path="/",
         )
         response.set_cookie(
             key="refresh_token",
@@ -84,6 +119,7 @@ class LoginView(APIView):
             secure=secure,
             samesite="Lax",
             max_age=60 * 60 * 24 * 7,
+            path="/",
         )
         return response
 

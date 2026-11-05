@@ -17,6 +17,7 @@ export const authApi = baseApi.injectEndpoints({
         method: 'POST',
         body: credentials,
       }),
+      invalidatesTags: ['Auth', 'Cart', 'Order'],
     }),
     login: builder.mutation<LoginResponse, LoginRequest>({
       query: (credentials) => ({

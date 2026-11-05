@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus, CheckCircle } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { UserPlus } from 'lucide-react';
 import { useRegisterMutation } from '@/services/authApi';
+import { useAppDispatch } from '@/store/hooks';
+import { setCredentials } from '@/store/slices/authSlice';
+import type { User } from '@/types/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Alert } from '@/components/ui/Alert';
@@ -10,6 +13,9 @@ import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useAppDispatch();
+  const locationState = location.state as { from?: { pathname: string } } | null;
   const [registerUser, { isLoading }] = useRegisterMutation();
 
   const [formData, setFormData] = useState({
@@ -21,7 +27,6 @@ export const RegisterPage: React.FC = () => {
 
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -74,22 +79,27 @@ export const RegisterPage: React.FC = () => {
     }
 
     try {
-      await registerUser({
+      const response = await registerUser({
         full_name: formData.fullName.trim(),
         email: formData.email.trim(),
         password: formData.password,
         password2: formData.password2,
       }).unwrap();
 
-      setIsSuccess(true);
-      setTimeout(() => {
-        navigate('/login', {
-          state: {
-            successMessage: 'Account created successfully! Please log in.',
-            email: formData.email,
-          },
-        });
-      }, 1500);
+      const userPayload: User = response.user || {
+        email: response.email || formData.email.trim(),
+        full_name: response.full_name || formData.fullName.trim(),
+      };
+
+      // Automatically authenticate the registered user into Redux store
+      dispatch(setCredentials(userPayload));
+
+      // Redirect immediately to the landing page or original target
+      const target = locationState?.from?.pathname;
+      const destination =
+        target && target !== '/login' && target !== '/register' ? target : '/';
+
+      navigate(destination, { replace: true });
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'data' in err) {
         const errorData = (err as { data: Record<string, unknown> }).data;
@@ -132,23 +142,12 @@ export const RegisterPage: React.FC = () => {
         </CardHeader>
 
         <CardBody>
-          {isSuccess ? (
-            <div className="py-8 text-center space-y-3">
-              <CheckCircle className="w-12 h-12 text-green-500 mx-auto animate-bounce" />
-              <h3 className="text-lg font-semibold text-gray-900">
-                Registration Successful!
-              </h3>
-              <p className="text-sm text-gray-600">
-                Redirecting you to the login page...
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {generalError && (
-                <Alert type="error" title="Registration failed">
-                  {generalError}
-                </Alert>
-              )}
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {generalError && (
+              <Alert type="error" title="Registration failed">
+                {generalError}
+              </Alert>
+            )}
 
               <Input
                 label="Full Name"
@@ -242,7 +241,6 @@ export const RegisterPage: React.FC = () => {
                 </p>
               </div>
             </form>
-          )}
         </CardBody>
       </Card>
     </div>

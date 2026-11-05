@@ -14,6 +14,8 @@ export interface RegisterRequest {
 }
 
 export interface RegisterResponse {
+  message?: string;
+  user?: User;
   email: string;
   full_name: string;
 }
