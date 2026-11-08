@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users,
@@ -42,6 +42,15 @@ export const AdminUsersPage: React.FC = () => {
   const [roleFilter, setRoleFilter] = useState<'all' | 'staff' | 'customer'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [currentPage, setCurrentPage] = useState(1);
+
+  // Table horizontal slide scroll reference and handlers
+  const tableScrollRef = useRef<HTMLDivElement>(null);
+  const handleSlideTable = (direction: 'left' | 'right') => {
+    if (tableScrollRef.current) {
+      const amount = direction === 'left' ? -260 : 260;
+      tableScrollRef.current.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+  };
 
   // Modals state
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
@@ -209,7 +218,7 @@ export const AdminUsersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-full min-w-0 overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -354,7 +363,44 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* Users & Customer Activity Table */}
-      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-sm overflow-hidden max-w-full min-w-0">
+        {/* Table Top Controls & Movable Slider Bar */}
+        <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3 bg-neutral-50/60 dark:bg-neutral-800/25">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider">
+              Registered Accounts
+            </span>
+            <span className="text-xs text-neutral-500 font-medium">
+              ({filteredUsers.length} total)
+            </span>
+          </div>
+
+          {/* Movable Horizontal Slider Bar Controls for Table */}
+          <div className="flex items-center gap-1.5 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => handleSlideTable('left')}
+              className="p-1 rounded text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+              title="Slide table left"
+              aria-label="Slide table left"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 px-1 select-none">
+              Slide Table
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSlideTable('right')}
+              className="p-1 rounded text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 transition"
+              title="Slide table right"
+              aria-label="Slide table right"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
         {isLoading ? (
           <div className="p-12 text-center">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto text-brand-500 mb-2" />
@@ -376,17 +422,20 @@ export const AdminUsersPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
+          <div
+            ref={tableScrollRef}
+            className="w-full max-w-full overflow-x-auto custom-scrollbar"
+          >
+            <table className="w-full text-left text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 min-w-[680px]">
               <thead className="bg-neutral-50 dark:bg-neutral-800/50 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800">
                 <tr>
-                  <th className="px-6 py-3.5">User Details</th>
-                  <th className="px-6 py-3.5 text-center">Role</th>
-                  <th className="px-6 py-3.5 text-center">Order Activity</th>
-                  <th className="px-6 py-3.5 text-right">Total Spent</th>
-                  <th className="px-6 py-3.5 text-center">Status</th>
-                  <th className="px-6 py-3.5">Last Login</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-3.5 sm:px-4 py-3">User Details</th>
+                  <th className="px-3 sm:px-4 py-3 text-center">Role</th>
+                  <th className="px-3 sm:px-4 py-3 text-center">Order Activity</th>
+                  <th className="px-3 sm:px-4 py-3 text-right">Total Spent</th>
+                  <th className="px-3 sm:px-4 py-3 text-center">Status</th>
+                  <th className="px-3 sm:px-4 py-3">Last Login</th>
+                  <th className="px-3 sm:px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
@@ -417,37 +466,37 @@ export const AdminUsersPage: React.FC = () => {
                       className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition"
                     >
                       {/* User Column */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-sm uppercase shrink-0">
+                      <td className="px-3.5 sm:px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold text-xs uppercase shrink-0">
                             {user.full_name ? user.full_name.charAt(0) : user.email.charAt(0)}
                           </div>
-                          <div>
-                            <div className="font-semibold text-neutral-900 dark:text-neutral-100">
+                          <div className="min-w-0 max-w-[180px] sm:max-w-[220px]">
+                            <div className="font-semibold text-neutral-900 dark:text-neutral-100 truncate text-xs sm:text-sm" title={user.full_name || undefined}>
                               {user.full_name || 'No Name Provided'}
                             </div>
-                            <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-mono mt-0.5">
+                            <div className="flex items-center gap-1 text-[11px] text-neutral-500 font-mono truncate" title={user.email}>
                               <Mail className="w-3 h-3 text-neutral-400 shrink-0" />
-                              <span>{user.email}</span>
+                              <span className="truncate">{user.email}</span>
                             </div>
                           </div>
                         </div>
                       </td>
 
                       {/* Role Column */}
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-3 sm:px-4 py-3 text-center whitespace-nowrap">
                         {user.is_superuser ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
                             <Shield className="w-3 h-3 fill-purple-600" />
                             Superadmin
                           </span>
                         ) : user.is_staff ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
                             <ShieldCheck className="w-3 h-3" />
                             Staff Admin
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                             <User className="w-3 h-3" />
                             Customer
                           </span>
@@ -455,39 +504,39 @@ export const AdminUsersPage: React.FC = () => {
                       </td>
 
                       {/* Customer Order Activity (Orders Done, Completed, Cancelled) */}
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-3 sm:px-4 py-3 text-center whitespace-nowrap">
                         {activity.total_orders > 0 ? (
-                          <div className="inline-flex flex-col items-center gap-1">
-                            <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                          <div className="inline-flex flex-col items-center gap-0.5">
+                            <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
                               {activity.total_orders}{' '}
                               {activity.total_orders === 1 ? 'order' : 'orders'}
                             </span>
-                            <div className="flex items-center gap-1.5 text-[11px]">
+                            <div className="flex items-center gap-1 text-[10px]">
                               {activity.completed_orders > 0 && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-medium">
-                                  {activity.completed_orders} completed
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-medium">
+                                  {activity.completed_orders} done
                                 </span>
                               )}
                               {activity.cancelled_orders > 0 && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 font-medium">
-                                  {activity.cancelled_orders} cancelled
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 font-medium">
+                                  {activity.cancelled_orders} canc.
                                 </span>
                               )}
                               {activity.pending_orders > 0 && (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 font-medium">
-                                  {activity.pending_orders} pending
+                                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 font-medium">
+                                  {activity.pending_orders} pend.
                                 </span>
                               )}
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-neutral-400 italic">No orders yet</span>
+                          <span className="text-[11px] text-neutral-400 italic">No orders</span>
                         )}
                       </td>
 
                       {/* Total Spent */}
-                      <td className="px-6 py-4 text-right">
-                        <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+                      <td className="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
+                        <span className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs sm:text-sm">
                           {totalSpentNum > 0
                             ? `ETB ${totalSpentNum.toLocaleString('en-US', {
                                 minimumFractionDigits: 2,
@@ -498,14 +547,14 @@ export const AdminUsersPage: React.FC = () => {
                       </td>
 
                       {/* Status Column */}
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-3 sm:px-4 py-3 text-center whitespace-nowrap">
                         {user.is_active ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
                             <CheckCircle2 className="w-3 h-3" />
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
                             <XCircle className="w-3 h-3" />
                             Inactive
                           </span>
@@ -513,7 +562,7 @@ export const AdminUsersPage: React.FC = () => {
                       </td>
 
                       {/* Last Login */}
-                      <td className="px-6 py-4 text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                      <td className="px-3 sm:px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                           <span>{lastLoginFormatted}</span>
@@ -521,7 +570,7 @@ export const AdminUsersPage: React.FC = () => {
                       </td>
 
                       {/* Actions */}
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <td className="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"

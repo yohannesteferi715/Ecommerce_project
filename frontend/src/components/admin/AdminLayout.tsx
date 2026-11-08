@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  GripVertical,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -31,9 +32,22 @@ import { useAdminTheme } from '@/hooks/useAdminTheme';
 import { baseApi } from '@/services/baseApi';
 import { EthiopianFlag } from '@/components/layout/Navbar';
 
+const MIN_SIDEBAR_WIDTH = 180;
+const MAX_SIDEBAR_WIDTH = 380;
+const DEFAULT_SIDEBAR_WIDTH = 256;
+const COLLAPSED_WIDTH = 76;
+
 export const AdminLayout: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem('admin_sidebar_collapsed') === 'true';
+  });
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    const saved = localStorage.getItem('admin_sidebar_width');
+    return saved ? Math.min(Math.max(parseInt(saved, 10), MIN_SIDEBAR_WIDTH), MAX_SIDEBAR_WIDTH) : DEFAULT_SIDEBAR_WIDTH;
+  });
+  const [isDragging, setIsDragging] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
   const user = useAppSelector(selectCurrentUser);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -43,6 +57,39 @@ export const AdminLayout: React.FC = () => {
 
   // Load live aggregate stats for sidebar badges (pending orders, unapproved reviews)
   const { data: stats } = useGetAdminDashboardStatsQuery();
+
+  // Save collapsed state to storage
+  useEffect(() => {
+    localStorage.setItem('admin_sidebar_collapsed', String(collapsed));
+  }, [collapsed]);
+
+  // Handle draggable slider bar on the sidebar edge
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const newWidth = e.clientX;
+      if (newWidth < 120) {
+        setCollapsed(true);
+      } else {
+        setCollapsed(false);
+        const clampedWidth = Math.min(Math.max(newWidth, MIN_SIDEBAR_WIDTH), MAX_SIDEBAR_WIDTH);
+        setSidebarWidth(clampedWidth);
+        localStorage.setItem('admin_sidebar_width', String(clampedWidth));
+      }
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging]);
 
   const handleLogout = async () => {
     try {
@@ -92,7 +139,7 @@ export const AdminLayout: React.FC = () => {
       badgeColor: 'bg-purple-600 text-white',
     },
     {
-      label: 'Customers',
+      label: 'Users & Customers',
       to: '/admin/users',
       icon: Users,
     },
@@ -108,8 +155,15 @@ export const AdminLayout: React.FC = () => {
     },
   ];
 
+  const currentSidebarWidth = collapsed ? COLLAPSED_WIDTH : sidebarWidth;
+
   return (
-    <div className={`min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200`}>
+    <div
+      className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200 overflow-x-hidden max-w-full"
+      style={{
+        ['--admin-sidebar-width' as any]: `${currentSidebarWidth}px`,
+      }}
+    >
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
@@ -120,34 +174,36 @@ export const AdminLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out ${
-          collapsed ? 'w-20' : 'w-64'
-        } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+        style={{ width: `${currentSidebarWidth}px` }}
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 ${
+          isDragging ? 'transition-none select-none' : 'transition-all duration-300 ease-in-out'
+        } ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="h-16 flex items-center justify-between px-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <Link to="/admin/dashboard" className="flex items-center gap-2.5 overflow-hidden">
             <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-brand-500/25">
               <span className="font-extrabold text-base tracking-tight">Yo</span>
             </div>
             {!collapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="font-extrabold text-base tracking-tight leading-tight flex items-center gap-1.5">
+                <span className="font-extrabold text-base tracking-tight leading-tight flex items-center gap-1.5 truncate">
                   YoShop <span className="text-xs font-semibold px-1.5 py-0.2 bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 rounded-md">Admin</span>
                 </span>
-                <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] text-slate-400 flex items-center gap-1 truncate">
                   <EthiopianFlag className="w-3.5 h-2.5 rounded-2xs inline-block" /> Ethiopia Hub
                 </span>
               </div>
             )}
           </Link>
 
-          {/* Desktop collapse toggle */}
+          {/* Desktop collapse / move toggle button */}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar (drag or click)' : 'Collapse sidebar (drag or click)'}
+            aria-label="Toggle sidebar collapse"
           >
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
@@ -163,7 +219,7 @@ export const AdminLayout: React.FC = () => {
         </div>
 
         {/* Navigation Items */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <div className="flex-1 overflow-y-auto custom-scrollbar px-3 py-4 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname.startsWith(item.to);
@@ -194,7 +250,7 @@ export const AdminLayout: React.FC = () => {
         </div>
 
         {/* Bottom Storefront & User Section */}
-        <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2 shrink-0">
           {/* Quick link to live store */}
           <Link
             to="/"
@@ -204,7 +260,7 @@ export const AdminLayout: React.FC = () => {
             title="Open customer storefront"
           >
             <ExternalLink className="w-4 h-4 flex-shrink-0 text-slate-400" />
-            {!collapsed && <span>View Live Store</span>}
+            {!collapsed && <span className="truncate">View Live Store</span>}
           </Link>
 
           {/* User profile card */}
@@ -232,17 +288,69 @@ export const AdminLayout: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* =========================================================================
+            Draggable Resizer Bar (Movable Slider Bar)
+            Allows dragging sidebar width or double clicking to toggle collapse.
+            ========================================================================= */}
+        <div
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDoubleClick={() => setCollapsed(!collapsed)}
+          className="hidden lg:block absolute top-0 -right-2 w-4 h-full cursor-col-resize z-50 group select-none"
+          title="Drag slider bar to resize sidebar • Double-click to collapse/expand"
+        >
+          {/* Subtle line indicator */}
+          <div
+            className={`w-1 h-full mx-auto transition-colors duration-150 ${
+              isDragging
+                ? 'bg-brand-500 w-1.5 shadow-sm'
+                : 'bg-transparent group-hover:bg-brand-500/70'
+            }`}
+          />
+          {/* Visual Grip Handle pill centered vertically */}
+          <div
+            className={`absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 w-4 h-8 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center shadow-xs transition-all ${
+              isDragging
+                ? 'opacity-100 bg-brand-50 border-brand-500 text-brand-600 scale-105'
+                : 'opacity-0 group-hover:opacity-100 text-slate-400 hover:text-brand-600'
+            }`}
+          >
+            <GripVertical className="w-3 h-3" />
+          </div>
+        </div>
       </aside>
 
       {/* Main Layout Area */}
-      <div className={`flex-1 flex flex-col transition-all duration-300 ${collapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
+      <div
+        className={`flex-1 flex flex-col min-w-0 max-w-full ${
+          isDragging ? 'transition-none' : 'transition-all duration-300 ease-in-out'
+        }`}
+        style={{
+          paddingLeft:
+            typeof window !== 'undefined' && window.innerWidth >= 1024
+              ? `${currentSidebarWidth}px`
+              : undefined,
+        }}
+      >
         {/* Top Navbar */}
         <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
+            {/* Movable Sidebar Toggle Button for BOTH Mobile and Desktop */}
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => {
+                if (window.innerWidth < 1024) {
+                  setMobileOpen(!mobileOpen);
+                } else {
+                  setCollapsed(!collapsed);
+                }
+              }}
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              title={collapsed ? 'Move / Expand Sidebar' : 'Move / Collapse Sidebar'}
+              aria-label="Toggle navigation sidebar"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -292,8 +400,8 @@ export const AdminLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Content Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {/* Content Viewport with strict horizontal containment */}
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0 overflow-x-hidden">
           <Outlet />
         </main>
       </div>
