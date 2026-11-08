@@ -22,3 +22,7 @@ docker-compose.override.yml
 
 # Virtual environment
 .venv/
+
+# Frontend build & cache
+.vite/
+dist/

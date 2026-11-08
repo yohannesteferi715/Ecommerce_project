@@ -257,27 +257,27 @@ export const AdminDealDetailPage: React.FC = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-5 border-slate-200 bg-white shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <Card className="p-5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Participating Items
           </span>
-          <div className="text-2xl font-black text-slate-900">{items.length}</div>
-          <span className="text-xs text-slate-500">Variants assigned to this deal</span>
+          <div className="text-2xl font-black text-slate-900 dark:text-slate-100">{items.length}</div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Variants assigned to this deal</span>
         </Card>
 
-        <Card className="p-5 border-slate-200 bg-white shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <Card className="p-5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Total Units Sold
           </span>
-          <div className="text-2xl font-black text-emerald-600">{deal.total_sold || 0}</div>
-          <span className="text-xs text-slate-500">Purchased at deal sale price</span>
+          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">{deal.total_sold || 0}</div>
+          <span className="text-xs text-slate-500 dark:text-slate-400">Purchased at deal sale price</span>
         </Card>
 
-        <Card className="p-5 border-slate-200 bg-white shadow-2xs space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+        <Card className="p-5 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Campaign Window
           </span>
-          <div className="text-xs font-mono font-medium text-slate-800 space-y-0.5 mt-1">
+          <div className="text-xs font-mono font-medium text-slate-800 dark:text-slate-200 space-y-0.5 mt-1">
             <div>Start: {new Date(deal.start_date).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</div>
             <div>End: {new Date(deal.end_date).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</div>
           </div>
@@ -286,7 +286,7 @@ export const AdminDealDetailPage: React.FC = () => {
 
       {/* Error Alert */}
       {actionError && (
-        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-rose-600 flex-shrink-0" />
             <span>{actionError}</span>
@@ -298,13 +298,13 @@ export const AdminDealDetailPage: React.FC = () => {
       )}
 
       {/* Participating Variants Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
+        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Participating Products & Variants
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Deal price takes absolute priority over existing variant discounts.
             </p>
           </div>
@@ -312,9 +312,9 @@ export const AdminDealDetailPage: React.FC = () => {
 
         {items.length === 0 ? (
           <div className="py-16 text-center space-y-3">
-            <Package className="w-10 h-10 text-slate-300 mx-auto" />
-            <h4 className="text-sm font-bold text-slate-700">No variants in this deal yet</h4>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            <Package className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto" />
+            <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">No variants in this deal yet</h4>
+            <p className="text-xs text-slate-400 dark:text-slate-500 max-w-sm mx-auto">
               Add individual product variants to offer overriding promotional pricing for this campaign.
             </p>
             {deal.status !== 'CANCELLED' && (
@@ -330,8 +330,8 @@ export const AdminDealDetailPage: React.FC = () => {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-slate-600">
-              <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <thead className="bg-slate-50 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="py-3 px-4">SKU / Product</th>
                   <th className="py-3 px-4">Base Regular Price</th>
@@ -344,7 +344,7 @@ export const AdminDealDetailPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {items.map((item) => {
                   const reg = parseFloat(item.variant.regular_price);
                   const dealPr = parseFloat(item.deal_price);
@@ -353,43 +353,43 @@ export const AdminDealDetailPage: React.FC = () => {
                     : null;
 
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
+                    <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">
                           {item.variant.product_name}
                         </div>
-                        <div className="text-xs font-mono text-slate-500 mt-0.5">
+                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
                           SKU: {item.variant.sku}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-medium text-slate-700">
+                      <td className="py-3.5 px-4 font-mono font-medium text-slate-700 dark:text-slate-300">
                         ${reg.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs">
                         {ordDiscount ? (
-                          <span className="text-amber-700 font-medium">
+                          <span className="text-amber-700 dark:text-amber-400 font-medium">
                             ${ordDiscount.toFixed(2)} (Overridden)
                           </span>
                         ) : (
-                          <span className="text-slate-400">None</span>
+                          <span className="text-slate-400 dark:text-slate-500">None</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-rose-600 text-base">
+                      <td className="py-3.5 px-4 font-mono font-bold text-rose-600 dark:text-rose-400 text-base">
                         ${dealPr.toFixed(2)}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-extrabold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                           -{Math.round(item.discount_percentage)}%
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-center font-medium">
+                      <td className="py-3.5 px-4 text-center font-medium text-slate-700 dark:text-slate-300">
                         {item.quantity_limit !== null ? (
                           <span>{item.quantity_limit}</span>
                         ) : (
-                          <span className="text-slate-400 text-xs">Unlimited</span>
+                          <span className="text-slate-400 dark:text-slate-500 text-xs">Unlimited</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-emerald-600">
+                      <td className="py-3.5 px-4 text-center font-bold text-emerald-600 dark:text-emerald-400">
                         {item.quantity_sold}
                       </td>
                       <td className="py-3.5 px-4 text-center font-medium">
@@ -397,14 +397,14 @@ export const AdminDealDetailPage: React.FC = () => {
                           <span
                             className={
                               item.remaining_quantity === 0
-                                ? 'text-rose-600 font-bold'
-                                : 'text-slate-800'
+                                ? 'text-rose-600 dark:text-rose-400 font-bold'
+                                : 'text-slate-800 dark:text-slate-200'
                             }
                           >
                             {item.remaining_quantity}
                           </span>
                         ) : (
-                          <span className="text-slate-400 text-xs">Stock ({item.variant.stock})</span>
+                          <span className="text-slate-400 dark:text-slate-500 text-xs">Stock ({item.variant.stock})</span>
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -413,13 +413,13 @@ export const AdminDealDetailPage: React.FC = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => setItemToRemove(item)}
-                            className="h-8 px-2 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50"
+                            className="h-8 px-2 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 dark:border-slate-700"
                             title="Remove Variant"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>
                         ) : (
-                          <span className="text-xs text-slate-400 font-medium italic">
+                          <span className="text-xs text-slate-400 dark:text-slate-500 font-medium italic">
                             Recorded sales
                           </span>
                         )}
@@ -435,16 +435,17 @@ export const AdminDealDetailPage: React.FC = () => {
 
       {/* Add Variant Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <Plus className="w-5 h-5 text-brand-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <Plus className="w-5 h-5 text-brand-600 dark:text-brand-400" />
                 Add Variant to {deal.name}
               </h3>
               <button
+                type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -453,7 +454,7 @@ export const AdminDealDetailPage: React.FC = () => {
             <form onSubmit={handleAddItemSubmit} className="space-y-5">
               {/* Variant Picker */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                   1. Search & Select Variant *
                 </label>
                 <div className="relative">
@@ -463,13 +464,13 @@ export const AdminDealDetailPage: React.FC = () => {
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
                     placeholder="Search product name or SKU..."
-                    className="w-full pl-9 pr-4 py-2 rounded-xl text-sm border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-xs"
                   />
                 </div>
 
-                <div className="max-h-48 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/50">
+                <div className="max-h-48 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
                   {filteredVariants.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-slate-400">
+                    <div className="p-4 text-center text-xs text-slate-400 dark:text-slate-500">
                       No matching variants found.
                     </div>
                   ) : (
@@ -481,20 +482,20 @@ export const AdminDealDetailPage: React.FC = () => {
                           onClick={() => setSelectedVariantId(v.variantId)}
                           className={`p-3 text-xs cursor-pointer flex items-center justify-between transition-colors ${
                             isSelected
-                              ? 'bg-brand-50 border-l-4 border-brand-600 font-semibold'
-                              : 'hover:bg-white'
+                              ? 'bg-brand-50 dark:bg-brand-950/50 border-l-4 border-brand-600 font-semibold'
+                              : 'hover:bg-white dark:hover:bg-slate-800'
                           }`}
                         >
                           <div>
-                            <div className="font-semibold text-slate-900">{v.productName}</div>
-                            <div className="font-mono text-slate-500 text-[11px]">SKU: {v.sku}</div>
+                            <div className="font-semibold text-slate-900 dark:text-slate-100">{v.productName}</div>
+                            <div className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">SKU: {v.sku}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-mono text-slate-800 font-medium">
+                            <div className="font-mono text-slate-800 dark:text-slate-200 font-medium">
                               Base: ${v.regularPrice.toFixed(2)}
                             </div>
                             {v.existingDiscountPrice && (
-                              <div className="text-[10px] text-amber-600">
+                              <div className="text-[10px] text-amber-600 dark:text-amber-400">
                                 Disc: ${v.existingDiscountPrice.toFixed(2)}
                               </div>
                             )}
@@ -508,27 +509,27 @@ export const AdminDealDetailPage: React.FC = () => {
 
               {/* Price Preview Card */}
               {selectedVariant && (
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="text-xs font-bold uppercase text-slate-500 tracking-wider">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+                  <div className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
                     Selected Variant Pricing Info
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Regular Base Price:</span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="text-slate-600 dark:text-slate-300">Regular Base Price:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                       ${selectedVariant.regularPrice.toFixed(2)}
                     </span>
                   </div>
                   {selectedVariant.existingDiscountPrice && (
-                    <div className="flex items-center justify-between text-xs text-amber-700">
+                    <div className="flex items-center justify-between text-xs text-amber-700 dark:text-amber-400">
                       <span>Existing Variant Discount Price:</span>
                       <span className="font-mono">
                         ${selectedVariant.existingDiscountPrice.toFixed(2)}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Current Inventory Stock:</span>
-                    <span>{selectedVariant.stock} units</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-200">{selectedVariant.stock} units</span>
                   </div>
                 </div>
               )}
@@ -536,7 +537,7 @@ export const AdminDealDetailPage: React.FC = () => {
               {/* Pricing & Limit Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                     2. Deal Sale Price ($) *
                   </label>
                   <input
@@ -547,17 +548,17 @@ export const AdminDealDetailPage: React.FC = () => {
                     placeholder="e.g. 18.00"
                     value={dealPrice}
                     onChange={(e) => setDealPrice(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-xs"
                   />
                   {discountPreview !== null && (
-                    <p className="text-xs font-semibold text-rose-600 mt-1">
+                    <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1">
                       🔥 Deal provides {discountPreview}% savings over regular price
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                     3. Promotional Quota Limit
                   </label>
                   <input
@@ -566,25 +567,26 @@ export const AdminDealDetailPage: React.FC = () => {
                     placeholder="Optional (Unlimited)"
                     value={quantityLimit}
                     onChange={(e) => setQuantityLimit(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-xs"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                     Max quantity sold at deal price before reverting.
                   </p>
                 </div>
               </div>
 
               {/* Priority Notice */}
-              <div className="p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs">
+              <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/70 text-purple-900 dark:text-purple-200 text-xs leading-relaxed">
                 <strong>Core Business Rule:</strong> Once added, this Deal Sale price will override
                 any existing discounts on this variant without stacking.
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setIsAddModalOpen(false)}
+                  className="rounded-xl dark:border-slate-700 dark:text-slate-300"
                 >
                   Cancel
                 </Button>
@@ -604,18 +606,18 @@ export const AdminDealDetailPage: React.FC = () => {
 
       {/* Remove Confirmation Modal */}
       {itemToRemove && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
-            <div className="flex items-center gap-3 text-rose-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <Trash2 className="w-6 h-6" />
-              <h3 className="text-lg font-extrabold text-slate-900">Remove Variant from Deal?</h3>
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">Remove Variant from Deal?</h3>
             </div>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Remove <strong>{itemToRemove.variant.product_name}</strong> (SKU: {itemToRemove.variant.sku})
               from this campaign? It will revert to regular/standard discount pricing.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
-              <Button variant="outline" onClick={() => setItemToRemove(null)}>
+              <Button variant="outline" onClick={() => setItemToRemove(null)} className="dark:border-slate-700 dark:text-slate-300">
                 Cancel
               </Button>
               <Button
