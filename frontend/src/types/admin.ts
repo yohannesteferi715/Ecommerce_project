@@ -1,5 +1,53 @@
 import type { OrderStatus, FulfillmentStatus, OrderSummaryItem } from './orders';
 
+export interface CustomerActivityOverview {
+  total_orders: number;
+  completed_orders: number;
+  cancelled_orders: number;
+  pending_orders: number;
+  confirmed_orders: number;
+  total_spent: string | number;
+  currency: string;
+  last_order_at: string | null;
+}
+
+export interface CustomerRecentOrder {
+  id: string;
+  order_number: string;
+  created_at: string;
+  status: OrderStatus;
+  payment_status: string;
+  fulfillment_status: string;
+  total: string;
+  currency: string;
+  item_count: number;
+}
+
+export interface CustomerDetailActivity {
+  user: AdminUser;
+  stats: CustomerActivityOverview & {
+    cancellation_rate: number;
+    avg_order_value: string | number;
+  };
+  recent_orders: CustomerRecentOrder[];
+}
+
+export interface CreateStaffInput {
+  email: string;
+  full_name: string;
+  password: string;
+  is_staff?: boolean;
+  is_superuser?: boolean;
+}
+
+export interface UpdateUserRoleInput {
+  userId: number;
+  is_staff?: boolean;
+  is_superuser?: boolean;
+  is_active?: boolean;
+  full_name?: string;
+}
+
 export interface AdminUser {
   id: number;
   email: string;
@@ -8,6 +56,7 @@ export interface AdminUser {
   is_staff: boolean;
   is_superuser: boolean;
   last_login: string | null;
+  activity?: CustomerActivityOverview;
 }
 
 export interface AdminDashboardStats {

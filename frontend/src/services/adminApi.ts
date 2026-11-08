@@ -29,6 +29,9 @@ import type {
   CreateVariantInput,
   CreateCategoryInput,
   OrderStatusTransitionInput,
+  CreateStaffInput,
+  UpdateUserRoleInput,
+  CustomerDetailActivity,
 } from '@/types/admin';
 
 export const adminApi = baseApi.injectEndpoints({
@@ -390,6 +393,29 @@ export const adminApi = baseApi.injectEndpoints({
       providesTags: ['User'],
     }),
 
+    createStaffMember: builder.mutation<{ message: string; user: AdminUser }, CreateStaffInput>({
+      query: (body) => ({
+        url: '/accounts/admin/staff/',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['User', 'AdminStats'],
+    }),
+
+    updateUserRole: builder.mutation<AdminUser, UpdateUserRoleInput>({
+      query: ({ userId, ...body }) => ({
+        url: `/accounts/admin/users/${userId}/`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: ['User', 'AdminStats'],
+    }),
+
+    getCustomerActivity: builder.query<CustomerDetailActivity, number>({
+      query: (userId) => `/accounts/admin/users/${userId}/activity/`,
+      providesTags: (_res, _err, id) => [{ type: 'User', id }],
+    }),
+
     // ------------------------------------------------------------------------
     // Hero Banners Management
     // ------------------------------------------------------------------------
@@ -572,6 +598,10 @@ export const {
   useApproveReviewMutation,
   useDeleteReviewMutation,
   useGetAdminUsersQuery,
+  useCreateStaffMemberMutation,
+  useUpdateUserRoleMutation,
+  useGetCustomerActivityQuery,
+  useLazyGetCustomerActivityQuery,
   useGetAdminBannersQuery,
   useCreateAdminBannerMutation,
   useUpdateAdminBannerMutation,

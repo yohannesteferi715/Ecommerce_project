@@ -91,3 +91,93 @@ class UserRegistrationTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertNotIn('access_token', response.cookies)
 
+
+class AdminUserManagementTestCase(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = User.objects.create_superuser(
+            email='superadmin@test.com',
+            full_name='Super Admin',
+            password='AdminPassword123!',
+        )
+        self.staff = User.objects.create_user(
+            email='staffmember@test.com',
+            full_name='Staff Member',
+            password='StaffPassword123!',
+            is_staff=True,
+        )
+        self.customer = User.objects.create_user(
+            email='customerone@test.com',
+            full_name='Customer One',
+            password='CustomerPassword123!',
+        )
+
+    def test_admin_user_list_requires_staff(self):
+        url = '/api/accounts/admin/users/'
+        # Unauthenticated
+        res1 = self.client.get(url)
+        self.assertEqual(res1.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        # Authenticated as regular customer
+        self.client.force_authenticate(user=self.customer)
+        res2 = self.client.get(url)
+        self.assertEqual(res2.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Authenticated as staff
+        self.client.force_authenticate(user=self.staff)
+        res3 = self.client.get(url)
+        self.assertEqual(res3.status_code, status.HTTP_200_OK)
+        self.assertIsInstance(res3.data, list)
+        self.assertGreaterEqual(len(res3.data), 3)
+
+        # Check activity structure
+        first_user = res3.data[0]
+        self.assertIn('activity', first_user)
+        self.assertIn('total_orders', first_user['activity'])
+        self.assertIn('cancelled_orders', first_user['activity'])
+        self.assertIn('completed_orders', first_user['activity'])
+        self.assertIn('total_spent', first_user['activity'])
+
+    def test_create_staff_member_endpoint(self):
+        url = '/api/accounts/admin/users/'
+        self.client.force_authenticate(user=self.admin)
+
+        payload = {
+            'email': 'newstaff@test.com',
+            'full_name': 'New Staff Person',
+            'password': 'StrongStaffPassword123!',
+            'is_staff': True,
+        }
+        res = self.client.post(url, payload, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data['user']['email'], 'newstaff@test.com')
+        self.assertTrue(res.data['user']['is_staff'])
+
+        # Verify created in DB
+        created_user = User.objects.get(email='newstaff@test.com')
+        self.assertTrue(created_user.is_staff)
+        self.assertTrue(created_user.check_password('StrongStaffPassword123!'))
+
+    def test_admin_update_user_role(self):
+        url = f'/api/accounts/admin/users/{self.customer.id}/'
+        self.client.force_authenticate(user=self.admin)
+
+        # Promote customer to staff
+        patch_res = self.client.patch(url, {'is_staff': True}, format='json')
+        self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
+        self.customer.refresh_from_db()
+        self.assertTrue(self.customer.is_staff)
+
+    def test_admin_user_activity_detail_endpoint(self):
+        url = f'/api/accounts/admin/users/{self.customer.id}/activity/'
+        self.client.force_authenticate(user=self.staff)
+
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['user']['email'], self.customer.email)
+        self.assertIn('stats', res.data)
+        self.assertIn('total_orders', res.data['stats'])
+        self.assertIn('cancelled_orders', res.data['stats'])
+        self.assertIn('recent_orders', res.data)
+
+
