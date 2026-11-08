@@ -21,3 +21,4 @@ python-decouple
 django-filter
 
 psycopg2-binary
+reportlab>=4.0.0

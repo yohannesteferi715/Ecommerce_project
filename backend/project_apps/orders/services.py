@@ -54,6 +54,7 @@ from project_apps.orders.models import (
     CheckoutIdempotencyRecord,
     Order,
     OrderItem,
+    OrderReturnRequest,
     generate_order_number,
 )
 from project_apps.orders.pricing import (
@@ -607,3 +608,161 @@ def record_verified_payment_result(
 
         order.save(update_fields=update_fields)
         return order
+
+
+def archive_order(*, order_id, user) -> Order:
+    """
+    Archive an order for the user. Hides it from default active order history.
+    Does not modify financial, payment, invoice, or fulfillment records.
+    """
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().get(pk=order_id)
+        except Order.DoesNotExist:
+            raise OrderNotFound("Order not found.")
+
+        if order.user_id != user.pk and not getattr(user, "is_staff", False):
+            raise OrderNotFound("Order not found.")
+
+        if not order.is_archived:
+            order.is_archived = True
+            order.archived_at = timezone.now()
+            order.save(update_fields=["is_archived", "archived_at", "updated_at"])
+
+        return order
+
+
+def restore_order(*, order_id, user) -> Order:
+    """
+    Restore an archived order back to the active order history view.
+    """
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().get(pk=order_id)
+        except Order.DoesNotExist:
+            raise OrderNotFound("Order not found.")
+
+        if order.user_id != user.pk and not getattr(user, "is_staff", False):
+            raise OrderNotFound("Order not found.")
+
+        if order.is_archived:
+            order.is_archived = False
+            order.archived_at = None
+            order.save(update_fields=["is_archived", "archived_at", "updated_at"])
+
+        return order
+
+
+def reorder_items(*, order_id, user) -> dict:
+    """
+    Add previously purchased available products from an order into the user's active cart.
+    Respects current product prices, availability, and remaining stock.
+    Does not auto-charge or reuse payment transactions.
+    """
+    from project_apps.cart.services import add_item, get_cart_or_none
+
+    try:
+        order = Order.objects.prefetch_related("items__variant__product").get(pk=order_id)
+    except Order.DoesNotExist:
+        raise OrderNotFound("Order not found.")
+
+    if order.user_id != user.pk and not getattr(user, "is_staff", False):
+        raise OrderNotFound("Order not found.")
+
+    added_items = []
+    unavailable_items = []
+
+    for item in order.items.all():
+        variant = item.variant
+        if not variant:
+            unavailable_items.append({
+                "product_name": item.product_name,
+                "sku": item.sku,
+                "reason": "This variant is no longer available in our catalog.",
+            })
+            continue
+
+        if not variant.is_active or not variant.product.is_active:
+            unavailable_items.append({
+                "product_name": item.product_name,
+                "sku": item.sku,
+                "reason": "This product is currently inactive or discontinued.",
+            })
+            continue
+
+        if variant.stock <= 0:
+            unavailable_items.append({
+                "product_name": item.product_name,
+                "sku": item.sku,
+                "reason": "This product is currently out of stock.",
+            })
+            continue
+
+        qty_to_add = min(item.quantity, variant.stock)
+        try:
+            add_item(user=user, variant_id=variant.pk, quantity=qty_to_add)
+            added_items.append({
+                "variant_id": variant.pk,
+                "product_name": item.product_name,
+                "quantity": qty_to_add,
+                "unit_price": str(variant.price),
+            })
+        except Exception as exc:
+            unavailable_items.append({
+                "product_name": item.product_name,
+                "sku": item.sku,
+                "reason": str(exc),
+            })
+
+    cart = get_cart_or_none(user)
+    cart_item_count = sum(ci.quantity for ci in cart.items.all()) if cart else 0
+
+    if added_items and unavailable_items:
+        message = f"Added {len(added_items)} item(s) to your cart. {len(unavailable_items)} item(s) were unavailable."
+    elif added_items:
+        message = f"Added {len(added_items)} item(s) to your cart."
+    else:
+        message = "None of the items in this order are currently available for purchase."
+
+    return {
+        "added_items": added_items,
+        "unavailable_items": unavailable_items,
+        "cart_item_count": cart_item_count,
+        "message": message,
+    }
+
+
+def request_order_return(*, order_id, user, reason: str, details: str = "") -> OrderReturnRequest:
+    """
+    Submit a return request for eligible delivered products.
+    """
+    try:
+        order = Order.objects.get(pk=order_id)
+    except Order.DoesNotExist:
+        raise OrderNotFound("Order not found.")
+
+    if order.user_id != user.pk and not getattr(user, "is_staff", False):
+        raise OrderNotFound("Order not found.")
+
+    if not order.is_return_eligible:
+        raise OrderError("Only delivered, non-cancelled orders are eligible for return requests.")
+
+    # Check for existing pending or approved return request
+    existing = order.return_requests.filter(
+        status__in=[OrderReturnRequest.Status.PENDING, OrderReturnRequest.Status.APPROVED]
+    ).first()
+    if existing:
+        raise OrderError("A return request for this order is already in progress.")
+
+    valid_reasons = {r[0] for r in OrderReturnRequest.Reason.choices}
+    if reason not in valid_reasons:
+        raise OrderError(f"Invalid return reason '{reason}'.")
+
+    return OrderReturnRequest.objects.create(
+        order=order,
+        user=user,
+        reason=reason,
+        details=details.strip()[:1000] if details else "",
+        status=OrderReturnRequest.Status.PENDING,
+    )
+

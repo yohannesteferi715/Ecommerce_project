@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from rest_framework import serializers
 
-from project_apps.orders.models import Order, OrderItem
+from project_apps.orders.models import Order, OrderItem, OrderReturnRequest
 
 
 class ShippingAddressSerializer(serializers.Serializer):
@@ -50,6 +50,32 @@ class CancelOrderSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
+class ReturnRequestCreateSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=OrderReturnRequest.Reason.choices)
+    details = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+
+
+class OrderReturnRequestSerializer(serializers.ModelSerializer):
+    reason_display = serializers.CharField(source="get_reason_display", read_only=True)
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = OrderReturnRequest
+        fields = [
+            "id",
+            "reason",
+            "reason_display",
+            "details",
+            "status",
+            "status_display",
+            "refund_amount",
+            "admin_notes",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItem
@@ -72,6 +98,9 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderListSerializer(serializers.ModelSerializer):
     item_count = serializers.IntegerField(read_only=True)
+    is_cancellable = serializers.BooleanField(read_only=True)
+    is_return_eligible = serializers.BooleanField(read_only=True)
+    items_summary = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -88,14 +117,39 @@ class OrderListSerializer(serializers.ModelSerializer):
             "total",
             "currency",
             "item_count",
+            "items_summary",
+            "is_archived",
+            "archived_at",
+            "invoice_number",
+            "is_cancellable",
+            "is_return_eligible",
             "created_at",
             "updated_at",
         ]
         read_only_fields = fields
 
+    def get_items_summary(self, obj) -> list[dict]:
+        # Pre-fetched items if available
+        items = getattr(obj, "_prefetched_items", None)
+        if items is None:
+            items = obj.items.all()[:4]
+        return [
+            {
+                "id": str(item.id),
+                "product_name": item.product_name,
+                "quantity": item.quantity,
+                "unit_price": str(item.unit_price),
+                "line_total": str(item.line_total),
+            }
+            for item in items
+        ]
+
 
 class OrderDetailSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
+    return_requests = OrderReturnRequestSerializer(many=True, read_only=True)
+    is_cancellable = serializers.BooleanField(read_only=True)
+    is_return_eligible = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Order
@@ -114,7 +168,13 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             "shipping_address",
             "cancellation_reason",
             "cancelled_at",
+            "is_archived",
+            "archived_at",
+            "invoice_number",
+            "is_cancellable",
+            "is_return_eligible",
             "items",
+            "return_requests",
             "created_at",
             "updated_at",
         ]

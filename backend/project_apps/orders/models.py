@@ -124,6 +124,9 @@ class Order(models.Model):
     cancellation_reason = models.CharField(max_length=500, blank=True, default="")
     cancelled_at = models.DateTimeField(null=True, blank=True)
     inventory_restored = models.BooleanField(default=False)
+    is_archived = models.BooleanField(default=False, db_index=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    invoice_number = models.CharField(max_length=64, blank=True, default="", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -187,6 +190,19 @@ class Order(models.Model):
             self.status in (self.Status.PENDING, self.Status.CONFIRMED)
             and self.fulfillment_status == self.FulfillmentStatus.UNFULFILLED
         )
+
+    @property
+    def is_return_eligible(self) -> bool:
+        return (
+            (self.fulfillment_status == self.FulfillmentStatus.DELIVERED or self.status == self.Status.COMPLETED)
+            and self.status != self.Status.CANCELLED
+        )
+
+    def get_or_create_invoice_number(self) -> str:
+        if not self.invoice_number:
+            self.invoice_number = f"INV-{self.order_number}"
+            self.save(update_fields=["invoice_number"])
+        return self.invoice_number
 
 
 class OrderItem(models.Model):
@@ -305,3 +321,55 @@ class CheckoutIdempotencyRecord(models.Model):
 
     def __str__(self) -> str:
         return f"CheckoutIdempotency({self.user_id}, {self.key})"
+
+
+class OrderReturnRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending Review"
+        APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
+        REFUNDED = "REFUNDED", "Refunded"
+
+    class Reason(models.TextChoices):
+        DEFECTIVE = "defective", "Defective or Damaged"
+        WRONG_ITEM = "wrong_item", "Received Wrong Item"
+        NOT_AS_DESCRIBED = "not_as_described", "Not as Described"
+        CHANGED_MIND = "changed_mind", "Changed Mind"
+        OTHER = "other", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="return_requests",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="order_returns",
+    )
+    reason = models.CharField(max_length=32, choices=Reason.choices)
+    details = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    refund_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    admin_notes = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"ReturnRequest({self.order.order_number}, [{self.status}])"
+
