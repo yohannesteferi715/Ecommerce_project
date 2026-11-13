@@ -199,6 +199,17 @@ export const Navbar: React.FC = () => {
               )}
             </button>
 
+            {/* Orders & Tracking Button (Industry Standard: Amazon / Best Buy quick access) */}
+            <Link
+              to={isAuthenticated ? '/orders' : '/login?redirect=/orders'}
+              className="relative flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+              title="Track and manage your orders"
+              aria-label="My Orders"
+            >
+              <Package className="w-5 h-5 text-slate-700 dark:text-slate-300 flex-shrink-0" />
+              <span className="hidden lg:inline text-xs sm:text-[13px] font-semibold">Orders</span>
+            </Link>
+
             {/* Shopping Cart Button */}
             <button
               type="button"
@@ -367,6 +378,18 @@ export const Navbar: React.FC = () => {
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                 {cartItemCount}
               </span>
+            </Link>
+
+            <Link
+              to={isAuthenticated ? '/orders' : '/login?redirect=/orders'}
+              onClick={handleMobileNavClick}
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <span className="flex items-center gap-2">
+                <Package className="w-5 h-5 text-slate-500" />
+                <span>My Orders & Tracking</span>
+              </span>
+              <span className="text-xs text-slate-400 font-semibold">&rarr;</span>
             </Link>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
