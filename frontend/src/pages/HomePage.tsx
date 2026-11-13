@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   Sparkles,
   ShieldCheck,
   Truck,
@@ -596,11 +597,11 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* =========================================================================
-          VERIFIED CUSTOMER REVIEWS (Authentic Seed Data)
+          VERIFIED CUSTOMER REVIEWS (Authentic Seed Data with Product Links)
           ========================================================================= */}
       <section className="space-y-6">
         <div className="text-center max-w-xl mx-auto space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
             Real Shopper Feedback
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
@@ -612,65 +613,128 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
-            <div className="flex items-center gap-1 text-amber-500">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
-              ))}
-            </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
-              "Absolutely gorgeous dress! The handwoven cotton feels lightweight and the golden Tibeb embroidery shines beautifully for Timket festivities. Highly recommend!"
-            </p>
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Selamawit Desta</p>
-                <p className="text-slate-500 dark:text-slate-400">Addis Ababa • Verified Buyer</p>
-              </div>
-              <Badge variant="success" size="sm">
-                Royal Kemis
-              </Badge>
-            </div>
-          </div>
+          {[
+            {
+              id: 1,
+              author: 'Selamawit Desta',
+              location: 'Addis Ababa',
+              avatarInitials: 'SD',
+              rating: 5,
+              comment:
+                'Absolutely gorgeous dress! The handwoven cotton feels lightweight and the golden Tibeb embroidery shines beautifully for Timket festivities. Highly recommend!',
+              product: {
+                name: 'Royal Habesha Kemis with Golden Tibeb',
+                slug: 'royal-habesha-kemis-gold-tibeb',
+                price: '14,500.00',
+                category: 'Traditional Habesha Wear',
+                image:
+                  'https://res.cloudinary.com/dheg0kjs0/image/upload/v1/yoshop/products/traditional-habesha-wear/royal-habesha-kemis-gold-tibeb/featured',
+              },
+            },
+            {
+              id: 2,
+              author: 'Abebe Bikila',
+              location: 'Bole, Addis',
+              avatarInitials: 'AB',
+              rating: 5,
+              comment:
+                'Classic Ethiopian leather boots. Durable sole, stylish look, and extremely comfortable once broken in. Delivered in 24 hours!',
+              product: {
+                name: 'Handcrafted Anbessa Leather Desert Chukka Boots',
+                slug: 'handcrafted-anbessa-leather-boots',
+                price: '4,200.00',
+                category: 'Shoes & Footwear',
+                image:
+                  'https://res.cloudinary.com/dheg0kjs0/image/upload/v1/yoshop/products/shoes-footwear/handcrafted-anbessa-leather-boots/featured',
+              },
+            },
+            {
+              id: 3,
+              author: 'Mahlet Gebre',
+              location: 'Kazanchis',
+              avatarInitials: 'MG',
+              rating: 5,
+              comment:
+                'Fresh roast date stamped on the bag. The aroma filled the entire kitchen as soon as I opened the seal. Best Yirgacheffe in town.',
+              product: {
+                name: 'Yirgacheffe Grade 1 Arabica Coffee Beans',
+                slug: 'yirgacheffe-single-origin-coffee-beans',
+                price: '650.00',
+                category: 'Ethiopian Specialty Coffee',
+                image:
+                  'https://res.cloudinary.com/dheg0kjs0/image/upload/v1/yoshop/products/ethiopian-specialty-coffee/yirgacheffe-single-origin-coffee-beans/featured',
+              },
+            },
+          ].map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-col justify-between p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-300 space-y-4 hover:-translate-y-0.5"
+            >
+              <div className="space-y-3">
+                {/* Header: Stars & Verified Badge */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1 text-amber-500">
+                    {Array.from({ length: item.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200/70 dark:border-emerald-800/40">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    Verified Buyer
+                  </span>
+                </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
-            <div className="flex items-center gap-1 text-amber-500">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
-              ))}
-            </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
-              "Classic Ethiopian leather boots. Durable sole, stylish look, and extremely comfortable once broken in. Delivered in 24 hours!"
-            </p>
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Abebe Bikila</p>
-                <p className="text-slate-500 dark:text-slate-400">Bole, Addis • Verified Buyer</p>
-              </div>
-              <Badge variant="success" size="sm">
-                Anbessa Boots
-              </Badge>
-            </div>
-          </div>
+                {/* Review Text */}
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
+                  "{item.comment}"
+                </p>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
-            <div className="flex items-center gap-1 text-amber-500">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-current" />
-              ))}
-            </div>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
-              "Fresh roast date stamped on the bag. The aroma filled the entire kitchen as soon as I opened the seal. Best Yirgacheffe in town."
-            </p>
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Mahlet Gebre</p>
-                <p className="text-slate-500 dark:text-slate-400">Kazanchis • Verified Buyer</p>
+                {/* Customer Author Row */}
+                <div className="flex items-center gap-2.5 pt-1">
+                  <div className="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                    {item.avatarInitials}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                      {item.author}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {item.location}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <Badge variant="success" size="sm">
-                Yirgacheffe Coffee
-              </Badge>
+
+              {/* Interactive Attached Product Snippet (Clickable to /products/:slug) */}
+              <Link
+                to={`/products/${item.product.slug}`}
+                className="group flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500 dark:hover:border-brand-500 hover:bg-white dark:hover:bg-slate-800 transition-all duration-200"
+              >
+                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-700 flex-shrink-0 border border-slate-200/60 dark:border-slate-700">
+                  <img
+                    src={item.product.image}
+                    alt={item.product.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-[10px] font-semibold text-brand-600 dark:text-brand-400 uppercase tracking-wide block truncate">
+                    {item.product.category}
+                  </span>
+                  <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+                    {item.product.name}
+                  </h4>
+                  <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
+                    ${item.product.price}
+                  </span>
+                </div>
+                <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200/70 dark:border-slate-600 flex items-center justify-center flex-shrink-0 text-slate-400 dark:text-slate-300 group-hover:text-brand-600 dark:group-hover:text-brand-400 group-hover:border-brand-300 dark:group-hover:border-brand-500 shadow-2xs group-hover:translate-x-0.5 transition-all">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
