@@ -18,6 +18,9 @@ describe('OrderConfirmationPage', () => {
     total: '59.98',
     currency: 'USD',
     item_count: 1,
+    is_archived: false,
+    is_cancellable: true,
+    is_return_eligible: false,
     created_at: '2026-10-28T18:00:00Z',
     updated_at: '2026-10-28T18:00:00Z',
     shipping_address: {

@@ -77,6 +77,8 @@ class OrderReturnRequestSerializer(serializers.ModelSerializer):
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
     class Meta:
         model = OrderItem
         fields = [
@@ -92,8 +94,17 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "applied_promotion",
             "deal",
             "promotion_metadata",
+            "image_url",
         ]
         read_only_fields = fields
+
+    def get_image_url(self, obj) -> str | None:
+        try:
+            if obj.variant and obj.variant.product and obj.variant.product.featured_image:
+                return obj.variant.product.featured_image.url
+        except Exception:
+            return None
+        return None
 
 
 class OrderListSerializer(serializers.ModelSerializer):

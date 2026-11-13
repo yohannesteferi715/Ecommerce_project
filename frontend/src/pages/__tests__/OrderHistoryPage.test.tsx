@@ -1,9 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrderHistoryPage } from '../OrderHistoryPage';
 import { renderWithProviders } from '@/test/utils';
-import type { OrderSummaryItem } from '@/types/orders';
+import type { OrderSummaryItem, OrderSummaryStats } from '@/types/orders';
 
 const mockOrders: OrderSummaryItem[] = [
   {
@@ -19,6 +19,18 @@ const mockOrders: OrderSummaryItem[] = [
     total: '100.00',
     currency: 'USD',
     item_count: 2,
+    is_archived: false,
+    is_cancellable: true,
+    is_return_eligible: false,
+    items_summary: [
+      {
+        id: 'it-1',
+        product_name: 'Wireless Headphones',
+        quantity: 2,
+        unit_price: '50.00',
+        line_total: '100.00',
+      },
+    ],
     created_at: '2026-10-28T10:00:00Z',
     updated_at: '2026-10-28T10:00:00Z',
   },
@@ -35,6 +47,9 @@ const mockOrders: OrderSummaryItem[] = [
     total: '265.00',
     currency: 'USD',
     item_count: 3,
+    is_archived: false,
+    is_cancellable: false,
+    is_return_eligible: true,
     created_at: '2026-10-25T14:30:00Z',
     updated_at: '2026-10-27T16:00:00Z',
   },
@@ -51,93 +66,121 @@ const mockOrders: OrderSummaryItem[] = [
     total: '55.00',
     currency: 'USD',
     item_count: 1,
+    is_archived: false,
+    is_cancellable: false,
+    is_return_eligible: false,
     created_at: '2026-10-20T09:00:00Z',
     updated_at: '2026-10-20T09:15:00Z',
   },
 ];
 
-let mockQueryReturn: {
-  data: OrderSummaryItem[] | undefined;
-  isLoading: boolean;
-  isError: boolean;
-  refetch: () => void;
-} = {
-  data: mockOrders,
-  isLoading: false,
-  isError: false,
-  refetch: vi.fn(),
+const mockStats: OrderSummaryStats = {
+  total_orders: 3,
+  pending_orders: 1,
+  in_transit_orders: 0,
+  delivered_orders: 1,
+  cancelled_orders: 1,
+  archived_orders: 0,
 };
+
+let currentOrders = mockOrders;
 
 vi.mock('@/services/ordersApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/ordersApi')>();
   return {
     ...actual,
-    useGetOrdersQuery: () => mockQueryReturn,
+    useGetOrdersQuery: (params?: any) => {
+      let filtered = currentOrders;
+      if (params?.status === 'delivered') {
+        filtered = currentOrders.filter(
+          (o) => o.status === 'completed' || o.fulfillment_status === 'delivered'
+        );
+      } else if (params?.status === 'cancelled') {
+        filtered = currentOrders.filter((o) => o.status === 'cancelled');
+      }
+      return {
+        data: filtered,
+        isLoading: false,
+        isFetching: false,
+        isError: false,
+        refetch: vi.fn(),
+      };
+    },
+    useGetOrderSummaryQuery: () => ({
+      data: mockStats,
+      isLoading: false,
+      refetch: vi.fn(),
+    }),
+    useCancelOrderMutation: () => [vi.fn().mockResolvedValue({}), { isLoading: false }],
+    useArchiveOrderMutation: () => [vi.fn().mockResolvedValue({}), { isLoading: false }],
+    useRestoreOrderMutation: () => [vi.fn().mockResolvedValue({}), { isLoading: false }],
+    useReorderMutation: () => [
+      vi.fn().mockResolvedValue({
+        added_items: [],
+        unavailable_items: [],
+        cart_item_count: 0,
+        message: 'Reordered',
+      }),
+      { isLoading: false },
+    ],
+    useRequestReturnMutation: () => [vi.fn().mockResolvedValue({}), { isLoading: false }],
   };
 });
 
 describe('OrderHistoryPage', () => {
-  it('renders order list and summary details', () => {
-    mockQueryReturn = {
-      data: mockOrders,
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    };
+  beforeEach(() => {
+    currentOrders = mockOrders;
+  });
 
+  it('renders order list, summary statistics, and search bar', () => {
     renderWithProviders(<OrderHistoryPage />);
 
     expect(screen.getByRole('heading', { name: /order history/i })).toBeInTheDocument();
     expect(screen.getByText('ORD-20261028-0001')).toBeInTheDocument();
     expect(screen.getByText('ORD-20261028-0002')).toBeInTheDocument();
     expect(screen.getByText('ORD-20261028-0003')).toBeInTheDocument();
-    expect(screen.getByText('$100.00 USD')).toBeInTheDocument();
-    expect(screen.getByText('$265.00 USD')).toBeInTheDocument();
+    expect(screen.getAllByText('$100.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('$265.00')).toBeInTheDocument();
+
+    // Summary statistics cards
+    expect(screen.getByText('Total Orders')).toBeInTheDocument();
+    expect(screen.getAllByText('Pending').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Delivered').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Cancelled').length).toBeGreaterThan(0);
+
+    // Search and filter presets
+    expect(
+      screen.getByPlaceholderText(/search by order # or item name/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Last 30 Days')).toBeInTheDocument();
   });
 
   it('filters orders when tabs are clicked', async () => {
     const user = userEvent.setup();
-    mockQueryReturn = {
-      data: mockOrders,
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    };
-
     renderWithProviders(<OrderHistoryPage />);
 
-    // Click 'Completed' tab
-    const completedTab = screen.getByRole('button', { name: /completed/i });
-    await user.click(completedTab);
+    // Click 'Delivered' tab
+    const deliveredTab = screen.getByRole('button', { name: /delivered/i });
+    await user.click(deliveredTab);
 
-    await waitFor(() => {
-      expect(screen.getByText('ORD-20261028-0002')).toBeInTheDocument();
-      expect(screen.queryByText('ORD-20261028-0001')).not.toBeInTheDocument();
-      expect(screen.queryByText('ORD-20261028-0003')).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('ORD-20261028-0002')).toBeInTheDocument();
+    expect(screen.queryByText('ORD-20261028-0001')).not.toBeInTheDocument();
+    expect(screen.queryByText('ORD-20261028-0003')).not.toBeInTheDocument();
 
     // Click 'Cancelled' tab
     const cancelledTab = screen.getByRole('button', { name: /cancelled/i });
     await user.click(cancelledTab);
 
-    await waitFor(() => {
-      expect(screen.getByText('ORD-20261028-0003')).toBeInTheDocument();
-      expect(screen.queryByText('ORD-20261028-0001')).not.toBeInTheDocument();
-      expect(screen.queryByText('ORD-20261028-0002')).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('ORD-20261028-0003')).toBeInTheDocument();
+    expect(screen.queryByText('ORD-20261028-0001')).not.toBeInTheDocument();
+    expect(screen.queryByText('ORD-20261028-0002')).not.toBeInTheDocument();
   });
 
   it('displays empty state when user has zero orders', () => {
-    mockQueryReturn = {
-      data: [],
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    };
-
+    currentOrders = [];
     renderWithProviders(<OrderHistoryPage />);
 
-    expect(screen.getByText(/no orders yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/no orders found/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start shopping/i })).toBeInTheDocument();
   });
 });

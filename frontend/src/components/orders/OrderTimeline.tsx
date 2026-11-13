@@ -32,34 +32,46 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
       label: 'Order Placed',
       icon: Clock,
       completed: true,
-      current: status === 'pending',
+      current: status === 'pending' && fulfillmentStatus === 'unfulfilled',
     },
     {
       id: 'confirmed',
       label: 'Confirmed',
       icon: Check,
       completed: status === 'confirmed' || status === 'processing' || status === 'completed',
-      current: status === 'confirmed',
+      current: status === 'confirmed' && fulfillmentStatus === 'unfulfilled',
     },
     {
       id: 'processing',
       label: 'Processing',
       icon: PackageCheck,
-      completed: status === 'processing' || status === 'completed' || fulfillmentStatus === 'shipped' || fulfillmentStatus === 'delivered',
-      current: status === 'processing' && fulfillmentStatus !== 'shipped' && fulfillmentStatus !== 'delivered',
+      completed:
+        status === 'processing' ||
+        status === 'completed' ||
+        fulfillmentStatus === 'processing' ||
+        fulfillmentStatus === 'shipped' ||
+        fulfillmentStatus === 'delivered',
+      current: status === 'processing' || fulfillmentStatus === 'processing',
+    },
+    {
+      id: 'shipped',
+      label: 'Shipped',
+      icon: Truck,
+      completed: fulfillmentStatus === 'shipped' || fulfillmentStatus === 'delivered',
+      current: fulfillmentStatus === 'shipped',
     },
     {
       id: 'delivered',
       label: 'Delivered',
-      icon: Truck,
-      completed: status === 'completed' || fulfillmentStatus === 'delivered',
-      current: status === 'completed' || fulfillmentStatus === 'delivered',
+      icon: Check,
+      completed: fulfillmentStatus === 'delivered',
+      current: fulfillmentStatus === 'delivered',
     },
   ];
 
   return (
     <div className="py-4">
-      <div className="grid grid-cols-4 gap-2 relative">
+      <div className="grid grid-cols-5 gap-2 relative">
         {/* Connecting line behind */}
         <div className="absolute top-4 left-6 right-6 h-0.5 bg-gray-200 -z-0" />
 
