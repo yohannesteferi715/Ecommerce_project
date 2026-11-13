@@ -15,8 +15,12 @@ import {
   Eye,
   Tag,
   ShoppingBag,
+  Package,
+  UserCheck,
 } from 'lucide-react';
 
+import { useAppSelector } from '@/store/hooks';
+import { selectCurrentUser, selectIsAuthenticated } from '@/store/slices/authSlice';
 import { useGetCategoriesQuery, useGetProductsQuery, useGetFeaturedDealsQuery } from '@/services/catalogApi';
 import { CurvedHeroSlider } from '@/components/home/CurvedHeroSlider';
 import { ProductCard } from '@/components/catalog/ProductCard';
@@ -26,8 +30,8 @@ import { Badge } from '@/components/ui/Badge';
 
 export const HomePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'bestseller' | 'toprated' | 'newarrival'>('bestseller');
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const currentUser = useAppSelector(selectCurrentUser);
 
   // Live queries to working backend
   const { data: categories, isLoading: isCategoriesLoading } = useGetCategoriesQuery();
@@ -62,17 +66,6 @@ export const HomePage: React.FC = () => {
     { label: 'Authentic Berbere', query: 'Authentic Berbere' },
     { label: 'Smart TVs', query: 'Smart TVs' },
   ];
-
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newsletterEmail.trim() && newsletterEmail.includes('@')) {
-      setNewsletterSubmitted(true);
-      setTimeout(() => {
-        setNewsletterSubmitted(false);
-        setNewsletterEmail('');
-      }, 4000);
-    }
-  };
 
   return (
     <div className="space-y-10 sm:space-y-14 pb-16">
@@ -739,45 +732,112 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* =========================================================================
-          NEWSLETTER / PROMO SIGNUP
+          MEMBER PERKS / REGISTRATION CALL TO ACTION
           ========================================================================= */}
-      <section className="p-8 sm:p-12 rounded-3xl bg-slate-900 text-white text-center max-w-4xl mx-auto shadow-xl space-y-4">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-brand-300 backdrop-blur-sm">
-          <Sparkles className="w-3.5 h-3.5" /> VIP Exclusive Deals
-        </span>
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-          Get 10% Off Your First Order
-        </h2>
-        <p className="text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
-          Subscribe to receive updates on flash sales, new Habesha fashion collections, and exclusive holiday coupon codes.
-        </p>
+      <section className="relative overflow-hidden p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 text-white text-center max-w-4xl mx-auto shadow-xl border border-slate-800">
+        {/* Decorative backdrop glow */}
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -right-24 w-72 h-72 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"
+        />
 
-        {newsletterSubmitted ? (
-          <div className="inline-flex items-center gap-2 p-3 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-sm font-semibold">
-            <CheckCircle2 className="w-5 h-5" />
-            Thank you for subscribing! Check your email for your 10% discount code.
-          </div>
-        ) : (
-          <form
-            onSubmit={handleNewsletterSubmit}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-2"
-          >
-            <input
-              type="email"
-              required
-              value={newsletterEmail}
-              onChange={(e) => setNewsletterEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="w-full px-4 py-3 rounded-xl bg-slate-800 text-white placeholder-slate-400 text-sm border border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-            <button
-              type="submit"
-              className="w-full sm:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-500 font-semibold text-sm rounded-xl transition-all shadow-sm flex-shrink-0"
-            >
-              Subscribe
-            </button>
-          </form>
-        )}
+        <div className="relative z-10 space-y-6">
+          {isAuthenticated ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-sm">
+                <UserCheck className="w-3.5 h-3.5" /> Welcome Back, {currentUser?.full_name?.split(' ')[0] || currentUser?.full_name || 'Shopper'}
+              </span>
+
+              <div className="space-y-2 max-w-2xl mx-auto">
+                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                  Track Your Orders & Unlock Member Perks
+                </h2>
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Your YoShop account gives you real-time shipment updates, order history, and access to exclusive flash deals across Ethiopia.
+                </p>
+              </div>
+
+              {/* Action Buttons for Logged-In Member */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <Link
+                  to="/orders"
+                  className="h-11 sm:h-12 px-6 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all duration-200"
+                >
+                  <Package className="w-4 h-4 mr-2" /> View My Orders
+                </Link>
+                <Link
+                  to="/deals"
+                  className="h-11 sm:h-12 px-6 inline-flex items-center justify-center rounded-xl bg-slate-800/90 hover:bg-slate-700/90 active:bg-slate-800 text-slate-100 border border-slate-700 font-semibold text-sm sm:text-base transition-all duration-200"
+                >
+                  <Tag className="w-4 h-4 mr-2 text-brand-400" /> Explore Flash Deals
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-300 border border-brand-500/30 backdrop-blur-sm">
+                <Sparkles className="w-3.5 h-3.5" /> Exclusive Member Perks
+              </span>
+
+              <div className="space-y-2 max-w-2xl mx-auto">
+                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                  Join YoShop for Better Deals & Live Order Tracking
+                </h2>
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Create your free account today to track orders in real time, leave verified reviews, save favorites, and enjoy priority access to seasonal holiday sales.
+                </p>
+              </div>
+
+              {/* Perks Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left max-w-2xl mx-auto">
+                <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60">
+                  <div className="flex items-center gap-2 text-brand-300 text-xs font-semibold mb-1">
+                    <Truck className="w-4 h-4" /> Live Tracking
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    Step-by-step updates from dispatch to your door in Addis Ababa.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60">
+                  <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold mb-1">
+                    <Tag className="w-4 h-4" /> Flash Discounts
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    First access to holiday sales, Habesha fashion, and tech drops.
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60">
+                  <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold mb-1">
+                    <CheckCircle2 className="w-4 h-4" /> Verified Reviews
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    Rate products and help Ethiopian shoppers find authentic quality.
+                  </p>
+                </div>
+              </div>
+
+              {/* Action Buttons for Guest */}
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+                <Link
+                  to="/register"
+                  className="h-11 sm:h-12 px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-semibold text-sm sm:text-base shadow-sm transition-all duration-200"
+                >
+                  Create Free Account <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+                <Link
+                  to="/login"
+                  className="h-11 sm:h-12 px-6 inline-flex items-center justify-center rounded-xl bg-slate-800/90 hover:bg-slate-700/90 active:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm sm:text-base transition-all duration-200"
+                >
+                  Already a member? Sign In
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </div>
   );
