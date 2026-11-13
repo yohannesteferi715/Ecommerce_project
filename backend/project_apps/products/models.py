@@ -40,6 +40,17 @@ class Category(models.Model):
             self.slug = slugify(self.name)
         super().save(*args, **kwargs)
 
+    def get_descendant_ids(self, include_self=True):
+        """Return list of category IDs including self and all active descendant subcategories."""
+        ids = [self.id] if include_self else []
+        queue = [self]
+        while queue:
+            current = queue.pop(0)
+            for child in current.children.filter(is_active=True):
+                ids.append(child.id)
+                queue.append(child)
+        return ids
+
 
 # Product related models defined below
 

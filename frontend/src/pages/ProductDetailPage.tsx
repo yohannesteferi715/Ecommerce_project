@@ -238,13 +238,13 @@ export const ProductDetailPage: React.FC = () => {
             )}
 
             {addedNotice && (
-              <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm">
+              <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900/50 text-green-800 dark:text-green-200 rounded-lg text-sm">
                 <div className="flex items-center gap-2">
-                  <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                  <Check className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
                   <span>Added to your shopping cart!</span>
                 </div>
                 <Link to="/cart">
-                  <Button size="sm" variant="outline" className="text-xs bg-white">
+                  <Button size="sm" variant="outline" className="text-xs bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
                     View Cart
                   </Button>
                 </Link>
@@ -252,17 +252,17 @@ export const ProductDetailPage: React.FC = () => {
             )}
 
             <div className="flex items-center gap-4">
-              <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
+              <div className="flex items-center border border-gray-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-800">
                 <button
                   type="button"
                   disabled={quantity <= 1 || isAddingToCart}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="px-3 py-2 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                   aria-label="Decrease quantity"
                 >
                   -
                 </button>
-                <span className="px-4 py-2 text-sm font-semibold text-gray-800 min-w-[2.5rem] text-center">
+                <span className="px-4 py-2 text-sm font-semibold text-gray-800 dark:text-slate-100 min-w-[2.5rem] text-center">
                   {quantity}
                 </span>
                 <button
@@ -273,7 +273,7 @@ export const ProductDetailPage: React.FC = () => {
                     isAddingToCart
                   }
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="px-3 py-2 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
                   aria-label="Increase quantity"
                 >
                   +

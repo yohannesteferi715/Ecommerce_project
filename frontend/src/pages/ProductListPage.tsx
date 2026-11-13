@@ -144,10 +144,10 @@ export const ProductListPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header and Title */}
       <div>
-        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+        <h1 className="text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
           Product Catalog
         </h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
           Explore our complete selection of quality items and collections
         </p>
       </div>
@@ -199,15 +199,15 @@ export const ProductListPage: React.FC = () => {
       {!error && totalProducts > 0 && (
         <div
           data-testid="pagination-controls"
-          className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200"
+          className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200 dark:border-slate-800"
         >
           {/* Summary Indicator */}
-          <div className="text-sm text-gray-600">
-            Showing <span className="font-semibold text-gray-900">{startItem}</span> to{' '}
-            <span className="font-semibold text-gray-900">{endItem}</span> of{' '}
-            <span className="font-semibold text-gray-900">{totalProducts}</span> products
+          <div className="text-sm text-gray-600 dark:text-slate-400">
+            Showing <span className="font-semibold text-gray-900 dark:text-slate-100">{startItem}</span> to{' '}
+            <span className="font-semibold text-gray-900 dark:text-slate-100">{endItem}</span> of{' '}
+            <span className="font-semibold text-gray-900 dark:text-slate-100">{totalProducts}</span> products
             {totalPages > 1 && (
-              <span className="text-gray-400 ml-1.5">
+              <span className="text-gray-400 dark:text-slate-500 ml-1.5">
                 (Page {currentPage} of {totalPages})
               </span>
             )}
@@ -217,7 +217,7 @@ export const ProductListPage: React.FC = () => {
           {totalPages > 1 && (
             <nav
               aria-label="Pagination Navigation"
-              className="inline-flex items-center gap-1 rounded-xl bg-white p-1 shadow-2xs border border-gray-200"
+              className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-slate-900 p-1 shadow-2xs border border-gray-200 dark:border-slate-800"
             >
               {/* Previous Button */}
               <button
@@ -226,7 +226,7 @@ export const ProductListPage: React.FC = () => {
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage <= 1 || loading}
                 aria-label="Previous Page"
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 text-gray-700"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span className="hidden sm:inline">Previous</span>
@@ -259,7 +259,7 @@ export const ProductListPage: React.FC = () => {
                       className={`min-w-[36px] h-9 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
                         isCurrent
                           ? 'bg-brand-600 text-white shadow-xs'
-                          : 'text-gray-700 hover:bg-gray-100'
+                          : 'text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800'
                       } ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                     >
                       {pageItem}
@@ -275,7 +275,7 @@ export const ProductListPage: React.FC = () => {
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage >= totalPages || loading}
                 aria-label="Next Page"
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 text-gray-700"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
               >
                 <span className="hidden sm:inline">Next</span>
                 <ChevronRight className="w-4 h-4" />

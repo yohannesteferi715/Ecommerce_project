@@ -559,7 +559,7 @@ class ProductListAPIView(ListAPIView):
     serializer_class = ProductListSerializer
     pagination_class = ProductPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'is_active', 'tags']
+    filterset_fields = ['is_active', 'tags']
     search_fields = ['name', 'description', 'category__name']
     ordering_fields = ['created_at', 'views_count', 'sales_count']
     ordering = ['-created_at']
@@ -569,6 +569,20 @@ class ProductListAPIView(ListAPIView):
             queryset = Product.objects.all()
         else:
             queryset = Product.objects.filter(is_active=True)
+
+        # Category filter: supports category ID or slug, and includes all descendant subcategories
+        category_param = self.request.query_params.get('category')
+        if category_param:
+            if str(category_param).isdigit():
+                category = Category.objects.filter(id=int(category_param)).first()
+            else:
+                category = Category.objects.filter(slug=category_param).first()
+
+            if category:
+                cat_ids = category.get_descendant_ids(include_self=True)
+                queryset = queryset.filter(category_id__in=cat_ids)
+            else:
+                queryset = queryset.none()
 
         # O4 / B5 FIX: price-range filter using DB aggregation, not Python iteration
         min_price = self.request.query_params.get('min_price')

@@ -13,9 +13,10 @@ import {
   TrendingUp,
   Eye,
   Tag,
+  ShoppingBag,
 } from 'lucide-react';
 
-import { useGetCategoriesQuery, useGetProductsQuery } from '@/services/catalogApi';
+import { useGetCategoriesQuery, useGetProductsQuery, useGetFeaturedDealsQuery } from '@/services/catalogApi';
 import { CurvedHeroSlider } from '@/components/home/CurvedHeroSlider';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { ProductCardSkeleton } from '@/components/catalog/ProductCardSkeleton';
@@ -29,6 +30,11 @@ export const HomePage: React.FC = () => {
 
   // Live queries to working backend
   const { data: categories, isLoading: isCategoriesLoading } = useGetCategoriesQuery();
+
+  const { data: featuredDealsData, isLoading: isFeaturedDealsLoading } = useGetFeaturedDealsQuery();
+  const featuredDeals = featuredDealsData?.results || [];
+  const topFeaturedDeal = featuredDeals[0];
+  const dealSampleItems = topFeaturedDeal?.sample_items || [];
 
   const { data: onSaleData, isLoading: isOnSaleLoading } = useGetProductsQuery({
     on_sale: 'true',
@@ -193,22 +199,22 @@ export const HomePage: React.FC = () => {
         </section>
 
         {/* ARTISTIC SLEEK TRUST RIBBON (Visually appealing purple-accented trust strip) */}
-        <div className="relative overflow-hidden py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 border border-purple-100/90 shadow-2xs hover:border-purple-200/90 transition-all">
+        <div className="relative overflow-hidden py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 dark:from-slate-900/90 dark:via-slate-800/80 dark:to-slate-900/90 border border-purple-100/90 dark:border-purple-900/40 shadow-2xs hover:border-purple-200/90 dark:hover:border-purple-800/50 transition-all">
           {/* Subtle artistic top luminous ambient highlight */}
           <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent" />
-          <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-16 bg-purple-200/20 blur-xl rounded-full pointer-events-none" />
+          <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-16 bg-purple-200/20 dark:bg-purple-900/20 blur-xl rounded-full pointer-events-none" />
 
-          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-purple-100/80">
+          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-purple-100/80 dark:divide-purple-900/40">
             {/* Express Delivery */}
             <div className="group flex items-center gap-3 py-1 sm:py-0 transition-transform duration-150">
               <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
                 <Truck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
                   Express Delivery
                 </h4>
-                <p className="text-[11px] text-slate-500 truncate">Addis Ababa & regions</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Addis Ababa & regions</p>
               </div>
             </div>
 
@@ -218,10 +224,10 @@ export const HomePage: React.FC = () => {
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
                   100% Authentic
                 </h4>
-                <p className="text-[11px] text-slate-500 truncate">Verified quality products</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Verified quality products</p>
               </div>
             </div>
 
@@ -231,10 +237,10 @@ export const HomePage: React.FC = () => {
                 <CreditCard className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
                   Local Payments Supported
                 </h4>
-                <p className="text-[11px] text-slate-500 truncate">Mobile banking & cards</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Mobile banking & cards</p>
               </div>
             </div>
 
@@ -244,10 +250,10 @@ export const HomePage: React.FC = () => {
                 <Headphones className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 group-hover:text-purple-700 transition-colors truncate">
+                <h4 className="font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors truncate">
                   Local Support
                 </h4>
-                <p className="text-[11px] text-slate-500 truncate">Amharic & English care</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Amharic & English care</p>
               </div>
             </div>
           </div>
@@ -260,16 +266,16 @@ export const HomePage: React.FC = () => {
       <section className="space-y-6">
         <div className="flex items-end justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               Browse Departments
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">
               Top Categories
             </h2>
           </div>
           <Link
             to="/products"
-            className="text-sm font-semibold text-brand-600 hover:text-brand-800 flex items-center gap-1 group"
+            className="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 flex items-center gap-1 group"
           >
             All Categories
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -330,41 +336,144 @@ export const HomePage: React.FC = () => {
       {/* =========================================================================
           FLASH DEALS / PROMOTIONAL SALES (Live Working Backend)
           ========================================================================= */}
-      {onSaleProducts && onSaleProducts.length > 0 && (
-        <section className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 via-rose-500/5 to-blue-500/10 border border-amber-200/60 shadow-sm space-y-6">
+      {(dealSampleItems.length > 0 || (onSaleProducts && onSaleProducts.length > 0)) && (
+        <section className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-amber-500/10 via-rose-500/5 to-blue-500/10 dark:from-amber-500/5 dark:via-rose-500/5 dark:to-blue-500/5 border border-amber-200/60 dark:border-amber-500/20 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">
-                <Tag className="w-3.5 h-3.5 text-rose-600" /> Limited-Time Promotions
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/50">
+                <Tag className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> Limited-Time Promotions
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
-                Special Holiday Discounts
+                {topFeaturedDeal?.name || 'Special Holiday Discounts & Flash Deals'}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Save big on verified electronics, Habesha apparel, and gourmet Ethiopian coffee.
+              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+                {topFeaturedDeal?.description ||
+                  'Save big on verified electronics, Habesha apparel, and gourmet Ethiopian coffee with guaranteed promo discounts.'}
               </p>
             </div>
 
             {/* Status Badge */}
             <div className="flex items-center gap-2 px-3.5 py-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xs text-slate-700 dark:text-slate-300 font-medium text-xs sm:text-sm self-start sm:self-auto">
               <Clock className="w-4 h-4 text-brand-600 dark:text-brand-400" />
-              <span>Active Deals Today</span>
+              <span>
+                {featuredDeals.length > 0
+                  ? `${featuredDeals.length} Active Campaigns`
+                  : 'Active Deals Today'}
+              </span>
             </div>
           </div>
 
-          {/* Discounted Products Grid */}
+          {/* Discounted Products Grid: Show dealSampleItems first, or fallback to onSaleProducts */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {isOnSaleLoading
-              ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
-              : onSaleProducts.slice(0, 4).map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+            {isFeaturedDealsLoading || isOnSaleLoading ? (
+              Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
+            ) : dealSampleItems.length > 0 ? (
+              dealSampleItems.slice(0, 4).map((item) => (
+                <div
+                  key={item.id}
+                  className="group flex flex-col h-full overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 hover:shadow-lg transition-all duration-200 rounded-2xl bg-white dark:bg-slate-900"
+                >
+                  <Link
+                    to={`/products/${item.variant.product_slug}`}
+                    className="relative aspect-square w-full bg-slate-50 dark:bg-slate-800 overflow-hidden block"
+                  >
+                    {item.variant.image_url ? (
+                      <img
+                        src={item.variant.image_url}
+                        alt={item.variant.product_name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">
+                        No image available
+                      </div>
+                    )}
+                    {item.discount_percentage > 0 && (
+                      <div className="absolute top-2.5 left-2.5">
+                        <span className="px-2.5 py-1 rounded-full text-xs font-black bg-rose-600 text-white shadow-md">
+                          -{Math.round(item.discount_percentage)}% OFF
+                        </span>
+                      </div>
+                    )}
+                  </Link>
+
+                  <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+                    <div>
+                      <Link
+                        to={`/products/${item.variant.product_slug}`}
+                        className="font-bold text-sm text-slate-900 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors line-clamp-2"
+                      >
+                        {item.variant.product_name}
+                      </Link>
+
+                      <div className="mt-2.5 flex items-baseline gap-2">
+                        <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
+                          ${parseFloat(item.deal_price).toFixed(2)}
+                        </span>
+                        {parseFloat(item.variant.regular_price) > parseFloat(item.deal_price) && (
+                          <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through">
+                            ${parseFloat(item.variant.regular_price).toFixed(2)}
+                          </span>
+                        )}
+                      </div>
+
+                      {item.quantity_limit !== null && (
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                            <span>Promotional Quota</span>
+                            <span>
+                              {item.remaining_quantity !== null
+                                ? `${item.remaining_quantity} left`
+                                : 'Available'}
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-rose-500 rounded-full transition-all"
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  ((item.quantity_sold || 0) / (item.quantity_limit || 1)) * 100
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <Link to={`/products/${item.variant.product_slug}`}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full flex items-center justify-center gap-1.5 rounded-xl font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>Claim Deal</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              onSaleProducts.slice(0, 4).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            )}
           </div>
 
           <div className="text-center pt-2">
             <Link to="/deals">
-              <Button variant="outline" size="md" className="font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">
-                View All Deals & Special Sales <ArrowRight className="w-4 h-4 ml-1.5" />
+              <Button
+                variant="outline"
+                size="md"
+                className="font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl"
+              >
+                View All Deals & Special Sales ({featuredDeals.length} Active Campaigns){' '}
+                <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>
           </div>

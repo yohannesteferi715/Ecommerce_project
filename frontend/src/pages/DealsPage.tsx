@@ -124,15 +124,15 @@ export const DealsPage: React.FC = () => {
       )}
 
       {/* Segmented Filter Control */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-        <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700">
           <button
             type="button"
             onClick={() => setActiveTab('active')}
             className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
               activeTab === 'active'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Flame className="w-4 h-4 text-rose-500" />
@@ -143,8 +143,8 @@ export const DealsPage: React.FC = () => {
             onClick={() => setActiveTab('upcoming')}
             className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
               activeTab === 'upcoming'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Clock className="w-4 h-4 text-indigo-500" />
@@ -152,7 +152,7 @@ export const DealsPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="text-xs text-slate-500 flex items-center gap-2">
+        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
           <span>Absolute Deal Priority</span>
           <span>•</span>
           <span>Non-Stacking Verified Pricing</span>
@@ -161,7 +161,7 @@ export const DealsPage: React.FC = () => {
 
       {/* Loading State */}
       {isDealsLoading && (
-        <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-500">
+        <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
           <LoadingSpinner size="lg" />
           <p className="text-sm font-medium">Loading promotional campaigns...</p>
         </div>
@@ -169,10 +169,10 @@ export const DealsPage: React.FC = () => {
 
       {/* Error State */}
       {isDealsError && (
-        <div className="p-8 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-3">
-          <AlertCircle className="w-8 h-8 text-rose-600 mx-auto" />
-          <h3 className="text-lg font-bold text-rose-900">Failed to load deals</h3>
-          <p className="text-sm text-rose-700">
+        <div className="p-8 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-center space-y-3">
+          <AlertCircle className="w-8 h-8 text-rose-600 dark:text-rose-400 mx-auto" />
+          <h3 className="text-lg font-bold text-rose-900 dark:text-rose-200">Failed to load deals</h3>
+          <p className="text-sm text-rose-700 dark:text-rose-300">
             We couldn't retrieve the promotional campaigns. Please try again later.
           </p>
         </div>
@@ -180,14 +180,14 @@ export const DealsPage: React.FC = () => {
 
       {/* Empty State */}
       {!isDealsLoading && !isDealsError && deals.length === 0 && (
-        <div className="py-20 text-center space-y-4 rounded-3xl bg-slate-50 border border-slate-200 p-8">
+        <div className="py-20 text-center space-y-4 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8">
           <Tag className="w-12 h-12 text-slate-400 mx-auto" />
-          <h3 className="text-lg font-bold text-slate-800">
+          <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
             {activeTab === 'active'
               ? 'No active deals at this moment'
               : 'No upcoming deals scheduled'}
           </h3>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {activeTab === 'active'
               ? 'Check back soon or explore our upcoming campaigns to prepare for upcoming price drops.'
               : 'New promotional events are added regularly. Check back soon!'}
@@ -206,41 +206,41 @@ export const DealsPage: React.FC = () => {
           {deals.map((deal) => (
             <div
               key={deal.id}
-              className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6 hover:border-slate-300 transition-colors"
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
             >
               {/* Campaign Header */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     {deal.is_featured && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                        <Sparkles className="w-3 h-3 text-amber-600" /> Featured Event
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                        <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" /> Featured Event
                       </span>
                     )}
                     <span
                       className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                         deal.dynamic_status === 'ACTIVE'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50'
+                          : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50'
                       }`}
                     >
                       {deal.dynamic_status === 'ACTIVE' ? 'Live Now' : 'Upcoming'}
                     </span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
                     {deal.name}
                   </h2>
                   {deal.description && (
-                    <p className="text-sm text-slate-600 max-w-2xl">
+                    <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
                       {deal.description}
                     </p>
                   )}
                 </div>
 
                 {/* Campaign Time Window */}
-                <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 self-start md:self-auto">
-                  <Calendar className="w-4 h-4 text-brand-600 flex-shrink-0" />
+                <div className="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-300 self-start md:self-auto">
+                  <Calendar className="w-4 h-4 text-brand-600 dark:text-brand-400 flex-shrink-0" />
                   <div>
                     <span className="font-semibold">Window: </span>
                     <span>{formatDate(deal.start_date)} – {formatDate(deal.end_date)}</span>
@@ -286,9 +286,9 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
   const dealPrice = parseFloat(deal_price);
 
   return (
-    <Card className="group flex flex-col h-full overflow-hidden border border-slate-200 hover:border-brand-400 hover:shadow-lg transition-all duration-200 rounded-2xl bg-white">
+    <Card className="group flex flex-col h-full overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 hover:shadow-lg transition-all duration-200 rounded-2xl bg-white dark:bg-slate-900">
       {/* Product Image */}
-      <Link to={`/products/${variant.product_slug}`} className="relative aspect-square w-full bg-slate-50 overflow-hidden block">
+      <Link to={`/products/${variant.product_slug}`} className="relative aspect-square w-full bg-slate-50 dark:bg-slate-800 overflow-hidden block">
         {variant.image_url ? (
           <img
             src={variant.image_url}
@@ -324,25 +324,25 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
         <div>
           <Link
             to={`/products/${variant.product_slug}`}
-            className="font-bold text-sm text-slate-900 hover:text-brand-600 transition-colors line-clamp-2"
+            className="font-bold text-sm text-slate-900 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 transition-colors line-clamp-2"
           >
             {variant.product_name}
           </Link>
 
           {/* Attributes */}
           {variant.attributes_summary && variant.attributes_summary.length > 0 && (
-            <p className="text-xs text-slate-500 mt-1 line-clamp-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
               {variant.attributes_summary.map((a) => `${a.attribute}: ${a.value}`).join(', ')}
             </p>
           )}
 
           {/* Pricing Priority Display */}
           <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-xl font-extrabold text-slate-900">
+            <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
               ${dealPrice.toFixed(2)}
             </span>
             {regularPrice > dealPrice && (
-              <span className="text-xs font-medium text-slate-400 line-through">
+              <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through">
                 ${regularPrice.toFixed(2)}
               </span>
             )}
@@ -351,13 +351,13 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
           {/* Limited Quantity Indicator */}
           {quantity_limit !== null && (
             <div className="mt-2 space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 <span>Promotional Quota</span>
                 <span>
                   {remaining_quantity !== null ? `${remaining_quantity} left` : 'Available'}
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-rose-500 rounded-full transition-all"
                   style={{
@@ -373,7 +373,7 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
         </div>
 
         {/* Action Button */}
-        <div className="pt-2 border-t border-slate-100">
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
           {dealStatus === 'ACTIVE' && !is_sold_out && variant.stock > 0 ? (
             <Button
               variant="primary"
@@ -390,7 +390,7 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full flex items-center justify-center gap-1.5 rounded-xl font-semibold text-slate-700"
+                className="w-full flex items-center justify-center gap-1.5 rounded-xl font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <span>View Details</span>
                 <ArrowRight className="w-3.5 h-3.5" />

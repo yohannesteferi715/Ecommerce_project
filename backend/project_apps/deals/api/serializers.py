@@ -51,6 +51,8 @@ class VariantDealSummarySerializer(serializers.ModelSerializer):
         img = obj.images.first()
         if img and img.image:
             return img.image.url
+        if getattr(obj.product, 'featured_image', None) and obj.product.featured_image:
+            return obj.product.featured_image.url
         featured = ProductImage.objects.filter(product=obj.product, is_featured=True).first()
         if featured and featured.image:
             return featured.image.url
