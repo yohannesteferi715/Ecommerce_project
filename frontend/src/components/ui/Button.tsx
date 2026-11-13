@@ -29,13 +29,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary:
         'bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500 shadow-sm',
       secondary:
-        'bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-400',
+        'bg-gray-100 dark:bg-slate-800 text-gray-800 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-slate-700 focus:ring-gray-400',
       outline:
-        'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-brand-500',
+        'border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-850 text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-800 focus:ring-brand-500',
       danger:
         'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 shadow-sm',
       ghost:
-        'bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:ring-gray-300',
+        'bg-transparent text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-slate-100 focus:ring-gray-300',
     };
 
     const sizeStyles = {

@@ -22,22 +22,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
     if (min && max && min !== max) {
       return (
-        <span className="font-bold text-gray-900 text-base">
+        <span className="font-bold text-gray-900 dark:text-slate-100 text-base">
           {min} – {max}
         </span>
       );
     }
     if (min) {
-      return <span className="font-bold text-gray-900 text-base">{min}</span>;
+      return <span className="font-bold text-gray-900 dark:text-slate-100 text-base">{min}</span>;
     }
-    return <span className="text-sm text-gray-500">View pricing</span>;
+    return <span className="text-sm text-gray-500 dark:text-slate-400">View pricing</span>;
   };
 
   return (
-    <Card className="group flex flex-col h-full hover:shadow-lg transition-all duration-200 border-gray-200 hover:border-brand-300">
+    <Card className="group flex flex-col h-full hover:shadow-lg transition-all duration-200 border-gray-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-500">
       <Link to={`/products/${product.slug}`} className="flex flex-col h-full">
         {/* Product Image Container */}
-        <div className="relative aspect-square w-full bg-gray-100 overflow-hidden">
+        <div className="relative aspect-square w-full bg-gray-100 dark:bg-slate-800 overflow-hidden">
           {product.featured_image_url ? (
             <img
               src={product.featured_image_url}
@@ -64,20 +64,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Content */}
         <div className="p-4 flex flex-col flex-1 justify-between gap-3">
           <div>
-            <h3 className="font-semibold text-gray-900 text-sm group-hover:text-brand-600 transition-colors line-clamp-2">
+            <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors line-clamp-2">
               {product.name}
             </h3>
 
             {/* Rating & Views */}
-            <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
+            <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500 dark:text-slate-400">
               <div className="flex items-center gap-1 text-amber-500">
                 <Star className="w-3.5 h-3.5 fill-current" />
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-gray-700 dark:text-slate-300">
                   {product.average_rating ? product.average_rating.toFixed(1) : 'New'}
                 </span>
               </div>
-              <span className="text-gray-300">•</span>
-              <div className="flex items-center gap-1 text-gray-400">
+              <span className="text-gray-300 dark:text-slate-600">•</span>
+              <div className="flex items-center gap-1 text-gray-400 dark:text-slate-500">
                 <Eye className="w-3.5 h-3.5" />
                 <span>{product.views_count}</span>
               </div>
@@ -85,9 +85,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           {/* Pricing & CTA */}
-          <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between">
+          <div className="pt-2.5 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
             {renderPrice()}
-            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-600 transition-colors">
               View Item
             </span>
           </div>

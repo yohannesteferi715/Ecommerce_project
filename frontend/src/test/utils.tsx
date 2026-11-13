@@ -5,6 +5,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, MemoryRouterProps } from 'react-router-dom';
 import { baseApi } from '@/services/baseApi';
 import authReducer, { AuthState } from '@/store/slices/authSlice';
+import { ThemeProvider } from '@/context/ThemeContext';
 
 interface ExtendedRenderOptions extends Omit<RenderOptions, 'queries'> {
   preloadedState?: {
@@ -41,9 +42,11 @@ export function renderWithProviders(
   function Wrapper({ children }: PropsWithChildren): React.JSX.Element {
     return (
       <Provider store={store}>
-        <MemoryRouter initialEntries={routerInitialEntries}>
-          {children}
-        </MemoryRouter>
+        <ThemeProvider>
+          <MemoryRouter initialEntries={routerInitialEntries}>
+            {children}
+          </MemoryRouter>
+        </ThemeProvider>
       </Provider>
     );
   }

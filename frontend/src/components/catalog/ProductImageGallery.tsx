@@ -31,7 +31,7 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
   return (
     <div className="flex flex-col gap-4">
       {/* Primary Display Image */}
-      <div className="aspect-square w-full rounded-2xl bg-gray-100 overflow-hidden border border-gray-200 relative shadow-sm">
+      <div className="aspect-square w-full rounded-2xl bg-gray-100 dark:bg-slate-800 overflow-hidden border border-gray-200 dark:border-slate-800 relative shadow-sm">
         {currentImage ? (
           <img
             src={currentImage}
@@ -39,7 +39,7 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
             className="w-full h-full object-cover object-center transition-all duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50">
+          <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-850">
             <span>No image available</span>
           </div>
         )}
@@ -55,8 +55,8 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
               onClick={() => setSelectedIndex(idx)}
               className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                 selectedIndex === idx
-                  ? 'border-brand-600 ring-2 ring-brand-200'
-                  : 'border-gray-200 hover:border-gray-400 opacity-70 hover:opacity-100'
+                  ? 'border-brand-600 dark:border-brand-500 ring-2 ring-brand-200 dark:ring-brand-900'
+                  : 'border-gray-200 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-500 opacity-70 hover:opacity-100'
               }`}
             >
               <img

@@ -1,28 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useTheme } from '@/context/ThemeContext';
+export type { ThemeMode } from '@/context/ThemeContext';
 
-export type ThemeMode = 'light' | 'dark';
-
+/**
+ * useAdminTheme hook — reuses the global ThemeContext so theme state
+ * remains unified and reactive across both admin and client storefront.
+ */
 export const useAdminTheme = () => {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('yoshop_admin_theme');
-    if (saved === 'dark' || saved === 'light') return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('yoshop_admin_theme', theme);
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
-
+  const { theme, toggleTheme } = useTheme();
   return { theme, toggleTheme };
 };

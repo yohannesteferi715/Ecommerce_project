@@ -9,6 +9,8 @@ import {
   Package,
   LogOut,
   ChevronDown,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -20,6 +22,7 @@ import { useLogoutMutation } from '@/services/authApi';
 import { useGetCartQuery } from '@/services/cartApi';
 import { useGetStoreBrandingQuery } from '@/services/catalogApi';
 import { baseApi } from '@/services/baseApi';
+import { useTheme } from '@/context/ThemeContext';
 
 /**
  * Official Federal Democratic Republic of Ethiopia Flag Component
@@ -65,6 +68,7 @@ export const Navbar: React.FC = () => {
   const [logoLoadError, setLogoLoadError] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { theme, toggleTheme } = useTheme();
 
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const user = useAppSelector(selectCurrentUser);
@@ -100,8 +104,8 @@ export const Navbar: React.FC = () => {
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
     `px-3.5 py-2 text-[15px] rounded-xl transition-all duration-200 flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500/40 ${
       isActive
-        ? 'text-brand-600 bg-brand-50/80 font-semibold'
-        : 'text-slate-600 hover:text-brand-600 hover:bg-slate-50 font-medium'
+        ? 'text-brand-600 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/60 font-semibold'
+        : 'text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
     }`;
 
   const handleNavClick = () => {
@@ -116,7 +120,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-2xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Height between 68px and 80px (72px desktop) */}
         <div className="flex items-center justify-between h-[70px] sm:h-[74px]">
@@ -142,20 +146,20 @@ export const Navbar: React.FC = () => {
                   <div className="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shadow-xs">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
-                  <span className="font-extrabold text-xl tracking-tight text-slate-900">
-                    Yo<span className="text-brand-600">Shop</span>
+                  <span className="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
+                    Yo<span className="text-brand-600 dark:text-brand-400">Shop</span>
                   </span>
                 </div>
               )}
 
               {/* Proper Ethiopian Country Indicator (Official Flag + ET) */}
               <div
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-100/80 transition-colors select-none"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs hover:bg-slate-100/80 dark:hover:bg-slate-700/80 transition-colors select-none"
                 title="Ethiopia (ET)"
                 aria-label="Ethiopia, ET"
               >
                 <EthiopianFlag className="w-5 h-3.5 rounded-xs overflow-hidden shadow-2xs flex-shrink-0" />
-                <span className="font-bold text-slate-800 tracking-wide text-[11px]">ET</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200 tracking-wide text-[11px]">ET</span>
               </div>
             </Link>
 
@@ -170,7 +174,7 @@ export const Navbar: React.FC = () => {
               <NavLink to="/deals" className={navLinkClasses} onClick={handleNavClick}>
                 <span className="flex items-center gap-1.5">
                   <span>Deals</span>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 leading-none">
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-800/80 leading-none">
                     Sale
                   </span>
                 </span>
@@ -179,15 +183,30 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Right Action Icons & Auth Actions */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* Theme Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5 text-amber-400 transition-transform duration-300 hover:rotate-45" />
+              ) : (
+                <Moon className="w-5 h-5 text-slate-700 transition-transform duration-300 hover:-rotate-12" />
+              )}
+            </button>
+
             {/* Shopping Cart Button */}
             <button
               type="button"
               onClick={() => navigate('/cart')}
-              className="relative p-2.5 text-slate-700 hover:text-brand-600 hover:bg-slate-50 active:bg-slate-100 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              className="relative p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               aria-label={`Shopping Cart with ${cartItemCount} items`}
             >
-              <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-slate-700" />
+              <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-slate-700 dark:text-slate-300" />
               {cartItemCount > 0 && (
                 <span
                   data-testid="cart-badge-count"
@@ -204,13 +223,13 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 text-[15px] font-medium text-slate-700 hover:text-brand-600 px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="flex items-center gap-2 text-[15px] font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
                   aria-expanded={userDropdownOpen}
                 >
-                  <div className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold">
+                  <div className="w-7 h-7 rounded-full bg-brand-100 dark:bg-brand-900/80 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold">
                     {user.full_name ? user.full_name[0].toUpperCase() : 'U'}
                   </div>
-                  <span className="max-w-[120px] truncate text-slate-800 font-medium">
+                  <span className="max-w-[120px] truncate text-slate-800 dark:text-slate-200 font-medium">
                     {user.full_name || user.email}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
@@ -218,19 +237,19 @@ export const Navbar: React.FC = () => {
 
                 {userDropdownOpen && (
                   <div
-                    className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-1.5 z-50 animate-fadeIn"
+                    className="absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-100 dark:border-slate-800 py-1.5 z-50 animate-fadeIn"
                     onMouseLeave={() => setUserDropdownOpen(false)}
                   >
-                    <div className="px-4 py-2 border-b border-slate-100">
-                      <p className="text-xs text-slate-400 font-medium">Signed in as</p>
-                      <p className="text-xs font-semibold text-slate-800 truncate">
+                    <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
+                      <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Signed in as</p>
+                      <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                         {user.email}
                       </p>
                     </div>
                     <Link
                       to="/orders"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-brand-600 font-medium transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors"
                     >
                       <Package className="w-4 h-4 text-slate-400" />
                       <span>My Orders</span>
@@ -238,7 +257,7 @@ export const Navbar: React.FC = () => {
                     <Link
                       to="/account"
                       onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-brand-600 font-medium transition-colors"
+                      className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors"
                     >
                       <UserIcon className="w-4 h-4 text-slate-400" />
                       <span>Account Profile</span>
@@ -247,7 +266,7 @@ export const Navbar: React.FC = () => {
                       type="button"
                       onClick={handleLogout}
                       disabled={isLoggingOut}
-                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 border-t border-slate-100 transition-colors font-medium"
+                      className="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border-t border-slate-100 dark:border-slate-800 transition-colors font-medium"
                     >
                       <LogOut className="w-4 h-4 text-rose-500" />
                       <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
@@ -259,7 +278,7 @@ export const Navbar: React.FC = () => {
               <div className="hidden md:flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="text-[15px] font-medium text-slate-700 hover:text-brand-600 px-3.5 py-2 rounded-xl hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                  className="text-[15px] font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3.5 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                 >
                   Log In
                 </Link>
@@ -277,7 +296,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2.5 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="md:hidden p-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -288,71 +307,88 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-100 space-y-2">
-            {/* Mobile Locale Pill (Official Ethiopian Flag + ET) */}
-            <div className="flex items-center justify-between px-3 py-2 bg-slate-50 rounded-xl mb-2 text-xs font-medium text-slate-600">
-              <span className="flex items-center gap-2">
-                <EthiopianFlag className="w-5 h-3.5 rounded-xs overflow-hidden shadow-2xs flex-shrink-0" />
-                <span>Ethiopian Marketplace</span>
-              </span>
-              <span className="font-bold text-slate-800">ET</span>
+          <div className="md:hidden py-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            {/* Mobile Locale & Theme Row */}
+            <div className="grid grid-cols-2 gap-2 mb-2">
+              <div className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span className="flex items-center gap-2">
+                  <EthiopianFlag className="w-5 h-3.5 rounded-xs overflow-hidden shadow-2xs flex-shrink-0" />
+                  <span>Ethiopia</span>
+                </span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">ET</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  {theme === 'dark' ? (
+                    <Sun className="w-4 h-4 text-amber-400" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-slate-700" />
+                  )}
+                  <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                </span>
+              </button>
             </div>
 
             <Link
               to="/"
               onClick={handleMobileNavClick}
-              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
+              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400"
             >
               Home
             </Link>
             <Link
               to="/products"
               onClick={handleMobileNavClick}
-              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-600"
+              className="block px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-brand-600 dark:hover:text-brand-400"
             >
               Products
             </Link>
             <Link
               to="/deals"
               onClick={handleMobileNavClick}
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-rose-600 hover:bg-rose-50"
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
             >
               <span>Special Deals</span>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300">
                 Sale
               </span>
             </Link>
             <Link
               to="/cart"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-50"
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <span>Shopping Cart</span>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                 {cartItemCount}
               </span>
             </Link>
 
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
               {isAuthenticated && user ? (
                 <div className="space-y-1">
-                  <div className="px-3 py-2.5 bg-slate-50 rounded-xl mb-2">
-                    <p className="text-xs text-slate-400 font-medium">Signed in as</p>
-                    <p className="text-sm font-semibold text-slate-800 truncate">
+                  <div className="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl mb-2">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Signed in as</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
                       {user.full_name ? `${user.full_name} (${user.email})` : user.email}
                     </p>
                   </div>
                   <Link
                     to="/orders"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     My Orders
                   </Link>
                   <Link
                     to="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     Account Profile
                   </Link>
@@ -360,7 +396,7 @@ export const Navbar: React.FC = () => {
                     type="button"
                     onClick={handleLogout}
                     disabled={isLoggingOut}
-                    className="w-full text-left block px-3 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50"
+                    className="w-full text-left block px-3 py-2 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                   >
                     {isLoggingOut ? 'Logging out...' : 'Log Out'}
                   </button>
@@ -370,7 +406,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="text-center py-2.5 px-3 text-sm font-semibold border border-slate-200 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="text-center py-2.5 px-3 text-sm font-semibold border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                   >
                     Log In
                   </Link>

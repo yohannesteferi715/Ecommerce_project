@@ -155,12 +155,12 @@ export const CartPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-gray-200">
+      <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-slate-800">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
             Shopping Cart
           </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+          <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-1">
             {items.length === 0
               ? 'Your cart is currently empty'
               : `${cart?.total_units || 0} ${
@@ -171,7 +171,7 @@ export const CartPage: React.FC = () => {
 
         <Link
           to="/products"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-700"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Continue Shopping</span>
@@ -187,13 +187,13 @@ export const CartPage: React.FC = () => {
       {items.length === 0 ? (
         <div
           data-testid="cart-empty-state"
-          className="bg-white rounded-2xl border border-gray-200 py-16 px-4 text-center space-y-4"
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 py-16 px-4 text-center space-y-4"
         >
-          <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 flex items-center justify-center mx-auto">
             <ShoppingBag className="w-8 h-8" />
           </div>
-          <h3 className="text-xl font-semibold text-gray-900">Your bag is empty</h3>
-          <p className="text-sm text-gray-500 max-w-sm mx-auto">
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-slate-100">Your bag is empty</h3>
+          <p className="text-sm text-gray-500 dark:text-slate-400 max-w-sm mx-auto">
             Looking for something special? Explore our wide range of products and discover great deals.
           </p>
           <div className="pt-2">

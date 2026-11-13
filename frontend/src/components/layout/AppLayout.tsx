@@ -6,7 +6,7 @@ import { ScrollToTop } from './ScrollToTop';
 
 export const AppLayout: React.FC = () => {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       <ScrollRestoration />
       <ScrollToTop />
       <Navbar />

@@ -132,12 +132,12 @@ export const RegisterPage: React.FC = () => {
     <div className="max-w-md mx-auto py-8">
       <Card>
         <CardHeader className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-2">
+          <div className="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-2">
             <UserPlus className="w-6 h-6" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Create an Account</h2>
-          <p className="text-sm text-gray-500">
-            Join ShopHub for instant checkout and order tracking
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Create an Account</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">
+            Join YoShop for instant checkout and order tracking
           </p>
         </CardHeader>
 
@@ -217,10 +217,10 @@ export const RegisterPage: React.FC = () => {
 
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-200" />
+                  <div className="w-full border-t border-gray-200 dark:border-slate-800" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">Or sign up with</span>
+                  <span className="px-2 bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400">Or sign up with</span>
                 </div>
               </div>
 
@@ -230,11 +230,11 @@ export const RegisterPage: React.FC = () => {
               />
 
               <div className="text-center pt-2">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-600 dark:text-slate-400">
                   Already have an account?{' '}
                   <Link
                     to="/login"
-                    className="font-medium text-brand-600 hover:text-brand-700 underline"
+                    className="font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline"
                   >
                     Log In
                   </Link>

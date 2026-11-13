@@ -32,7 +32,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
         className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
           selectedCategoryId === null
             ? 'bg-brand-600 text-white shadow-sm'
-            : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700'
         }`}
       >
         All Categories
@@ -46,7 +46,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
           className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
             selectedCategoryId === category.id
               ? 'bg-brand-600 text-white shadow-sm'
-              : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 border border-gray-300 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700'
           }`}
         >
           {category.name}

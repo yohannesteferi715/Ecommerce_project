@@ -163,9 +163,9 @@ export const HomePage: React.FC = () => {
               </Link>
               <Link
                 to="/deals"
-                className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
-                <Tag className="w-4 h-4 mr-2 text-brand-600" /> Special Deals
+                <Tag className="w-4 h-4 mr-2 text-brand-600 dark:text-brand-400" /> Special Deals
               </Link>
             </div>
 
@@ -337,17 +337,17 @@ export const HomePage: React.FC = () => {
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">
                 <Tag className="w-3.5 h-3.5 text-rose-600" /> Limited-Time Promotions
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
                 Special Holiday Discounts
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
                 Save big on verified electronics, Habesha apparel, and gourmet Ethiopian coffee.
               </p>
             </div>
 
             {/* Status Badge */}
-            <div className="flex items-center gap-2 px-3.5 py-1.5 bg-white rounded-lg border border-slate-200 shadow-2xs text-slate-700 font-medium text-xs sm:text-sm self-start sm:self-auto">
-              <Clock className="w-4 h-4 text-brand-600" />
+            <div className="flex items-center gap-2 px-3.5 py-1.5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 shadow-2xs text-slate-700 dark:text-slate-300 font-medium text-xs sm:text-sm self-start sm:self-auto">
+              <Clock className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <span>Active Deals Today</span>
             </div>
           </div>
@@ -363,7 +363,7 @@ export const HomePage: React.FC = () => {
 
           <div className="text-center pt-2">
             <Link to="/deals">
-              <Button variant="outline" size="md" className="font-semibold text-slate-700 border-slate-300 hover:bg-slate-50 rounded-xl">
+              <Button variant="outline" size="md" className="font-semibold text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">
                 View All Deals & Special Sales <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>
@@ -375,47 +375,47 @@ export const HomePage: React.FC = () => {
           TRENDING & BEST SELLERS TABS (Live Working Backend - Clean Segmented Control)
           ========================================================================= */}
       <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               Curated Catalog
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
               Featured Marketplace Picks
             </h2>
           </div>
 
           {/* Clean Interactive Tabs without Emojis */}
-          <div className="flex items-center p-1 bg-slate-100/90 rounded-xl border border-slate-200/60">
+          <div className="flex items-center p-1 bg-slate-100/90 dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setActiveTab('bestseller')}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
                 activeTab === 'bestseller'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-brand-600" /> Best Sellers
+              <TrendingUp className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" /> Best Sellers
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('toprated')}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
                 activeTab === 'toprated'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Eye className="w-3.5 h-3.5 text-slate-500" /> Most Popular
+              <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> Most Popular
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('newarrival')}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
                 activeTab === 'newarrival'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" /> New Arrivals
@@ -494,28 +494,28 @@ export const HomePage: React.FC = () => {
           <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Real Shopper Feedback
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100">
             Loved by Customers Across Ethiopia
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             Verified ratings and authentic reviews from shoppers in Addis Ababa and beyond.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
             <div className="flex items-center gap-1 text-amber-500">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-current" />
               ))}
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed italic">
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
               "Absolutely gorgeous dress! The handwoven cotton feels lightweight and the golden Tibeb embroidery shines beautifully for Timket festivities. Highly recommend!"
             </p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
-                <p className="font-semibold text-slate-900">Selamawit Desta</p>
-                <p className="text-slate-500">Addis Ababa • Verified Buyer</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">Selamawit Desta</p>
+                <p className="text-slate-500 dark:text-slate-400">Addis Ababa • Verified Buyer</p>
               </div>
               <Badge variant="success" size="sm">
                 Royal Kemis
@@ -523,19 +523,19 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
             <div className="flex items-center gap-1 text-amber-500">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-current" />
               ))}
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed italic">
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
               "Classic Ethiopian leather boots. Durable sole, stylish look, and extremely comfortable once broken in. Delivered in 24 hours!"
             </p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
-                <p className="font-semibold text-slate-900">Abebe Bikila</p>
-                <p className="text-slate-500">Bole, Addis • Verified Buyer</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">Abebe Bikila</p>
+                <p className="text-slate-500 dark:text-slate-400">Bole, Addis • Verified Buyer</p>
               </div>
               <Badge variant="success" size="sm">
                 Anbessa Boots
@@ -543,19 +543,19 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow space-y-3">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow space-y-3">
             <div className="flex items-center gap-1 text-amber-500">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} className="w-4 h-4 fill-current" />
               ))}
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed italic">
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
               "Fresh roast date stamped on the bag. The aroma filled the entire kitchen as soon as I opened the seal. Best Yirgacheffe in town."
             </p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <div>
-                <p className="font-semibold text-slate-900">Mahlet Gebre</p>
-                <p className="text-slate-500">Kazanchis • Verified Buyer</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">Mahlet Gebre</p>
+                <p className="text-slate-500 dark:text-slate-400">Kazanchis • Verified Buyer</p>
               </div>
               <Badge variant="success" size="sm">
                 Yirgacheffe Coffee

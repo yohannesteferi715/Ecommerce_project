@@ -33,12 +33,12 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-semibold text-gray-900">
+        <label className="text-sm font-semibold text-gray-900 dark:text-slate-200">
           Available Options & Variants
         </label>
         {selectedVariant && (
-          <span className="text-xs text-gray-500">
-            SKU: <span className="font-mono text-gray-700">{selectedVariant.sku}</span>
+          <span className="text-xs text-gray-500 dark:text-slate-400">
+            SKU: <span className="font-mono text-gray-700 dark:text-slate-300">{selectedVariant.sku}</span>
           </span>
         )}
       </div>
@@ -56,12 +56,12 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
               onClick={() => onSelectVariant(v)}
               className={`p-3 rounded-xl border text-left transition-all relative flex flex-col justify-between gap-1.5 ${
                 isSelected
-                  ? 'border-brand-600 ring-2 ring-brand-200 bg-brand-50/40'
-                  : 'border-gray-200 hover:border-gray-300 bg-white'
-              } ${!v.is_active ? 'opacity-40 cursor-not-allowed bg-gray-50' : ''}`}
+                  ? 'border-brand-600 dark:border-brand-500 ring-2 ring-brand-200 dark:ring-brand-900 bg-brand-50/40 dark:bg-brand-950/40'
+                  : 'border-gray-200 dark:border-slate-800 hover:border-gray-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+              } ${!v.is_active ? 'opacity-40 cursor-not-allowed bg-gray-50 dark:bg-slate-850' : ''}`}
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-xs sm:text-sm text-gray-900">
+                <span className="font-medium text-xs sm:text-sm text-gray-900 dark:text-slate-100">
                   {formatVariantLabel(v)}
                 </span>
                 <Badge
@@ -74,11 +74,11 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2">
-                  <span className="font-bold text-sm text-gray-900">
+                  <span className="font-bold text-sm text-gray-900 dark:text-slate-100">
                     ${parseFloat(String(v.current_price)).toFixed(2)}
                   </span>
                   {(v.applied_promotion === 'deal' || (v.is_on_discount && v.discount_price)) && (
-                    <span className="text-xs text-gray-400 line-through">
+                    <span className="text-xs text-gray-400 dark:text-slate-500 line-through">
                       ${parseFloat(v.price).toFixed(2)}
                     </span>
                   )}

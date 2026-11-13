@@ -25,32 +25,32 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   return (
     <Card className="sticky top-24">
       <CardHeader>
-        <h3 className="text-lg font-bold text-gray-900">Order Summary</h3>
+        <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">Order Summary</h3>
       </CardHeader>
 
       <CardBody className="space-y-4">
         {/* Breakdown */}
-        <div className="space-y-2.5 text-sm text-gray-600">
+        <div className="space-y-2.5 text-sm text-gray-600 dark:text-slate-300">
           <div className="flex items-center justify-between">
             <span>Distinct Items</span>
-            <span className="font-semibold text-gray-900">{cart.item_count}</span>
+            <span className="font-semibold text-gray-900 dark:text-slate-100">{cart.item_count}</span>
           </div>
 
           <div className="flex items-center justify-between">
             <span>Total Units</span>
-            <span className="font-semibold text-gray-900">{cart.total_units}</span>
+            <span className="font-semibold text-gray-900 dark:text-slate-100">{cart.total_units}</span>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-base font-bold text-gray-900">
+          <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-slate-800 text-base font-bold text-gray-900 dark:text-slate-100">
             <span>Provisional Subtotal</span>
-            <span className="text-xl text-brand-600">
+            <span className="text-xl text-brand-600 dark:text-brand-400">
               ${parseFloat(cart.subtotal).toFixed(2)}
             </span>
           </div>
         </div>
 
         {/* Informational notice */}
-        <p className="text-xs text-gray-400 bg-gray-50 p-2.5 rounded-lg border border-gray-100">
+        <p className="text-xs text-gray-400 dark:text-slate-400 bg-gray-50 dark:bg-slate-800/80 p-2.5 rounded-lg border border-gray-100 dark:border-slate-800">
           Taxes, shipping options, and final total are computed authoritatively by the server at checkout.
         </p>
 

@@ -52,10 +52,10 @@ export const AccountPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-200 dark:border-slate-800">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Customer Account</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 tracking-tight">Customer Account</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Manage your personal profile, review recent purchases, and track active deliveries.
           </p>
         </div>
@@ -64,7 +64,7 @@ export const AccountPage: React.FC = () => {
           size="sm"
           onClick={handleLogout}
           isLoading={isLoggingOut}
-          className="text-rose-600 border-rose-200 hover:bg-rose-50 flex items-center gap-2 self-start sm:self-auto"
+          className="text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2 self-start sm:self-auto"
         >
           <LogOut className="w-4 h-4 text-rose-500" />
           <span>Sign Out</span>
@@ -76,7 +76,7 @@ export const AccountPage: React.FC = () => {
         {/* Profile Card */}
         <Card className="md:col-span-1">
           <CardHeader>
-            <h2 className="text-lg font-bold text-gray-900">Profile Details</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">Profile Details</h2>
           </CardHeader>
           <CardBody className="space-y-4">
             <div className="flex items-center gap-4 pb-2">
@@ -84,30 +84,30 @@ export const AccountPage: React.FC = () => {
                 {user?.full_name ? user.full_name[0].toUpperCase() : 'U'}
               </div>
               <div className="overflow-hidden">
-                <p className="font-bold text-gray-900 text-base truncate">
+                <p className="font-bold text-gray-900 dark:text-slate-100 text-base truncate">
                   {user?.full_name || 'Valued Customer'}
                 </p>
-                <p className="text-xs text-gray-500 truncate">{user?.email}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{user?.email}</p>
               </div>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-gray-100 text-sm">
-              <div className="flex items-center gap-2.5 text-gray-600">
+            <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-slate-800 text-sm">
+              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400">
                 <User className="w-4 h-4 text-gray-400" />
-                <span className="text-xs text-gray-500">Name:</span>
-                <span className="font-medium text-gray-900 truncate">
+                <span className="text-xs text-gray-500 dark:text-slate-400">Name:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100 truncate">
                   {user?.full_name || 'N/A'}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 text-gray-600">
+              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400">
                 <Mail className="w-4 h-4 text-gray-400" />
-                <span className="text-xs text-gray-500">Email:</span>
-                <span className="font-medium text-gray-900 truncate">
+                <span className="text-xs text-gray-500 dark:text-slate-400">Email:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100 truncate">
                   {user?.email || 'N/A'}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 text-emerald-700 bg-emerald-50 p-2 rounded-lg">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 p-2 rounded-lg">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                 <span className="text-xs font-semibold">Account Verified & Active</span>
               </div>
             </div>
@@ -118,12 +118,12 @@ export const AccountPage: React.FC = () => {
         <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card>
             <CardBody className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <Package className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-medium">Total Orders</p>
-                <p className="text-2xl font-bold text-gray-900 mt-0.5">
+                <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">Total Orders</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-0.5">
                   {isLoadingOrders ? '—' : orders.length}
                 </p>
               </div>
@@ -132,12 +132,12 @@ export const AccountPage: React.FC = () => {
 
           <Card>
             <CardBody className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Clock className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-medium">In Progress</p>
-                <p className="text-2xl font-bold text-gray-900 mt-0.5">
+                <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">In Progress</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-0.5">
                   {isLoadingOrders ? '—' : activeOrdersCount}
                 </p>
               </div>
@@ -146,12 +146,12 @@ export const AccountPage: React.FC = () => {
 
           <Card>
             <CardBody className="p-5 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs text-gray-500 font-medium">Delivered</p>
-                <p className="text-2xl font-bold text-gray-900 mt-0.5">
+                <p className="text-xs text-gray-500 dark:text-slate-400 font-medium">Delivered</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-0.5">
                   {isLoadingOrders ? '—' : completedOrdersCount}
                 </p>
               </div>
@@ -162,15 +162,15 @@ export const AccountPage: React.FC = () => {
           <div className="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Link
               to="/orders"
-              className="p-4 bg-white border border-gray-200 rounded-xl hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
+              className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl hover:border-brand-500 dark:hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
                   <Package className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 text-sm">View All Orders</h3>
-                  <p className="text-xs text-gray-500">Track shipments & cancel orders</p>
+                  <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">View All Orders</h3>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">Track shipments & cancel orders</p>
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-gray-400" />
@@ -178,15 +178,15 @@ export const AccountPage: React.FC = () => {
 
             <Link
               to="/products"
-              className="p-4 bg-white border border-gray-200 rounded-xl hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
+              className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl hover:border-brand-500 dark:hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 text-sm">Explore Products</h3>
-                  <p className="text-xs text-gray-500">Discover new arrivals & sales</p>
+                  <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Explore Products</h3>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">Discover new arrivals & sales</p>
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-gray-400" />
