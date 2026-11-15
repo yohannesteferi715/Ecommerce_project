@@ -242,6 +242,8 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+GOOGLE_OAUTH_CALLBACK_URL = config('GOOGLE_OAUTH_CALLBACK_URL', default='http://localhost:3000/oauth/callback')
+
 
 
 REST_AUTH = {

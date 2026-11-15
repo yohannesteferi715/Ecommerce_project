@@ -19,6 +19,14 @@ vi.mock('@/services/authApi', async (importOriginal) => {
 });
 
 describe('GoogleLoginButton', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('renders with default text and Google SVG icon', () => {
     renderWithProviders(<GoogleLoginButton />);
     const button = screen.getByRole('button', { name: /continue with google/i });

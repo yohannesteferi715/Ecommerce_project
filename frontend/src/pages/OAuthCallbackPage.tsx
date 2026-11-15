@@ -41,9 +41,12 @@ export const OAuthCallbackPage: React.FC = () => {
         sessionStorage.removeItem('oauth_return_to');
         navigate(returnTo, { replace: true });
       } catch (err: unknown) {
-        const errorObj = err as { data?: { detail?: string }; error?: string };
+        const errorObj = err as { data?: { detail?: string; non_field_errors?: string[] }; error?: string };
         setErrorMessage(
-          errorObj.data?.detail || errorObj.error || 'Failed to authenticate with Google. Please try again.'
+          errorObj.data?.detail ||
+            errorObj.data?.non_field_errors?.[0] ||
+            errorObj.error ||
+            'Failed to authenticate with Google. Please try again.'
         );
       }
     };
