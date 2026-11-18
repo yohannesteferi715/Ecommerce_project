@@ -293,20 +293,20 @@ export const OrderDetailPage: React.FC = () => {
       {/* Order Header Card */}
       <Card>
         <CardBody className="p-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100 dark:border-slate-800">
             <div>
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 tracking-tight">
                     {order.order_number}
                   </h1>
                   <button
                     onClick={handleCopyOrderNumber}
                     title="Copy Order ID"
-                    className="p-1 text-gray-400 hover:text-gray-600 rounded transition-colors"
+                    className="p-1 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 rounded transition-colors"
                   >
                     {copiedOrderId === order.order_number ? (
-                      <Check className="w-4 h-4 text-emerald-600" />
+                      <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -315,7 +315,7 @@ export const OrderDetailPage: React.FC = () => {
                 <OrderStatusBadge status={order.status} size="md" />
               </div>
 
-              <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500 flex-wrap">
+              <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500 dark:text-slate-400 flex-wrap">
                 <span>
                   Placed on{' '}
                   {new Date(order.created_at).toLocaleDateString('en-US', {
@@ -329,7 +329,7 @@ export const OrderDetailPage: React.FC = () => {
                 {order.invoice_number && (
                   <>
                     <span>•</span>
-                    <span className="font-mono text-gray-600">
+                    <span className="font-mono text-gray-600 dark:text-slate-300">
                       Invoice: {order.invoice_number}
                     </span>
                   </>
@@ -349,7 +349,7 @@ export const OrderDetailPage: React.FC = () => {
                 onClick={handleDownloadInvoice}
                 isLoading={isDownloadingInvoice}
                 disabled={isDownloadingInvoice}
-                className="text-gray-700 hover:text-brand-600"
+                className="text-gray-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400"
                 title="Download official PDF invoice"
               >
                 <Download className="w-3.5 h-3.5 mr-1" />
@@ -361,12 +361,12 @@ export const OrderDetailPage: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setShowArchiveModal(true)}
-                className="text-gray-600 hover:text-gray-900"
+                className="text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-slate-100"
                 title={order.is_archived ? 'Restore order' : 'Archive order'}
               >
                 {order.is_archived ? (
                   <>
-                    <ArchiveRestore className="w-3.5 h-3.5 mr-1 text-brand-600" />
+                    <ArchiveRestore className="w-3.5 h-3.5 mr-1 text-brand-600 dark:text-brand-400" />
                     Restore
                   </>
                 ) : (
@@ -383,7 +383,7 @@ export const OrderDetailPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowCancelModal(true)}
-                  className="text-rose-600 border-rose-200 hover:bg-rose-50"
+                  className="text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                 >
                   <Ban className="w-3.5 h-3.5 mr-1 text-rose-500" />
                   Cancel Order
@@ -406,13 +406,13 @@ export const OrderDetailPage: React.FC = () => {
 
           {/* Cancelled Alert Banner */}
           {order.status === 'cancelled' && (
-            <div className="mt-6 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-900">
+            <div className="mt-6 p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-sm text-rose-900 dark:text-rose-200">
               <div className="flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="font-semibold text-rose-800">This order has been cancelled</p>
+                  <p className="font-semibold text-rose-800 dark:text-rose-200">This order has been cancelled</p>
                   {order.cancelled_at && (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-300">
                       Cancelled on{' '}
                       {new Date(order.cancelled_at).toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -424,13 +424,13 @@ export const OrderDetailPage: React.FC = () => {
                     </p>
                   )}
                   {order.cancellation_reason ? (
-                    <p className="text-xs text-rose-700">
+                    <p className="text-xs text-rose-700 dark:text-rose-300">
                       Reason: &ldquo;{order.cancellation_reason}&rdquo;
                     </p>
                   ) : (
-                    <p className="text-xs text-rose-700">No specific cancellation reason provided.</p>
+                    <p className="text-xs text-rose-700 dark:text-rose-300">No specific cancellation reason provided.</p>
                   )}
-                  <p className="text-xs text-rose-600 pt-1">
+                  <p className="text-xs text-rose-600 dark:text-rose-400 pt-1">
                     All items have been restored to catalog inventory. If you were charged, a refund is processed in accordance with our refund policy.
                   </p>
                 </div>
@@ -442,38 +442,38 @@ export const OrderDetailPage: React.FC = () => {
 
       {/* Return Requests Section (if any return requests exist) */}
       {hasReturns && (
-        <Card className="border-indigo-100 bg-indigo-50/20">
+        <Card className="border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/20 dark:bg-indigo-950/20">
           <CardHeader>
             <div className="flex items-center gap-2">
-              <RotateCcw className="w-5 h-5 text-indigo-600" />
-              <h2 className="font-bold text-gray-900 text-lg">
+              <RotateCcw className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="font-bold text-gray-900 dark:text-slate-100 text-lg">
                 Return & Refund Requests ({order.return_requests?.length})
               </h2>
             </div>
           </CardHeader>
-          <CardBody className="divide-y divide-indigo-100">
+          <CardBody className="divide-y divide-indigo-100 dark:divide-indigo-900/40">
             {order.return_requests?.map((req) => (
               <div key={req.id} className="py-4 first:pt-0 last:pb-0 space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-gray-900">
+                    <span className="font-semibold text-sm text-gray-900 dark:text-slate-100">
                       Reason: {req.reason_display}
                     </span>
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                         req.status === 'REFUNDED'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300'
                           : req.status === 'APPROVED'
-                          ? 'bg-blue-100 text-blue-800'
+                          ? 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300'
                           : req.status === 'REJECTED'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300'
+                          : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
                       }`}
                     >
                       {req.status_display}
                     </span>
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-slate-400">
                     Requested on{' '}
                     {new Date(req.created_at).toLocaleDateString('en-US', {
                       year: 'numeric',
@@ -484,20 +484,20 @@ export const OrderDetailPage: React.FC = () => {
                 </div>
 
                 {req.details && (
-                  <p className="text-xs text-gray-700 bg-white p-2.5 rounded-lg border border-indigo-100">
-                    <span className="font-medium text-gray-900">Customer Note:</span> {req.details}
+                  <p className="text-xs text-gray-700 dark:text-slate-300 bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-indigo-100 dark:border-indigo-900/50">
+                    <span className="font-medium text-gray-900 dark:text-slate-100">Customer Note:</span> {req.details}
                   </p>
                 )}
 
                 {req.refund_amount && (
-                  <p className="text-xs font-semibold text-emerald-700">
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     Approved Refund: ${parseFloat(req.refund_amount).toFixed(2)} {order.currency}
                   </p>
                 )}
 
                 {req.admin_notes && (
-                  <div className="text-xs text-gray-600 bg-white p-2 rounded border border-gray-200">
-                    <span className="font-semibold text-gray-800">Support Staff Note:</span>{' '}
+                  <div className="text-xs text-gray-600 dark:text-slate-300 bg-white dark:bg-slate-800 p-2 rounded border border-gray-200 dark:border-slate-700">
+                    <span className="font-semibold text-gray-800 dark:text-slate-100">Support Staff Note:</span>{' '}
                     {req.admin_notes}
                   </div>
                 )}
@@ -515,14 +515,14 @@ export const OrderDetailPage: React.FC = () => {
           <Card>
             <CardHeader className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Package className="w-5 h-5 text-gray-500" />
-                <h2 className="font-bold text-gray-900 text-lg">
+                <Package className="w-5 h-5 text-gray-500 dark:text-slate-400" />
+                <h2 className="font-bold text-gray-900 dark:text-slate-100 text-lg">
                   Purchased Items ({order.items.length})
                 </h2>
               </div>
-              <span className="text-xs text-gray-400">Snapshot from purchase time</span>
+              <span className="text-xs text-gray-400 dark:text-slate-500">Snapshot from purchase time</span>
             </CardHeader>
-            <CardBody className="divide-y divide-gray-100">
+            <CardBody className="divide-y divide-gray-100 dark:divide-slate-800">
               {order.items.map((item) => (
                 <div
                   key={item.id}
@@ -530,7 +530,7 @@ export const OrderDetailPage: React.FC = () => {
                 >
                   <div className="flex items-start gap-4">
                     {/* Thumbnail Image */}
-                    <div className="w-16 h-16 rounded-lg bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {item.image_url ? (
                         <img
                           src={item.image_url}
@@ -538,16 +538,16 @@ export const OrderDetailPage: React.FC = () => {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Package className="w-6 h-6 text-gray-400" />
+                        <Package className="w-6 h-6 text-gray-400 dark:text-slate-500" />
                       )}
                     </div>
 
                     {/* Details */}
                     <div className="space-y-1">
-                      <h3 className="font-semibold text-gray-900 text-sm">
+                      <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">
                         {item.product_name}
                       </h3>
-                      <p className="text-xs font-mono text-gray-400">SKU: {item.sku}</p>
+                      <p className="text-xs font-mono text-gray-400 dark:text-slate-500">SKU: {item.sku}</p>
 
                       {/* Variant Attributes */}
                       {item.variant_attributes && item.variant_attributes.length > 0 && (
@@ -555,7 +555,7 @@ export const OrderDetailPage: React.FC = () => {
                           {item.variant_attributes.map((attr, idx) => (
                             <span
                               key={idx}
-                              className="inline-block text-[11px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded"
+                              className="inline-block text-[11px] bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 px-2 py-0.5 rounded border border-gray-200 dark:border-slate-700"
                             >
                               {typeof attr === 'object' && attr !== null
                                 ? Object.entries(attr)
@@ -567,7 +567,7 @@ export const OrderDetailPage: React.FC = () => {
                         </div>
                       )}
 
-                      <p className="text-xs text-gray-500 pt-1">
+                      <p className="text-xs text-gray-500 dark:text-slate-400 pt-1">
                         ${parseFloat(item.unit_price).toFixed(2)} &times; {item.quantity}{' '}
                         {item.quantity === 1 ? 'unit' : 'units'}
                       </p>
@@ -576,7 +576,7 @@ export const OrderDetailPage: React.FC = () => {
 
                   {/* Line Total */}
                   <div className="text-right">
-                    <span className="font-bold text-gray-900 text-sm">
+                    <span className="font-bold text-gray-900 dark:text-slate-100 text-sm">
                       ${parseFloat(item.line_total).toFixed(2)}
                     </span>
                   </div>
@@ -589,13 +589,13 @@ export const OrderDetailPage: React.FC = () => {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-gray-500" />
-                <h2 className="font-bold text-gray-900 text-lg">Shipping Address</h2>
+                <MapPin className="w-5 h-5 text-gray-500 dark:text-slate-400" />
+                <h2 className="font-bold text-gray-900 dark:text-slate-100 text-lg">Shipping Address</h2>
               </div>
             </CardHeader>
             <CardBody>
-              <div className="text-sm text-gray-700 space-y-1">
-                <p className="font-semibold text-gray-900 text-base">
+              <div className="text-sm text-gray-700 dark:text-slate-300 space-y-1">
+                <p className="font-semibold text-gray-900 dark:text-slate-100 text-base">
                   {order.shipping_address.full_name}
                 </p>
                 <p>{order.shipping_address.line1}</p>
@@ -605,9 +605,9 @@ export const OrderDetailPage: React.FC = () => {
                   {order.shipping_address.state ? `, ${order.shipping_address.state}` : ''}{' '}
                   {order.shipping_address.postal_code}
                 </p>
-                <p className="font-medium text-gray-800">{order.shipping_address.country}</p>
+                <p className="font-medium text-gray-800 dark:text-slate-200">{order.shipping_address.country}</p>
                 {order.shipping_address.phone && (
-                  <p className="text-xs text-gray-500 pt-1">
+                  <p className="text-xs text-gray-500 dark:text-slate-400 pt-1">
                     Contact Phone: {order.shipping_address.phone}
                   </p>
                 )}
@@ -616,17 +616,17 @@ export const OrderDetailPage: React.FC = () => {
           </Card>
 
           {/* Support / Help Notice */}
-          <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-start gap-3">
-            <HelpCircle className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
-            <div className="text-xs text-gray-600 space-y-1">
-              <p className="font-semibold text-gray-800">Need help with this order?</p>
+          <div className="p-4 bg-gray-50 dark:bg-slate-900/80 border border-gray-200 dark:border-slate-800 rounded-xl flex items-start gap-3">
+            <HelpCircle className="w-5 h-5 text-gray-500 dark:text-slate-400 shrink-0 mt-0.5" />
+            <div className="text-xs text-gray-600 dark:text-slate-300 space-y-1">
+              <p className="font-semibold text-gray-800 dark:text-slate-100">Need help with this order?</p>
               <p>
                 If you have questions regarding shipping, delivery delays, or need to amend delivery instructions, our support team is available 24/7.
               </p>
               <div className="pt-1">
                 <a
                   href="mailto:support@ecommerce.com"
-                  className="font-medium text-brand-600 hover:underline inline-flex items-center gap-1"
+                  className="font-medium text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1"
                 >
                   Contact Customer Support &rarr;
                 </a>
@@ -641,21 +641,21 @@ export const OrderDetailPage: React.FC = () => {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-gray-500" />
-                <h2 className="font-bold text-gray-900 text-lg">Order Summary</h2>
+                <Receipt className="w-5 h-5 text-gray-500 dark:text-slate-400" />
+                <h2 className="font-bold text-gray-900 dark:text-slate-100 text-lg">Order Summary</h2>
               </div>
             </CardHeader>
             <CardBody className="space-y-3">
-              <div className="flex justify-between text-sm text-gray-600">
+              <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
                 <span>Subtotal</span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-gray-900 dark:text-slate-100">
                   ${parseFloat(order.subtotal).toFixed(2)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm text-gray-600">
+              <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
                 <span>Shipping Fee</span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-gray-900 dark:text-slate-100">
                   {parseFloat(order.shipping_fee) === 0
                     ? 'Free'
                     : `$${parseFloat(order.shipping_fee).toFixed(2)}`}
@@ -663,26 +663,26 @@ export const OrderDetailPage: React.FC = () => {
               </div>
 
               {parseFloat(order.discount_amount) > 0 && (
-                <div className="flex justify-between text-sm text-emerald-600">
+                <div className="flex justify-between text-sm text-emerald-600 dark:text-emerald-400">
                   <span>Discounts Applied</span>
                   <span>-${parseFloat(order.discount_amount).toFixed(2)}</span>
                 </div>
               )}
 
               {parseFloat(order.tax_amount) > 0 && (
-                <div className="flex justify-between text-sm text-gray-600">
+                <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
                   <span>Estimated Tax</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-gray-900 dark:text-slate-100">
                     ${parseFloat(order.tax_amount).toFixed(2)}
                   </span>
                 </div>
               )}
 
-              <div className="border-t border-gray-100 pt-3 flex justify-between items-baseline">
-                <span className="font-bold text-gray-900 text-base">Total</span>
-                <span className="font-bold text-gray-900 text-2xl">
+              <div className="border-t border-gray-100 dark:border-slate-800 pt-3 flex justify-between items-baseline">
+                <span className="font-bold text-gray-900 dark:text-slate-100 text-base">Total</span>
+                <span className="font-bold text-gray-900 dark:text-slate-100 text-2xl">
                   ${parseFloat(order.total).toFixed(2)}{' '}
-                  <span className="text-xs font-normal text-gray-500">
+                  <span className="text-xs font-normal text-gray-500 dark:text-slate-400">
                     {order.currency}
                   </span>
                 </span>
@@ -690,14 +690,14 @@ export const OrderDetailPage: React.FC = () => {
 
               {/* Payment Status State */}
               {order.payment_status === 'paid' ? (
-                <div className="pt-3 border-t border-gray-100 flex items-center gap-2 text-emerald-700 bg-emerald-50/70 p-3 rounded-lg text-xs font-medium">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div className="pt-3 border-t border-gray-100 dark:border-slate-800 flex items-center gap-2 text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 p-3 rounded-lg text-xs font-medium border border-emerald-200 dark:border-emerald-800/60">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Payment verified & received via Chapa Gateway</span>
                 </div>
               ) : order.status !== 'cancelled' ? (
-                <div className="pt-4 border-t border-gray-100 space-y-3">
+                <div className="pt-4 border-t border-gray-100 dark:border-slate-800 space-y-3">
                   {payError && (
-                    <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded border border-red-200">
+                    <p className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-rose-950/50 p-2.5 rounded border border-red-200 dark:border-rose-800">
                       {payError}
                     </p>
                   )}
@@ -712,7 +712,7 @@ export const OrderDetailPage: React.FC = () => {
                     <CreditCard className="w-4 h-4" />
                     <span>Pay with Chapa (Telebirr / Cards)</span>
                   </Button>
-                  <p className="text-[11px] text-gray-500 text-center">
+                  <p className="text-[11px] text-gray-500 dark:text-slate-400 text-center">
                     Pay securely using Telebirr, CBE Birr, Awash Birr, or Bank Card.
                   </p>
                 </div>
@@ -723,19 +723,19 @@ export const OrderDetailPage: React.FC = () => {
           {/* Customer Actions Card */}
           <Card>
             <CardHeader>
-              <h2 className="font-bold text-gray-900 text-base">Order Actions</h2>
+              <h2 className="font-bold text-gray-900 dark:text-slate-100 text-base">Order Actions</h2>
             </CardHeader>
             <CardBody className="space-y-3">
               {/* Download Invoice Button */}
               <Button
                 variant="outline"
                 size="md"
-                className="w-full justify-start text-gray-800 hover:text-brand-600"
+                className="w-full justify-start text-gray-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400"
                 onClick={handleDownloadInvoice}
                 isLoading={isDownloadingInvoice}
                 disabled={isDownloadingInvoice}
               >
-                <FileText className="w-4 h-4 mr-2 text-brand-600" />
+                <FileText className="w-4 h-4 mr-2 text-brand-600 dark:text-brand-400" />
                 <span>Download Official Invoice (PDF)</span>
               </Button>
 
@@ -743,12 +743,12 @@ export const OrderDetailPage: React.FC = () => {
               <Button
                 variant="outline"
                 size="md"
-                className="w-full justify-start text-gray-800 hover:text-brand-600"
+                className="w-full justify-start text-gray-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400"
                 onClick={handleReorder}
                 isLoading={isReordering}
                 disabled={isReordering}
               >
-                <RotateCcw className="w-4 h-4 mr-2 text-brand-600" />
+                <RotateCcw className="w-4 h-4 mr-2 text-brand-600 dark:text-brand-400" />
                 <span>Reorder These Items</span>
               </Button>
 
@@ -757,10 +757,10 @@ export const OrderDetailPage: React.FC = () => {
                 <Button
                   variant="outline"
                   size="md"
-                  className="w-full justify-start text-indigo-700 border-indigo-200 hover:bg-indigo-50"
+                  className="w-full justify-start text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
                   onClick={() => setShowReturnModal(true)}
                 >
-                  <RotateCcw className="w-4 h-4 mr-2 text-indigo-600" />
+                  <RotateCcw className="w-4 h-4 mr-2 text-indigo-600 dark:text-indigo-400" />
                   <span>Request Return / Refund</span>
                 </Button>
               )}
@@ -770,7 +770,7 @@ export const OrderDetailPage: React.FC = () => {
                 <Button
                   variant="outline"
                   size="md"
-                  className="w-full justify-start text-rose-600 border-rose-200 hover:bg-rose-50"
+                  className="w-full justify-start text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                   onClick={() => setShowCancelModal(true)}
                 >
                   <Ban className="w-4 h-4 mr-2 text-rose-500" />
@@ -782,7 +782,7 @@ export const OrderDetailPage: React.FC = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full justify-start text-gray-500 hover:text-gray-800"
+                className="w-full justify-start text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
                 onClick={() => setShowArchiveModal(true)}
               >
                 {order.is_archived ? (
@@ -808,24 +808,24 @@ export const OrderDetailPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-modal-title"
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-scaleUp">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
+            <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+              <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6" />
               </div>
-              <h3 id="cancel-modal-title" className="text-lg font-bold text-gray-900">
+              <h3 id="cancel-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
                 Cancel Order {order.order_number}?
               </h3>
             </div>
 
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-slate-300">
               Are you sure you want to cancel this order? This action cannot be undone. Reserved stock will be immediately returned to catalog inventory.
             </p>
 
             <div className="space-y-1.5">
-              <label htmlFor="cancel-reason" className="block text-xs font-medium text-gray-700">
+              <label htmlFor="cancel-reason" className="block text-xs font-medium text-gray-700 dark:text-slate-300">
                 Reason for cancellation (Optional)
               </label>
               <textarea
@@ -834,7 +834,7 @@ export const OrderDetailPage: React.FC = () => {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="E.g., Ordered wrong size, found better price, change of mind..."
-                className="w-full text-sm rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full text-sm rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
             </div>
 
@@ -868,23 +868,23 @@ export const OrderDetailPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="archive-modal-title"
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-scaleUp">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-700 dark:text-slate-300 shrink-0">
                 {order.is_archived ? (
-                  <ArchiveRestore className="w-5 h-5 text-brand-600" />
+                  <ArchiveRestore className="w-5 h-5 text-brand-600 dark:text-brand-400" />
                 ) : (
                   <Archive className="w-5 h-5" />
                 )}
               </div>
-              <h3 id="archive-modal-title" className="text-lg font-bold text-gray-900">
+              <h3 id="archive-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
                 {order.is_archived ? 'Restore Order' : 'Archive Order'}?
               </h3>
             </div>
 
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-slate-300">
               {order.is_archived
                 ? `Restore order ${order.order_number} to your active Order History list.`
                 : `Order ${order.order_number} will be hidden from your default Order History list. You can view or restore it anytime from the Archived Orders tab.`}
@@ -918,25 +918,25 @@ export const OrderDetailPage: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="return-modal-title"
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-scaleUp">
-            <div className="flex items-center gap-3 text-indigo-600">
-              <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
+            <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
+              <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center shrink-0">
                 <RotateCcw className="w-5 h-5" />
               </div>
-              <h3 id="return-modal-title" className="text-lg font-bold text-gray-900">
+              <h3 id="return-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
                 Request Return / Refund
               </h3>
             </div>
 
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-slate-300">
               Submit a return request for delivered order{' '}
-              <span className="font-semibold text-gray-900">{order.order_number}</span>. Our team will review your request within 1-2 business days.
+              <span className="font-semibold text-gray-900 dark:text-slate-100">{order.order_number}</span>. Our team will review your request within 1-2 business days.
             </p>
 
             <div className="space-y-1.5">
-              <label htmlFor="return-reason" className="block text-xs font-medium text-gray-700">
+              <label htmlFor="return-reason" className="block text-xs font-medium text-gray-700 dark:text-slate-300">
                 Reason for return *
               </label>
               <select
@@ -947,7 +947,7 @@ export const OrderDetailPage: React.FC = () => {
                     e.target.value as 'defective' | 'wrong_item' | 'not_as_described' | 'changed_mind' | 'other'
                   )
                 }
-                className="w-full text-sm rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full text-sm rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               >
                 <option value="defective">Defective or Damaged Item</option>
                 <option value="wrong_item">Received Wrong Product / Size</option>
@@ -958,7 +958,7 @@ export const OrderDetailPage: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="return-details" className="block text-xs font-medium text-gray-700">
+              <label htmlFor="return-details" className="block text-xs font-medium text-gray-700 dark:text-slate-300">
                 Additional Details (Optional)
               </label>
               <textarea
@@ -967,7 +967,7 @@ export const OrderDetailPage: React.FC = () => {
                 value={returnDetails}
                 onChange={(e) => setReturnDetails(e.target.value)}
                 placeholder="Describe the issue or provide details about condition..."
-                className="w-full text-sm rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                className="w-full text-sm rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
               />
             </div>
 

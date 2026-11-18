@@ -72,14 +72,14 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   };
 
   return (
-    <section className="space-y-8 pt-12 border-t-2 border-slate-200" aria-labelledby="reviews-heading">
+    <section className="space-y-8 pt-12 border-t-2 border-slate-200 dark:border-slate-800" aria-labelledby="reviews-heading">
       {/* Section Header - Styled with purple as requested */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 id="reviews-heading" className="text-2xl md:text-3xl font-black tracking-tight text-purple-900">
+          <h3 id="reviews-heading" className="text-2xl md:text-3xl font-black tracking-tight text-purple-900 dark:text-purple-300">
             Customer Reviews & Ratings
           </h3>
-          <p className="text-sm font-bold text-purple-700 mt-1">
+          <p className="text-sm font-bold text-purple-700 dark:text-purple-400 mt-1">
             Real feedback from verified purchasers to help inform your decision.
           </p>
         </div>
@@ -162,12 +162,12 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         <>
           {/* 1. Guest user */}
           {!isAuthenticated && (
-            <div className="p-6 bg-white rounded-2xl border border-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
               <div className="space-y-1">
-                <h4 className="text-base font-extrabold text-slate-900">
+                <h4 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                   Have you purchased this product?
                 </h4>
-                <p className="text-xs font-semibold text-slate-600">
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                   Please sign in to verify your purchase and submit your review.
                 </p>
               </div>
@@ -181,21 +181,21 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* 2. Authenticated user who already reviewed */}
           {isAuthenticated && eligibility?.reason === 'ALREADY_REVIEWED' && (
-            <div className="p-6 bg-purple-50 rounded-2xl border-2 border-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div className="p-6 bg-purple-50 dark:bg-purple-950/40 rounded-2xl border-2 border-purple-200 dark:border-purple-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
               <div className="flex items-start gap-3.5">
-                <CheckCircle2 className="w-5 h-5 text-purple-700 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-base font-extrabold text-purple-950 flex items-center gap-2">
+                  <h4 className="text-base font-extrabold text-purple-950 dark:text-purple-200 flex items-center gap-2">
                     You have reviewed this product
                     {eligibility.existing_review?.status && eligibility.existing_review.status !== 'APPROVED' && (
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                         {eligibility.existing_review.status === 'PENDING'
                           ? 'Pending Approval'
                           : eligibility.existing_review.status}
                       </span>
                     )}
                   </h4>
-                  <p className="text-xs font-semibold text-purple-900 mt-1">
+                  <p className="text-xs font-semibold text-purple-900 dark:text-purple-300 mt-1">
                     Your feedback is saved. You may update or edit your review anytime.
                   </p>
                 </div>
@@ -223,9 +223,9 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                       setIsWritingReview(true);
                     }
                   }}
-                  className="flex items-center gap-2 shrink-0 bg-white text-purple-900 border-2 border-purple-400 font-bold hover:bg-purple-50 shadow-2xs"
+                  className="flex items-center gap-2 shrink-0 bg-white dark:bg-slate-800 text-purple-900 dark:text-purple-300 border-2 border-purple-400 dark:border-purple-600 font-bold hover:bg-purple-50 dark:hover:bg-slate-700 shadow-2xs"
                 >
-                  <Pencil className="w-3.5 h-3.5 text-purple-700" />
+                  <Pencil className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />
                   Edit Your Review
                 </Button>
               )}
@@ -234,13 +234,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* 3. Authenticated user with order in progress */}
           {isAuthenticated && eligibility?.reason === 'ORDER_IN_PROGRESS' && (
-            <div className="p-6 bg-amber-50 rounded-2xl border-2 border-amber-300 flex items-start gap-3.5 shadow-sm">
-              <Package className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+            <div className="p-6 bg-amber-50 dark:bg-amber-950/40 rounded-2xl border-2 border-amber-300 dark:border-amber-800/70 flex items-start gap-3.5 shadow-sm">
+              <Package className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-base font-extrabold text-amber-950">
+                <h4 className="text-base font-extrabold text-amber-950 dark:text-amber-200">
                   Order In Progress
                 </h4>
-                <p className="text-xs font-semibold text-amber-900 mt-1">
+                <p className="text-xs font-semibold text-amber-900 dark:text-amber-300 mt-1">
                   Your purchase of this item is currently being processed or in delivery. You will be able to leave a verified review as soon as your order has been completed or delivered.
                 </p>
               </div>
@@ -249,13 +249,13 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* 4. Authenticated user who has not purchased */}
           {isAuthenticated && eligibility?.reason === 'NOT_PURCHASED' && (
-            <div className="p-6 bg-white rounded-2xl border border-slate-300 flex items-start gap-3.5 shadow-sm">
-              <ShieldCheck className="w-6 h-6 text-purple-700 shrink-0 mt-0.5" />
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 flex items-start gap-3.5 shadow-sm">
+              <ShieldCheck className="w-6 h-6 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-base font-extrabold text-slate-900">
+                <h4 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                   Verified Purchase Required
                 </h4>
-                <p className="text-xs font-semibold text-slate-700 mt-1 leading-relaxed">
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1 leading-relaxed">
                   To ensure honest and authentic customer ratings, reviews can only be submitted by accounts that have completed a purchase of this product.
                 </p>
               </div>

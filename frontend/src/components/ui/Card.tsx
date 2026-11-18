@@ -40,7 +40,7 @@ export const CardFooter: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <div className={`px-6 py-4 bg-gray-50 dark:bg-slate-850 border-t border-gray-100 dark:border-slate-800 ${className}`}>
+  <div className={`px-6 py-4 bg-gray-50 dark:bg-slate-800/60 border-t border-gray-100 dark:border-slate-800 ${className}`}>
     {children}
   </div>
 );

@@ -84,11 +84,11 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
   return (
     <div className="space-y-6">
       {/* Controls Bar: Filters and Sorting */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
         {/* Star Rating Filter Pills */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-black text-slate-900 mr-1 flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-purple-700" /> Filter:
+          <span className="text-xs font-black text-slate-900 dark:text-slate-100 mr-1 flex items-center gap-1.5">
+            <Filter className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" /> Filter:
           </span>
           <button
             type="button"
@@ -96,7 +96,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
             className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
               selectedRating === null
                 ? 'bg-purple-700 text-white shadow-xs'
-                : 'bg-white text-slate-800 hover:bg-purple-50 hover:text-purple-700 border border-slate-300 shadow-2xs'
+                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-slate-700 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-300 dark:border-slate-700 shadow-2xs'
             }`}
           >
             All
@@ -111,7 +111,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold transition-all ${
                   isSelected
                     ? 'bg-purple-700 text-white shadow-xs border border-purple-700'
-                    : 'bg-white text-slate-800 hover:bg-purple-50 hover:text-purple-700 border border-slate-300 shadow-2xs'
+                    : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-slate-700 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-300 dark:border-slate-700 shadow-2xs'
                 }`}
               >
                 <span>{stars}</span>
@@ -123,14 +123,14 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
 
         {/* Sorting Dropdown */}
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          <label htmlFor="review-sort" className="text-xs font-black text-slate-900 flex items-center gap-1.5">
-            <ArrowUpDown className="w-3.5 h-3.5 text-purple-700" /> Sort:
+          <label htmlFor="review-sort" className="text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+            <ArrowUpDown className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" /> Sort:
           </label>
           <select
             id="review-sort"
             value={ordering}
             onChange={(e) => handleSortChange(e.target.value as SortOrder)}
-            className="text-xs font-bold bg-white border border-slate-300 text-slate-900 rounded-lg py-1.5 px-3 shadow-2xs focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-500"
+            className="text-xs font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg py-1.5 px-3 shadow-2xs focus:outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-500"
           >
             <option value="newest">Most Recent</option>
             <option value="oldest">Oldest</option>
@@ -142,7 +142,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
       </div>
 
       {/* Review Count Info */}
-      <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+      <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
         <span>
           Showing {reviews.length} of {totalCount} {totalCount === 1 ? 'review' : 'reviews'}
           {selectedRating !== null && ` (${selectedRating} stars only)`}
@@ -219,10 +219,10 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
             return (
               <div
                 key={rev.id}
-                className={`p-6 bg-white rounded-2xl border transition-all ${
+                className={`p-6 bg-white dark:bg-slate-900 rounded-2xl border transition-all ${
                   isOwnReview
-                    ? 'border-2 border-purple-500 ring-4 ring-purple-100 shadow-sm'
-                    : 'border border-slate-200 shadow-sm hover:border-slate-300'
+                    ? 'border-2 border-purple-500 ring-4 ring-purple-100 dark:ring-purple-950/60 shadow-sm'
+                    : 'border border-slate-200 dark:border-slate-800 shadow-sm hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 {/* Header row: Author, Badges, Date */}
@@ -235,37 +235,37 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
 
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-extrabold text-base text-slate-900">
+                        <span className="font-extrabold text-base text-slate-900 dark:text-slate-100">
                           {rev.user_name || 'Customer'}
                         </span>
 
                         {isOwnReview && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-100 dark:bg-purple-950/70 text-purple-900 dark:text-purple-300 border border-purple-300 dark:border-purple-800 shadow-2xs">
                             Your Review
                           </span>
                         )}
 
                         {rev.verified_purchase && (
                           <span
-                            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-300 shadow-2xs"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-300 dark:border-emerald-800 shadow-2xs"
                             title="Verified Purchase: Purchased and confirmed order on our store"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 fill-emerald-100" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 fill-emerald-100 dark:fill-emerald-950" />
                             Verified Purchase
                           </span>
                         )}
 
                         {rev.status && rev.status !== 'APPROVED' && (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-300 shadow-2xs">
-                            <Clock className="w-3.5 h-3.5 text-amber-700" />
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-md border border-amber-300 dark:border-amber-800 shadow-2xs">
+                            <Clock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                             {rev.status === 'PENDING' ? 'Pending Approval' : rev.status}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 mt-1 text-xs font-semibold text-slate-500">
+                      <div className="flex items-center gap-2 mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <span>Reviewed on {dateStr}</span>
-                        {isEdited && <span className="text-slate-400 italic">(edited)</span>}
+                        {isEdited && <span className="text-slate-400 dark:text-slate-500 italic">(edited)</span>}
                       </div>
                     </div>
                   </div>
@@ -277,7 +277,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                         <button
                           type="button"
                           onClick={() => onEditReview(rev)}
-                          className="p-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition-colors border border-slate-200 shadow-2xs"
+                          className="p-2 text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 shadow-2xs"
                           title="Edit review"
                           aria-label="Edit review"
                         >
@@ -287,7 +287,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                       <button
                         type="button"
                         onClick={() => setReviewToDelete(rev)}
-                        className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-slate-200 shadow-2xs"
+                        className="p-2 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 shadow-2xs"
                         title="Delete review"
                         aria-label="Delete review"
                       >
@@ -307,30 +307,30 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                           className={`w-4 h-4 ${
                             star <= rev.rating
                               ? 'fill-amber-500 text-amber-500 drop-shadow-2xs'
-                              : 'text-slate-200 fill-slate-100'
+                              : 'text-slate-200 dark:text-slate-700 fill-slate-100 dark:fill-slate-800'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-xs font-extrabold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    <span className="text-xs font-extrabold text-amber-900 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
                       {rev.rating}.0
                     </span>
                   </div>
 
                   {rev.title && (
-                    <h5 className="font-extrabold text-base text-slate-900 leading-snug">
+                    <h5 className="font-extrabold text-base text-slate-900 dark:text-slate-100 leading-snug">
                       {rev.title}
                     </h5>
                   )}
                 </div>
 
                 {/* Review Description */}
-                <p className="text-sm font-normal text-slate-800 leading-relaxed whitespace-pre-line mb-4">
+                <p className="text-sm font-normal text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-4">
                   {rev.comment}
                 </p>
 
                 {/* Helpful Actions */}
-                <div className="pt-3.5 border-t border-slate-200">
+                <div className="pt-3.5 border-t border-slate-200 dark:border-slate-800">
                   <ReviewHelpfulActions
                     reviewId={rev.id}
                     helpfulVotes={rev.helpful_votes || 0}

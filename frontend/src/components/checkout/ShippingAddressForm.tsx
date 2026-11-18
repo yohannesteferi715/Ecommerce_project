@@ -28,7 +28,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
     <Card>
       <CardHeader className="flex items-center gap-2">
         <MapPin className="w-5 h-5 text-brand-600" />
-        <h3 className="font-bold text-gray-900 text-base">Shipping Address</h3>
+        <h3 className="font-bold text-gray-900 dark:text-slate-100 text-base">Shipping Address</h3>
       </CardHeader>
 
       <CardBody className="space-y-4">

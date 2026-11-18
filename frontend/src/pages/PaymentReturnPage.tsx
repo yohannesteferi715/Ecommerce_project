@@ -94,8 +94,8 @@ export const PaymentReturnPage: React.FC = () => {
     return (
       <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
-        <h2 className="text-2xl font-bold text-gray-900">Reference Not Found</h2>
-        <p className="text-sm text-gray-600">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Reference Not Found</h2>
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           No payment reference was provided in the return URL. If you completed a payment, check your order history.
         </p>
         <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
@@ -114,8 +114,8 @@ export const PaymentReturnPage: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center py-24 space-y-4">
         <LoadingSpinner size="lg" />
-        <h2 className="text-lg font-semibold text-gray-800">Verifying Payment with Chapa...</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200">Verifying Payment with Chapa...</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Securely validating transaction signature and status against official gateway records.
         </p>
       </div>
@@ -126,8 +126,8 @@ export const PaymentReturnPage: React.FC = () => {
     return (
       <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
         <XCircle className="w-12 h-12 text-red-500 mx-auto" />
-        <h2 className="text-2xl font-bold text-gray-900">Unable to Verify Payment</h2>
-        <p className="text-sm text-gray-600">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Unable to Verify Payment</h2>
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           {(error as { data?: { detail?: string } })?.data?.detail ||
             'We were unable to locate or verify this payment reference. Please check your order history.'}
         </p>
@@ -149,50 +149,50 @@ export const PaymentReturnPage: React.FC = () => {
     return (
       <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-sm ring-8 ring-emerald-50/50">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-emerald-50/50 dark:ring-emerald-950/30">
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <Badge variant="success" size="md">
             Payment Verified & Completed
           </Badge>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
             Thank you for your payment!
           </h1>
-          <p className="text-sm text-gray-600 max-w-md mx-auto">
+          <p className="text-sm text-gray-600 dark:text-slate-300 max-w-md mx-auto">
             Your transaction has been verified with Chapa and your order is now confirmed for fulfillment.
           </p>
         </div>
 
-        <Card className="border-emerald-100 shadow-sm">
-          <CardHeader className="bg-emerald-50/40 border-b border-emerald-100">
-            <h3 className="text-sm font-semibold text-emerald-950">Payment Receipt Details</h3>
+        <Card className="border-emerald-100 dark:border-emerald-900/60 shadow-sm">
+          <CardHeader className="bg-emerald-50/40 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/60">
+            <h3 className="text-sm font-semibold text-emerald-950 dark:text-emerald-300">Payment Receipt Details</h3>
           </CardHeader>
-          <CardBody className="divide-y divide-gray-100 text-sm">
+          <CardBody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
             <div className="py-2.5 flex justify-between">
-              <span className="text-gray-500">Order Number</span>
-              <span className="font-mono font-semibold text-gray-900">{payment.order_number}</span>
+              <span className="text-gray-500 dark:text-slate-400">Order Number</span>
+              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
             </div>
             <div className="py-2.5 flex justify-between">
-              <span className="text-gray-500">Merchant Reference</span>
-              <span className="font-mono text-gray-700">{payment.merchant_reference}</span>
+              <span className="text-gray-500 dark:text-slate-400">Merchant Reference</span>
+              <span className="font-mono text-gray-700 dark:text-slate-300">{payment.merchant_reference}</span>
             </div>
             {payment.chapa_reference && (
               <div className="py-2.5 flex justify-between">
-                <span className="text-gray-500">Chapa Reference</span>
-                <span className="font-mono text-gray-700">{payment.chapa_reference}</span>
+                <span className="text-gray-500 dark:text-slate-400">Chapa Reference</span>
+                <span className="font-mono text-gray-700 dark:text-slate-300">{payment.chapa_reference}</span>
               </div>
             )}
             {payment.payment_method && (
               <div className="py-2.5 flex justify-between">
-                <span className="text-gray-500">Payment Channel</span>
-                <span className="font-medium text-gray-800 capitalize">
+                <span className="text-gray-500 dark:text-slate-400">Payment Channel</span>
+                <span className="font-medium text-gray-800 dark:text-slate-200 capitalize">
                   {payment.payment_method.replace(/_/g, ' ')}
                 </span>
               </div>
             )}
             <div className="py-2.5 flex justify-between items-center">
-              <span className="text-gray-500">Amount Paid</span>
-              <span className="text-lg font-bold text-brand-700">
+              <span className="text-gray-500 dark:text-slate-400">Amount Paid</span>
+              <span className="text-lg font-bold text-brand-700 dark:text-brand-400">
                 {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
               </span>
             </div>
@@ -224,36 +224,36 @@ export const PaymentReturnPage: React.FC = () => {
     return (
       <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
         <div className="text-center space-y-3">
-          <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto shadow-sm ring-8 ring-amber-50/50">
+          <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-amber-50/50 dark:ring-amber-950/30">
             <Clock className="w-10 h-10 animate-pulse" />
           </div>
           <Badge variant="warning" size="md">
             Payment Processing
           </Badge>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
             Awaiting Gateway Confirmation
           </h1>
-          <p className="text-sm text-gray-600 max-w-md mx-auto">
+          <p className="text-sm text-gray-600 dark:text-slate-300 max-w-md mx-auto">
             We are confirming the payment with your financial provider (Telebirr, CBE Birr, or Card).
             This page automatically checks for updates.
           </p>
         </div>
 
-        <Card className="border-amber-100">
+        <Card className="border-amber-100 dark:border-amber-900/60">
           <CardBody className="space-y-4 text-sm">
-            <div className="flex justify-between border-b border-gray-100 pb-2">
-              <span className="text-gray-500">Order Number</span>
-              <span className="font-mono font-semibold text-gray-900">{payment.order_number}</span>
+            <div className="flex justify-between border-b border-gray-100 dark:border-slate-800 pb-2">
+              <span className="text-gray-500 dark:text-slate-400">Order Number</span>
+              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
             </div>
-            <div className="flex justify-between border-b border-gray-100 pb-2">
-              <span className="text-gray-500">Amount</span>
-              <span className="font-bold text-gray-900">
+            <div className="flex justify-between border-b border-gray-100 dark:border-slate-800 pb-2">
+              <span className="text-gray-500 dark:text-slate-400">Amount</span>
+              <span className="font-bold text-gray-900 dark:text-slate-100">
                 {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
               </span>
             </div>
-            <div className="flex justify-between items-center text-xs text-gray-500 pt-1">
+            <div className="flex justify-between items-center text-xs text-gray-500 dark:text-slate-400 pt-1">
               <span>Status Check:</span>
-              <span className="flex items-center gap-1.5 font-medium text-amber-700">
+              <span className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
                 {isFetching ? (
                   <>
                     <RotateCw className="w-3.5 h-3.5 animate-spin" />
@@ -301,54 +301,54 @@ export const PaymentReturnPage: React.FC = () => {
   return (
     <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
       <div className="text-center space-y-3">
-        <div className="w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto shadow-sm ring-8 ring-red-50/50">
+        <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-rose-950/60 text-red-600 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-red-50/50 dark:ring-rose-950/30">
           <XCircle className="w-10 h-10" />
         </div>
         <Badge variant="danger" size="md">
           {isCancelled ? 'Payment Cancelled' : 'Payment Failed'}
         </Badge>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">
           {isCancelled
             ? 'You cancelled the payment'
             : 'Payment could not be processed'}
         </h1>
-        <p className="text-sm text-gray-600 max-w-md mx-auto">
+        <p className="text-sm text-gray-600 dark:text-slate-300 max-w-md mx-auto">
           No charges were finalized on your account. Your order is preserved and you can retry
           with Chapa or choose an alternative method anytime.
         </p>
       </div>
 
       {retryError && (
-        <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
+        <div className="p-3 bg-red-50 dark:bg-rose-950/50 text-red-700 dark:text-rose-300 text-sm rounded-lg border border-red-200 dark:border-rose-800">
           {retryError}
         </div>
       )}
 
-      <Card className="border-red-100">
-        <CardBody className="divide-y divide-gray-100 text-sm">
+      <Card className="border-red-100 dark:border-rose-900/60">
+        <CardBody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
           <div className="py-2.5 flex justify-between">
-            <span className="text-gray-500">Order</span>
-            <span className="font-mono font-semibold text-gray-900">{payment.order_number}</span>
+            <span className="text-gray-500 dark:text-slate-400">Order</span>
+            <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
           </div>
           <div className="py-2.5 flex justify-between">
-            <span className="text-gray-500">Amount</span>
-            <span className="font-bold text-gray-900">
+            <span className="text-gray-500 dark:text-slate-400">Amount</span>
+            <span className="font-bold text-gray-900 dark:text-slate-100">
               {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
             </span>
           </div>
           <div className="py-2.5 flex justify-between">
-            <span className="text-gray-500">Reference</span>
-            <span className="font-mono text-gray-700">{payment.merchant_reference}</span>
+            <span className="text-gray-500 dark:text-slate-400">Reference</span>
+            <span className="font-mono text-gray-700 dark:text-slate-300">{payment.merchant_reference}</span>
           </div>
 
           {/* Test Mode Simulation Tips */}
           <div className="pt-3">
-            <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-900 space-y-1">
-              <p className="font-semibold text-amber-800">Testing in Chapa Test Mode?</p>
-              <p className="text-[11px] text-amber-800">
-                • <strong>Telebirr / CBE Birr</strong>: Use test phone <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">0900123456</code> (OTP: <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">12345</code>)<br />
-                • <strong>Test Card</strong>: Use card <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">4242 4242 4242 4242</code> (Exp: <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">12/28</code>, CVV: <code className="bg-amber-100 px-1 py-0.5 rounded font-mono font-bold">123</code>)<br />
-                <em>Note: Entering personal phone numbers in test mode will intentionally simulate a failed payment.</em>
+            <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-800/70 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+              <p className="font-semibold text-amber-800 dark:text-amber-300">Testing in Chapa Test Mode?</p>
+              <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                • <strong>Telebirr / CBE Birr</strong>: Use test phone <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-100">0900123456</code> (OTP: <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-100">12345</code>)<br />
+                • <strong>Test Card</strong>: Use card <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-100">4242 4242 4242 4242</code> (Exp: <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-100">12/28</code>, CVV: <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-100">123</code>)<br />
+                <em className="text-amber-700 dark:text-amber-400">Note: Entering personal phone numbers in test mode will intentionally simulate a failed payment.</em>
               </p>
             </div>
           </div>

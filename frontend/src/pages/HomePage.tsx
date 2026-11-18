@@ -82,13 +82,13 @@ export const HomePage: React.FC = () => {
 
           <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
             {/* Eyebrow Badge (14–15px semibold, centered, subtle purple border & background) */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 text-brand-700 border border-brand-200/70 shadow-2xs mb-6 select-none transition-all duration-200">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800/80 shadow-2xs mb-6 select-none transition-all duration-200">
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 flex-shrink-0" />
               <span>Ethiopia's Premier Online Marketplace</span>
             </div>
 
             {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
-            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 tracking-tight leading-[1.12] sm:leading-[1.1]">
+            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.12] sm:leading-[1.1]">
               Find Everything{' '}
               <span
                 className="group relative inline-flex items-center justify-center align-middle mx-1.5 sm:mx-2 lg:mx-2.5 -mt-1 sm:-mt-1.5 lg:-mt-2 flex-shrink-0 select-none cursor-pointer"
@@ -178,7 +178,7 @@ export const HomePage: React.FC = () => {
                 <Link
                   key={tag.label}
                   to={`/products?search=${encodeURIComponent(tag.query)}`}
-                  className="text-[13px] sm:text-[13.5px] font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200/90 active:bg-slate-200 text-slate-700 hover:text-slate-900 rounded-lg transition-all duration-150 border border-slate-200/70 shadow-2xs hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="text-[13px] sm:text-[13.5px] font-medium px-3.5 py-1.5 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/90 dark:hover:bg-slate-700 active:bg-slate-200 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all duration-150 border border-slate-200/70 dark:border-slate-700 shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   {tag.label}
                 </Link>

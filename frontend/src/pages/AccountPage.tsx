@@ -199,24 +199,24 @@ export const AccountPage: React.FC = () => {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Recent Purchases</h2>
-            <p className="text-xs text-gray-500 mt-0.5">Your most recent shopping activity</p>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">Recent Purchases</h2>
+            <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Your most recent shopping activity</p>
           </div>
           {orders.length > 0 && (
             <Link to="/orders">
-              <Button variant="ghost" size="sm" className="text-brand-600 text-xs">
+              <Button variant="ghost" size="sm" className="text-brand-600 dark:text-brand-400 text-xs">
                 View All ({orders.length}) &rarr;
               </Button>
             </Link>
           )}
         </CardHeader>
-        <CardBody className="divide-y divide-gray-100">
+        <CardBody className="divide-y divide-gray-100 dark:divide-slate-800">
           {isLoadingOrders ? (
-            <div className="py-8 text-center text-gray-400 text-sm">Loading activity...</div>
+            <div className="py-8 text-center text-gray-400 dark:text-slate-500 text-sm">Loading activity...</div>
           ) : recentOrders.length === 0 ? (
-            <div className="py-8 text-center text-gray-500 text-sm">
+            <div className="py-8 text-center text-gray-500 dark:text-slate-400 text-sm">
               No recent orders found.{' '}
-              <Link to="/products" className="text-brand-600 underline font-medium">
+              <Link to="/products" className="text-brand-600 dark:text-brand-400 underline font-medium">
                 Start shopping
               </Link>
             </div>
@@ -228,12 +228,12 @@ export const AccountPage: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="font-semibold text-gray-900 text-sm">
+                    <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm">
                       {order.order_number}
                     </span>
                     <OrderStatusBadge status={order.status} size="sm" />
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                     {new Date(order.created_at).toLocaleDateString()} &bull; {order.item_count}{' '}
                     {order.item_count === 1 ? 'item' : 'items'} &bull; $
                     {parseFloat(order.total).toFixed(2)} {order.currency}

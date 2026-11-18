@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'Manrope', Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-family: 'Inter', 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   color-scheme: light;
 }
 
@@ -17,14 +17,20 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  background-color: #f9fafb;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8fafc;
   color: #0f172a;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .dark body,
 html.dark body {
-  background-color: #020617;
-  color: #f8fafc;
+  background-color: #030712; /* Deep modern neutral dark (Gray 950) */
+  color: #f3f4f6; /* Gray 100 */
 }
 
 #root {

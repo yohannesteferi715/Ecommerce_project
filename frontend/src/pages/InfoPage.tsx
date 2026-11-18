@@ -120,16 +120,16 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
         <Badge variant="info" size="md">
           Customer Resources & Legal Center
         </Badge>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
           Help & Information Center
         </h1>
-        <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
           Everything you need to know about shopping on YoShop: policies, shipping, returns, customer support, and consumer protections.
         </p>
       </div>
 
       {/* Navigation Pills */}
-      <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-slate-200">
+      <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-slate-200 dark:border-slate-800">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id || (tab.id === 'contact' && activeTab === 'support');
@@ -140,7 +140,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                 isActive
                   ? 'bg-brand-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -151,25 +151,25 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
       </div>
 
       {/* Tab Contents */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-10">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs p-6 sm:p-10">
         {/* =========================================================================
             PRIVACY POLICY
             ========================================================================= */}
         {activeTab === 'privacy' && (
-          <div className="space-y-6 text-slate-700">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Privacy Policy</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="space-y-6 text-slate-700 dark:text-slate-300">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Privacy Policy</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Last updated: January 2026 • Compliant with Ethiopian Digital Commerce Guidelines
               </p>
             </div>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">1. Information We Collect</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">1. Information We Collect</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 When you create an account, place an order, or browse YoShop, we collect information necessary to process transactions and fulfill deliveries:
               </p>
-              <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 pl-2">
+              <ul className="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1 pl-2">
                 <li>Personal identifiers: Full name, phone number, and email address.</li>
                 <li>Delivery information: Street address, subcity, city, and delivery instructions.</li>
                 <li>Order history and checkout preferences.</li>
@@ -178,18 +178,18 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">2. Payment Security & Encryption</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">2. Payment Security & Encryption</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 YoShop does not store full credit card numbers, debit card PINs, or mobile money credentials on our servers. All online transactions are processed through Chapa API v2 using 256-bit SSL encryption and strict PCI-DSS compliance standards.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">3. How We Use Your Information</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">3. How We Use Your Information</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Your data is used solely to provide and improve your shopping experience:
               </p>
-              <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 pl-2">
+              <ul className="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1 pl-2">
                 <li>Fulfilling customer orders and coordinating dispatch with delivery riders.</li>
                 <li>Sending SMS/email order verification notices and shipping updates.</li>
                 <li>Preventing unauthorized account access, identity theft, and duplicate billing.</li>
@@ -198,8 +198,8 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">4. Your Rights & Data Requests</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">4. Your Rights & Data Requests</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 You have the right to inspect, update, or request the deletion of your account and personal data at any time. For privacy inquiries, contact our Data Protection Officer at{' '}
                 <a href="mailto:privacy@yoshop.et" className="text-brand-600 font-semibold hover:underline">
                   privacy@yoshop.et
@@ -213,45 +213,45 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             TERMS & CONDITIONS
             ========================================================================= */}
         {activeTab === 'terms' && (
-          <div className="space-y-6 text-slate-700">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Terms and Conditions</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="space-y-6 text-slate-700 dark:text-slate-300">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Terms and Conditions</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Effective: January 2026 • Governing Laws of the Federal Democratic Republic of Ethiopia
               </p>
             </div>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">1. Acceptance of Terms</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">1. Acceptance of Terms</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 By accessing or using the YoShop platform, registering an account, or placing an order, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the service.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">2. Customer Accounts & Responsibilities</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">2. Customer Accounts & Responsibilities</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 You are responsible for maintaining the confidentiality of your account credentials, passwords, and two-factor tokens. You agree to provide accurate, up-to-date shipping and contact details for reliable fulfillment.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">3. Pricing & Currency</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">3. Pricing & Currency</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 All prices on YoShop are listed in Ethiopian Birr (ETB) and inclusive of applicable value-added taxes unless stated otherwise. In the rare event of a pricing or inventory discrepancy, YoShop reserves the right to notify the customer and cancel or adjust the affected order before dispatch.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">4. Order Fulfillment & Delivery</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">4. Order Fulfillment & Delivery</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Orders are fulfilled upon payment verification (for online payments) or order confirmation (for approved Cash on Delivery). Risk of loss transfers to the customer upon delivery confirmation by our courier.
               </p>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">5. Governing Jurisdiction</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">5. Governing Jurisdiction</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 These terms shall be governed by and construed in accordance with the laws of Ethiopia. Any disputes shall be subject to the exclusive jurisdiction of the competent courts in Addis Ababa, Ethiopia.
               </p>
             </section>
@@ -262,10 +262,10 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             SHIPPING POLICY
             ========================================================================= */}
         {activeTab === 'shipping' && (
-          <div className="space-y-6 text-slate-700">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Shipping & Delivery Policy</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="space-y-6 text-slate-700 dark:text-slate-300">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Shipping & Delivery Policy</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Fast, reliable delivery direct to your doorstep across Addis Ababa and all major regional cities.
               </p>
             </div>
@@ -276,7 +276,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
                   <Truck className="w-4 h-4" />
                   <span>Addis Ababa Delivery</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   <strong>Standard:</strong> 24 to 48 hours for standard orders.<br />
                   <strong>Express:</strong> Same-day dispatch for orders confirmed before 11:00 AM.<br />
                   <strong>Fee:</strong> Flat 100 ETB for orders under 2,000 ETB; Free for orders above 2,000 ETB.
@@ -288,7 +288,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
                   <MapPin className="w-4 h-4" />
                   <span>Regional Cities</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   <strong>Coverage:</strong> Hawassa, Bahir Dar, Dire Dawa, Adama, Mekelle, Gondar, Jimma.<br />
                   <strong>Timeline:</strong> 3 to 5 business days.<br />
                   <strong>Fee:</strong> Calculated dynamically by package weight during checkout.
@@ -297,8 +297,8 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </div>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">Real-Time Order Tracking</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Real-Time Order Tracking</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Every order placed on YoShop receives a unique tracking number (e.g., <code className="font-mono bg-slate-100 px-1 py-0.5 rounded text-xs text-slate-800">ORD-2026-XXXX</code>). You can check the fulfillment status on your{' '}
                 <Link to="/orders" className="text-brand-600 font-semibold hover:underline">
                   My Orders page
@@ -308,8 +308,8 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">Delivery Inspection</h3>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Delivery Inspection</h3>
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Customers are encouraged to inspect packages upon arrival before signing. If an item arrives damaged or incomplete, notify the delivery agent immediately or contact support within 24 hours.
               </p>
             </section>
@@ -320,10 +320,10 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             RETURNS & REFUNDS
             ========================================================================= */}
         {activeTab === 'returns' && (
-          <div className="space-y-6 text-slate-700">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Returns & Refund Policy</h2>
-              <p className="text-xs text-slate-500 mt-1">
+          <div className="space-y-6 text-slate-700 dark:text-slate-300">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Returns & Refund Policy</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 7-day buyer protection guarantee with simple refunds to Telebirr, CBE Birr, or your card.
               </p>
             </div>
@@ -347,8 +347,8 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </div>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">Eligible Conditions for Return</h3>
-              <ul className="list-disc list-inside text-sm text-slate-600 space-y-1 pl-2">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Eligible Conditions for Return</h3>
+              <ul className="list-disc list-inside text-sm text-slate-600 dark:text-slate-300 space-y-1 pl-2">
                 <li>Item must be unused, unwashed, and in its original packaging with all tags attached.</li>
                 <li>Electronics must have all accessories, cables, documentation, and warranty cards intact.</li>
                 <li>Perishable food items, intimate apparel, and customized products are non-returnable unless defective on arrival.</li>
@@ -356,7 +356,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-lg font-semibold text-slate-900">How to Initiate a Return</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">How to Initiate a Return</h3>
               <ol className="list-decimal list-inside text-sm text-slate-600 space-y-1.5 pl-2">
                 <li>Navigate to your <Link to="/orders" className="text-brand-600 font-semibold hover:underline">Order History</Link> and select the order.</li>
                 <li>Contact customer support via email at <code className="bg-slate-100 px-1 py-0.5 rounded text-xs">support@yoshop.et</code> or phone at <code className="bg-slate-100 px-1 py-0.5 rounded text-xs">+251 911 000 000</code>.</li>
@@ -372,9 +372,9 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             ========================================================================= */}
         {activeTab === 'faq' && (
           <div className="space-y-6">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
-              <p className="text-xs text-slate-500 mt-1">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Frequently Asked Questions</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Quick answers to the most common questions regarding shopping, delivery, and payments.
               </p>
             </div>
@@ -403,7 +403,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white border-t border-slate-100">
+                      <div className="px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
                         {faq.a}
                       </div>
                     )}
@@ -419,9 +419,9 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             ========================================================================= */}
         {(activeTab === 'contact' || activeTab === 'support') && (
           <div className="space-y-8">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-2xl font-bold text-slate-900">Contact & Customer Support</h2>
-              <p className="text-xs text-slate-500 mt-1">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Contact & Customer Support</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Our Addis Ababa-based team is available Monday to Saturday to assist you with orders, payments, and product inquiries.
               </p>
             </div>

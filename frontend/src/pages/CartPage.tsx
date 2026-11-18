@@ -102,11 +102,11 @@ export const CartPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <div className="max-w-md mx-auto py-16 text-center space-y-4">
-        <div className="w-16 h-16 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+        <div className="w-16 h-16 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto shadow-sm">
           <ShoppingBag className="w-8 h-8" />
         </div>
-        <h2 className="text-2xl font-bold text-gray-900">Your Cart Awaits</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Your Cart Awaits</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Sign in to access your persistent shopping cart and synchronize your items across devices.
         </p>
         <div className="pt-2 flex justify-center gap-3">

@@ -14,11 +14,11 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
 }) => {
   if (status === 'cancelled') {
     return (
-      <div className="p-4 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-3 text-rose-800">
-        <Ban className="w-5 h-5 flex-shrink-0 text-rose-600" />
+      <div className="p-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg flex items-center gap-3 text-rose-800 dark:text-rose-200">
+        <Ban className="w-5 h-5 flex-shrink-0 text-rose-600 dark:text-rose-400" />
         <div>
           <p className="font-semibold text-sm">Order Cancelled</p>
-          <p className="text-xs text-rose-600">
+          <p className="text-xs text-rose-600 dark:text-rose-300">
             This order has been cancelled and any reserved inventory has been returned to stock.
           </p>
         </div>
@@ -73,7 +73,7 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
     <div className="py-4">
       <div className="grid grid-cols-5 gap-2 relative">
         {/* Connecting line behind */}
-        <div className="absolute top-4 left-6 right-6 h-0.5 bg-gray-200 -z-0" />
+        <div className="absolute top-4 left-6 right-6 h-0.5 bg-gray-200 dark:bg-slate-700 -z-0" />
 
         {steps.map((step) => {
           const Icon = step.icon;
@@ -83,14 +83,14 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                   step.completed
                     ? 'bg-brand-600 text-white'
-                    : 'bg-gray-100 text-gray-400 border-2 border-gray-200'
+                    : 'bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 border-2 border-gray-200 dark:border-slate-700'
                 }`}
               >
                 <Icon className="w-4 h-4" />
               </div>
               <span
                 className={`mt-2 text-xs font-medium ${
-                  step.completed ? 'text-gray-900 font-semibold' : 'text-gray-400'
+                  step.completed ? 'text-gray-900 dark:text-slate-100 font-semibold' : 'text-gray-400 dark:text-slate-500'
                 }`}
               >
                 {step.label}

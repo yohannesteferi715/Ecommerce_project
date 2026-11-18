@@ -59,13 +59,13 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
     return (
       <div
         data-testid="product-empty-state"
-        className="text-center py-16 px-4 bg-white rounded-xl border border-gray-200 space-y-3"
+        className="text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-800 space-y-3 shadow-sm"
       >
-        <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 flex items-center justify-center mx-auto">
           <PackageSearch className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-800">{emptyTitle}</h3>
-        <p className="text-sm text-gray-500 max-w-sm mx-auto">{emptyMessage}</p>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-100">{emptyTitle}</h3>
+        <p className="text-sm text-gray-500 dark:text-slate-400 max-w-sm mx-auto">{emptyMessage}</p>
       </div>
     );
   }

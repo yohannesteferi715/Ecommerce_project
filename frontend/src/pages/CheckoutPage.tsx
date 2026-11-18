@@ -187,8 +187,8 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="max-w-md mx-auto py-16 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
-        <h2 className="text-2xl font-bold text-gray-900">Your Cart is Empty</h2>
-        <p className="text-sm text-gray-500">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Your Cart is Empty</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           You must have at least one valid item in your bag before proceeding to checkout.
         </p>
         <div className="pt-2">
@@ -207,21 +207,21 @@ export const CheckoutPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Checkout Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-gray-200">
+      <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <Link
             to="/cart"
-            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-lg text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-100 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
             title="Back to cart"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
               <Lock className="w-5 h-5 text-brand-600" />
               <span>Secure Checkout</span>
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500">
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400">
               Complete your order with verified stock reservation
             </p>
           </div>

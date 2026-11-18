@@ -121,16 +121,16 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <h4 className="font-extrabold text-lg md:text-xl text-slate-900">
+    <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+        <h4 className="font-extrabold text-lg md:text-xl text-slate-900 dark:text-slate-100">
           {isEditing ? 'Edit Your Review' : 'Write a Customer Review'}
         </h4>
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="text-xs font-bold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors shadow-2xs"
+            className="text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-2xs"
           >
             Cancel
           </button>
@@ -145,7 +145,7 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
 
       {/* Star Rating Picker */}
       <div>
-        <label className="block text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2">
           Overall Rating <span className="text-red-600 font-black">*</span>
         </label>
         <div className="flex items-center gap-3 flex-wrap">
@@ -164,14 +164,14 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
                   className={`w-8 h-8 transition-colors ${
                     star <= currentRating
                       ? 'text-amber-500 fill-amber-500 drop-shadow-2xs'
-                      : 'text-slate-300 fill-slate-100 hover:text-amber-300'
+                      : 'text-slate-300 dark:text-slate-600 fill-slate-100 dark:fill-slate-800 hover:text-amber-300'
                   }`}
                 />
               </button>
             ))}
           </div>
 
-          <span className="text-sm font-extrabold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300 shadow-2xs">
+          <span className="text-sm font-extrabold text-amber-900 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-3 py-1 rounded-full border border-amber-300 dark:border-amber-800 shadow-2xs">
             {RATING_LABELS[currentRating] || ''}
           </span>
         </div>
@@ -180,10 +180,10 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
       {/* Review Headline/Title */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="review-title" className="block text-xs font-black text-slate-900 uppercase tracking-wider">
+          <label htmlFor="review-title" className="block text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider">
             Review Title <span className="text-red-600 font-black">*</span>
           </label>
-          <span className={`text-xs font-bold ${title.length > 120 ? 'text-red-600' : 'text-slate-600'}`}>
+          <span className={`text-xs font-bold ${title.length > 120 ? 'text-red-600' : 'text-slate-600 dark:text-slate-400'}`}>
             {title.length} / 120
           </span>
         </div>
@@ -195,9 +195,9 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
           maxLength={120}
           required
           placeholder="e.g. Excellent build quality, exceeded my expectations!"
-          className="w-full text-sm px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 font-medium focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 shadow-2xs transition-colors"
+          className="w-full text-sm px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-medium focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 shadow-2xs transition-colors"
         />
-        <p className="text-xs font-semibold text-slate-600 mt-1.5">
+        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1.5">
           Minimum 5 characters. Keep it clear, concise, and descriptive.
         </p>
       </div>
@@ -205,10 +205,10 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
       {/* Review Description */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="review-comment" className="block text-xs font-black text-slate-900 uppercase tracking-wider">
+          <label htmlFor="review-comment" className="block text-xs font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider">
             Review Details <span className="text-red-600 font-black">*</span>
           </label>
-          <span className={`text-xs font-bold ${comment.length > 3000 ? 'text-red-600' : 'text-slate-600'}`}>
+          <span className={`text-xs font-bold ${comment.length > 3000 ? 'text-red-600' : 'text-slate-600 dark:text-slate-400'}`}>
             {comment.length} / 3,000
           </span>
         </div>
@@ -220,9 +220,9 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
           maxLength={3000}
           required
           placeholder="What did you like or dislike? How does it fit your use case? Would you recommend it?"
-          className="w-full text-sm p-4 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 font-medium focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 shadow-2xs transition-colors"
+          className="w-full text-sm p-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-medium focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 shadow-2xs transition-colors"
         />
-        <p className="text-xs font-semibold text-slate-600 mt-1.5">
+        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1.5">
           Minimum 20 characters. Honest, detailed reviews help the community most.
         </p>
       </div>
@@ -235,7 +235,7 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
             size="md"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="border-slate-300 text-slate-800 font-bold hover:bg-slate-50"
+            className="border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Cancel
           </Button>

@@ -312,7 +312,7 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
 
         {is_sold_out && (
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-900 uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 uppercase tracking-wider shadow-sm">
               Deal Quota Sold Out
             </span>
           </div>

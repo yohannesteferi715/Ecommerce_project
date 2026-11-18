@@ -46,7 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-50">
+            <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-800">
               <span className="text-xs">No image available</span>
             </div>
           )}
@@ -54,7 +54,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           {/* Category Badge Overlay */}
           {product.category_name && (
             <div className="absolute top-2.5 left-2.5">
-              <Badge variant="default" size="sm" className="bg-white/90 backdrop-blur-sm shadow-sm text-gray-800">
+              <Badge variant="default" size="sm" className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm text-gray-800 dark:text-slate-200 border-gray-200/80 dark:border-slate-700/80">
                 {product.category_name}
               </Badge>
             </div>
