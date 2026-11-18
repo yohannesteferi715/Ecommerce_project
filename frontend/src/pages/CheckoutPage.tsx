@@ -14,6 +14,56 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 const ADDRESS_STORAGE_KEY = 'shophub_saved_shipping_address';
 
+/** Full-viewport overlay shown while order is being created or payment is initializing */
+const PaymentProcessingOverlay: React.FC<{ statusText: string | null }> = ({ statusText }) => (
+  <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
+    <div className="flex flex-col items-center gap-6 max-w-sm text-center px-6">
+      {/* Animated lock icon */}
+      <div className="relative">
+        <div className="w-20 h-20 rounded-full bg-brand-50 dark:bg-brand-950/60 flex items-center justify-center">
+          <Lock className="w-9 h-9 text-brand-600 dark:text-brand-400" />
+        </div>
+        <div className="absolute -inset-1 rounded-full border-4 border-brand-200 dark:border-brand-800 border-t-brand-600 dark:border-t-brand-400 animate-spin" />
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">
+          {statusText || 'Processing your order...'}
+        </h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
+          Please do not close or refresh this page.
+        </p>
+      </div>
+
+      {/* Step indicators */}
+      <div className="w-full space-y-2 pt-2">
+        <div className="flex items-center gap-3 text-sm">
+          <div className="w-5 h-5 rounded-full bg-brand-600 flex items-center justify-center flex-shrink-0">
+            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span className="text-gray-700 dark:text-slate-300">Order confirmed & reserved</span>
+        </div>
+        <div className="flex items-center gap-3 text-sm">
+          <div className="w-5 h-5 rounded-full border-2 border-brand-400 flex items-center justify-center flex-shrink-0">
+            <div className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
+          </div>
+          <span className="text-gray-500 dark:text-slate-400">Connecting to Chapa Checkout...</span>
+        </div>
+        <div className="flex items-center gap-3 text-sm opacity-40">
+          <div className="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-slate-600 flex-shrink-0" />
+          <span className="text-gray-400 dark:text-slate-500">Secure payment</span>
+        </div>
+      </div>
+
+      <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">
+        🔒 Your connection is encrypted and secure
+      </p>
+    </div>
+  </div>
+);
+
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
 
@@ -24,6 +74,10 @@ export const CheckoutPage: React.FC = () => {
 
   const [paymentMethod, setPaymentMethod] = useState<'chapa' | 'cod'>('chapa');
   const [checkoutStatusText, setCheckoutStatusText] = useState<string | null>(null);
+  // Local flag to cover the timing gap between submitCheckout completing
+  // (which clears the cart) and initializePayment starting. Without this,
+  // the empty-cart guard fires and shows "Your Cart is Empty".
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   // Stable idempotency key generated once per checkout session
   const idempotencyKeyRef = useRef<string>(
@@ -96,7 +150,7 @@ export const CheckoutPage: React.FC = () => {
     e.preventDefault();
     setSubmissionError(null);
 
-    const isProcessing = isSubmitting || isInitializingPayment;
+    const isProcessing = isSubmitting || isInitializingPayment || isProcessingPayment;
     if (isProcessing) return; // Prevent double submission
 
     if (!validateAddress()) {
@@ -109,6 +163,7 @@ export const CheckoutPage: React.FC = () => {
     }
 
     try {
+      setIsProcessingPayment(true);
       setCheckoutStatusText('Creating your order...');
       const order = await submitCheckout({
         idempotency_key: idempotencyKeyRef.current,
@@ -158,6 +213,7 @@ export const CheckoutPage: React.FC = () => {
         replace: true,
       });
     } catch (err: unknown) {
+      setIsProcessingPayment(false);
       setCheckoutStatusText(null);
       if (typeof err === 'object' && err !== null && 'data' in err) {
         const errorData = (err as { data: Record<string, unknown> }).data;
@@ -192,20 +248,10 @@ export const CheckoutPage: React.FC = () => {
   }
 
   // While we are submitting the order OR awaiting Chapa's checkout URL,
-  // the backend has already cleared the cart — do NOT show "Your Cart is Empty".
-  // Show a full-screen progress indicator instead.
-  if (isSubmitting || isInitializingPayment) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 space-y-4">
-        <LoadingSpinner size="lg" />
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-slate-100">
-          {checkoutStatusText || 'Processing your order...'}
-        </h2>
-        <p className="text-sm text-gray-500 dark:text-slate-400">
-          Please wait and do not refresh or close this page.
-        </p>
-      </div>
-    );
+  // the backend has already cleared the cart — do NOT show "Your Cart is Empty" or the footer.
+  // Show a professional, full-screen fixed overlay covering everything.
+  if (isSubmitting || isInitializingPayment || isProcessingPayment) {
+    return <PaymentProcessingOverlay statusText={checkoutStatusText} />;
   }
 
   if (isCartError || !cart || cart.items.length === 0) {
