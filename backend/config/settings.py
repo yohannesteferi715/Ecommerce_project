@@ -238,9 +238,15 @@ SOCIALACCOUNT_PROVIDERS = {
         ],
         'AUTH_PARAMS': {
             'access_type': 'online',
-        }
+        },
+        'EMAIL_AUTHENTICATION': True,
     }
 }
+
+# Automatically authenticate and connect verified Google emails to existing Django accounts
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_ADAPTER = "project_apps.accounts.adapter.CustomSocialAccountAdapter"
 
 GOOGLE_OAUTH_CALLBACK_URL = config('GOOGLE_OAUTH_CALLBACK_URL', default='http://localhost:3000/oauth/callback')
 

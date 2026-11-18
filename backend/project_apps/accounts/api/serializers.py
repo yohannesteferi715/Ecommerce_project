@@ -1,8 +1,6 @@
 from rest_framework import serializers
+from allauth.account.models import EmailAddress
 from project_apps.accounts.models import CustomUser
-
-
-
 from rest_framework.validators import UniqueValidator
 
 
@@ -40,5 +38,12 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         user.set_password(password)
 
         user.save()
+
+        # Synchronize with allauth EmailAddress model
+        EmailAddress.objects.get_or_create(
+            user=user,
+            email=user.email.lower(),
+            defaults={"verified": True, "primary": True},
+        )
 
         return user

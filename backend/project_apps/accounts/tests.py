@@ -1,7 +1,9 @@
+from unittest.mock import patch
 from django.test import TestCase
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate
 from rest_framework import status
 from rest_framework.test import APIClient
+from allauth.socialaccount.models import SocialAccount
 
 User = get_user_model()
 
@@ -52,6 +54,146 @@ class OAuthViewsTestCase(TestCase):
         current_res = self.client.get(current_user_url)
         self.assertEqual(current_res.status_code, status.HTTP_200_OK)
         self.assertEqual(current_res.data['email'], 'cookie.user@example.com')
+
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info')
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token')
+    @patch('allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token')
+    def test_google_login_new_user(self, mock_token, mock_decode, mock_info):
+        """New user signing in with Google creates account and associates social identity."""
+        mock_token.return_value = {'access_token': 'test_token', 'id_token': 'test_id_token'}
+        mock_decode.return_value = {
+            'sub': 'google_uid_new_101',
+            'email': 'brand_new_user@example.com',
+            'email_verified': True,
+            'name': 'Brand New Google User',
+        }
+        mock_info.return_value = mock_decode.return_value
+
+        url = '/api/accounts/google-login/'
+        response = self.client.post(url, {'code': 'auth_code_101'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['user']['email'], 'brand_new_user@example.com')
+        self.assertIn('access_token', response.cookies)
+        self.assertIn('refresh_token', response.cookies)
+
+        user = User.objects.get(email='brand_new_user@example.com')
+        self.assertEqual(user.full_name, 'Brand New Google User')
+        self.assertTrue(SocialAccount.objects.filter(user=user, provider='google', uid='google_uid_new_101').exists())
+
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info')
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token')
+    @patch('allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token')
+    def test_google_login_existing_user_same_verified_email(self, mock_token, mock_decode, mock_info):
+        """Existing user signing in with Google using verified email connects without duplicate and keeps password usable."""
+        existing_user = User.objects.create(email='existing_member@example.com', full_name='Existing Member', is_active=True)
+        existing_user.set_password('MemberSecretPassword123!')
+        existing_user.save()
+
+        mock_token.return_value = {'access_token': 'test_token', 'id_token': 'test_id_token'}
+        mock_decode.return_value = {
+            'sub': 'google_uid_existing_202',
+            'email': 'existing_member@example.com',
+            'email_verified': True,
+            'name': 'Existing Member From Google',
+        }
+        mock_info.return_value = mock_decode.return_value
+
+        url = '/api/accounts/google-login/'
+        response = self.client.post(url, {'code': 'auth_code_202'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['user']['email'], 'existing_member@example.com')
+
+        # No duplicate user created
+        self.assertEqual(User.objects.filter(email='existing_member@example.com').count(), 1)
+        # Social account linked to existing user
+        self.assertTrue(SocialAccount.objects.filter(user=existing_user, provider='google', uid='google_uid_existing_202').exists())
+        # Password remains intact and usable for email/password login
+        existing_user.refresh_from_db()
+        self.assertTrue(existing_user.has_usable_password())
+        self.assertIsNotNone(authenticate(email='existing_member@example.com', password='MemberSecretPassword123!'))
+
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info')
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token')
+    @patch('allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token')
+    def test_google_login_unverified_email_cannot_claim_existing_user(self, mock_token, mock_decode, mock_info):
+        """Unverified Google email cannot claim an existing user account."""
+        victim = User.objects.create(email='victim@example.com', full_name='Victim User', is_active=True)
+        victim.set_password('VictimPassword123!')
+        victim.save()
+
+        mock_token.return_value = {'access_token': 'test_token', 'id_token': 'test_id_token'}
+        mock_decode.return_value = {
+            'sub': 'google_uid_attacker_303',
+            'email': 'victim@example.com',
+            'email_verified': False,  # Unverified!
+            'name': 'Attacker Claiming Victim',
+        }
+        mock_info.return_value = mock_decode.return_value
+
+        url = '/api/accounts/google-login/'
+        response = self.client.post(url, {'code': 'auth_code_303'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        # Social account must NOT be connected to victim
+        self.assertFalse(SocialAccount.objects.filter(user=victim, provider='google').exists())
+
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info')
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token')
+    @patch('allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token')
+    def test_google_login_account_already_linked_to_another_user(self, mock_token, mock_decode, mock_info):
+        """Google account already linked to one user cannot be claimed by another."""
+        owner = User.objects.create(email='real_owner@example.com', full_name='Real Owner', is_active=True)
+        other = User.objects.create(email='other_person@example.com', full_name='Other Person', is_active=True)
+
+        SocialAccount.objects.create(
+            user=owner,
+            provider='google',
+            uid='google_uid_shared_404',
+            extra_data={'email': 'real_owner@example.com', 'email_verified': True}
+        )
+
+        mock_token.return_value = {'access_token': 'test_token', 'id_token': 'test_id_token'}
+        mock_decode.return_value = {
+            'sub': 'google_uid_shared_404',
+            'email': 'real_owner@example.com',
+            'email_verified': True,
+            'name': 'Real Owner Google',
+        }
+        mock_info.return_value = mock_decode.return_value
+
+        url = '/api/accounts/google-login/'
+        response = self.client.post(url, {'code': 'auth_code_404'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Authenticates the true owner
+        self.assertEqual(response.data['user']['email'], 'real_owner@example.com')
+        # Does not link to other user
+        self.assertFalse(SocialAccount.objects.filter(user=other, provider='google').exists())
+
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info')
+    @patch('allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._decode_id_token')
+    @patch('allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token')
+    def test_google_login_repeated_sign_ins_no_duplicates(self, mock_token, mock_decode, mock_info):
+        """Repeated Google sign-ins do not create duplicate users or social accounts."""
+        mock_token.return_value = {'access_token': 'test_token', 'id_token': 'test_id_token'}
+        mock_decode.return_value = {
+            'sub': 'google_uid_repeat_505',
+            'email': 'repeat_user@example.com',
+            'email_verified': True,
+            'name': 'Repeat Google User',
+        }
+        mock_info.return_value = mock_decode.return_value
+
+        url = '/api/accounts/google-login/'
+        # First sign in
+        res1 = self.client.post(url, {'code': 'code_run_1'}, format='json')
+        self.assertEqual(res1.status_code, status.HTTP_200_OK)
+
+        # Second sign in
+        res2 = self.client.post(url, {'code': 'code_run_2'}, format='json')
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+
+        # Exactly 1 user and 1 social account
+        self.assertEqual(User.objects.filter(email='repeat_user@example.com').count(), 1)
+        self.assertEqual(SocialAccount.objects.filter(uid='google_uid_repeat_505').count(), 1)
 
 
 class UserRegistrationTestCase(TestCase):
