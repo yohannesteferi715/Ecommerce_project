@@ -139,12 +139,12 @@ export const LoginPage: React.FC = () => {
               name="email"
               type="email"
               required
-              placeholder="you@example.com"
+              placeholder="customer@example.com"
               value={formData.email}
               onChange={handleChange}
               error={fieldErrors.email}
               disabled={isLoading}
-              autoComplete="email"
+              autoComplete="off"
             />
 
             <Input
