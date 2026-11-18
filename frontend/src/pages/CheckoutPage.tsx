@@ -80,6 +80,14 @@ export const CheckoutPage: React.FC = () => {
       errors.country = 'Country must be at least 2 characters';
     }
 
+    // Phone is required for Chapa and delivery — must be a valid Ethiopian or international number
+    const rawPhone = (address.phone || '').trim().replace(/[\s\-().]/g, '');
+    if (!rawPhone) {
+      errors.phone = 'Phone number is required for delivery and payment';
+    } else if (!/^\+?[0-9]{7,15}$/.test(rawPhone)) {
+      errors.phone = 'Enter a valid phone number (e.g. 0911223344 or +251911223344)';
+    }
+
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -179,6 +187,23 @@ export const CheckoutPage: React.FC = () => {
       <div className="flex flex-col items-center justify-center py-24 space-y-4">
         <LoadingSpinner size="lg" />
         <p className="text-sm text-gray-500">Preparing secure checkout...</p>
+      </div>
+    );
+  }
+
+  // While we are submitting the order OR awaiting Chapa's checkout URL,
+  // the backend has already cleared the cart — do NOT show "Your Cart is Empty".
+  // Show a full-screen progress indicator instead.
+  if (isSubmitting || isInitializingPayment) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 space-y-4">
+        <LoadingSpinner size="lg" />
+        <h2 className="text-xl font-semibold text-gray-900 dark:text-slate-100">
+          {checkoutStatusText || 'Processing your order...'}
+        </h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
+          Please wait and do not refresh or close this page.
+        </p>
       </div>
     );
   }

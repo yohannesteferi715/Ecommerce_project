@@ -5,9 +5,28 @@ Business logic lives in services.py.
 
 from __future__ import annotations
 
+import re
+
 from rest_framework import serializers
 
 from project_apps.orders.models import Order, OrderItem, OrderReturnRequest
+
+
+def _validate_phone(value: str) -> str:
+    """
+    Validate that a phone number contains only digits, +, spaces, hyphens, dots,
+    and parentheses, and is between 7 and 15 digits long (ITU-T E.164 range).
+    Returns the stripped value or raises ValidationError.
+    """
+    if not value:
+        raise serializers.ValidationError("Phone number is required.")
+    # Strip formatting characters for digit counting
+    digits_only = re.sub(r"[\s\-().]", "", value)
+    if not re.match(r"^\+?[0-9]{7,15}$", digits_only):
+        raise serializers.ValidationError(
+            "Enter a valid phone number (e.g. 0911223344 or +251911223344)."
+        )
+    return value.strip()
 
 
 class ShippingAddressSerializer(serializers.Serializer):
@@ -18,7 +37,10 @@ class ShippingAddressSerializer(serializers.Serializer):
     state = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
     postal_code = serializers.CharField(max_length=255)
     country = serializers.CharField(min_length=2, max_length=255)
-    phone = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    phone = serializers.CharField(max_length=30)
+
+    def validate_phone(self, value: str) -> str:
+        return _validate_phone(value)
 
 
 class CheckoutRequestSerializer(serializers.Serializer):

@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -91,7 +92,21 @@ class PaymentOrchestrator:
         name_parts = full_name.split() if full_name else []
         first_name = name_parts[0] if name_parts else "Valued"
         last_name = " ".join(name_parts[1:]) if len(name_parts) > 1 else "Customer"
-        phone = shipping.get("phone", "").strip() or "251911000000"
+
+        # Sanitize phone number: strip formatting chars, keep only digits and leading +
+        raw_phone = shipping.get("phone", "").strip()
+        digits_only = re.sub(r"[\s\-().]", "", raw_phone)
+        # Validate it looks like a real phone number (7–15 digits)
+        if re.match(r"^\+?[0-9]{7,15}$", digits_only):
+            phone = digits_only
+        else:
+            # Fallback: log the bad value and use a valid placeholder
+            logger.warning(
+                "Order %s has invalid phone '%s' — using placeholder for Chapa.",
+                order.order_number,
+                raw_phone,
+            )
+            phone = "251911000000"
 
         # Sanitize customer email (Chapa gateway requires standard public TLD like .com/.org)
         user_email = (getattr(user, "email", "") or "").strip()

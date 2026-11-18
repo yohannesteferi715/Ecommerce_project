@@ -132,16 +132,18 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
 
         {/* Phone */}
         <Input
-          label="Phone Number (Optional)"
+          label="Phone Number"
           id="shipping_phone"
           name="phone"
           type="tel"
-          placeholder="For delivery updates"
+          required
+          placeholder="e.g. 0911223344 or +251911223344"
           value={address.phone || ''}
           onChange={(e) => handleFieldChange('phone', e.target.value)}
           error={errors.phone}
           disabled={disabled}
           autoComplete="shipping tel"
+          helperText="Required for delivery updates and payment verification"
         />
       </CardBody>
     </Card>

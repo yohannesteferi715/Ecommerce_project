@@ -84,7 +84,9 @@ describe('CheckoutPage', () => {
       isError: false,
     } as unknown as ReturnType<typeof cartApiModule.useGetCartQuery>);
 
-    // Mock isSubmitting = true (in-flight request)
+    // Mock isSubmitting = true (in-flight request) — the page now shows a
+    // full-screen loading state instead of the form, preventing any further
+    // interaction while the order/payment request is in progress.
     const submitMock = vi.fn();
     vi.spyOn(ordersApiModule, 'useCheckoutMutation').mockReturnValue([
       submitMock,
@@ -93,10 +95,9 @@ describe('CheckoutPage', () => {
 
     renderWithProviders(<CheckoutPage />);
 
-    const submitBtn = screen.getByRole('button', {
-      name: /processing transaction.../i,
-    });
-    expect(submitBtn).toBeDisabled();
-    expect(screen.getByRole('status')).toBeInTheDocument();
+    // The form should NOT be rendered — a progress screen is shown instead
+    expect(screen.queryByRole('button', { name: /place order/i })).not.toBeInTheDocument();
+    // The loading spinner / progress message should be visible
+    expect(screen.getByText(/processing your order/i)).toBeInTheDocument();
   });
 });

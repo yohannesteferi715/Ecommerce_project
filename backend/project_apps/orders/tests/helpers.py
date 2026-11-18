@@ -21,6 +21,7 @@ ADDRESS = {
     "city": "London",
     "postal_code": "SW1A 1AA",
     "country": "GB",
+    "phone": "+251911223344",
 }
 
 
