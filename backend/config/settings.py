@@ -36,15 +36,7 @@ SECRET_KEY = config('DJANGO_SECRET_KEY', default="django-insecure-7=k*+6bpu%@0a%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    "0.0.0.0",
-    "localhost",
-    "127.0.0.1",
-    "testserver",
-    "web",
-    "192.168.98.136",
-    "*",
-]
+ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver", "web"]
 
 # Application definition
 
@@ -87,13 +79,12 @@ INSTALLED_APPS = [
     #cloudanry
     'cloudinary',
     'cloudinary_storage',
-    'corsheaders',
 
 ]
 
 
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",
+
     "django.middleware.security.SecurityMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -309,34 +300,5 @@ CHAPA_ENVIRONMENT = config("CHAPA_ENVIRONMENT", default="test").lower()
 CHAPA_WEBHOOK_URL = config("CHAPA_WEBHOOK_URL", default="")
 CHAPA_RETURN_URL = config("CHAPA_RETURN_URL", default="http://localhost:3000/payment/return")
 
-# ---------------------------------------------------------------------------
-# CORS & CSRF Configuration (enables phone/LAN and local development)
-# ---------------------------------------------------------------------------
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://192.168.98.136:5173",
-    "http://192.168.98.136:3000",
-]
-
-CORS_ALLOWED_ORIGIN_REGEXES = [
-    r"^http://localhost(:\d+)?$",
-    r"^http://127\.0\.0\.1(:\d+)?$",
-    r"^http://192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$",
-]
-
-CORS_ALLOW_CREDENTIALS = True
-
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://192.168.98.136:5173",
-    "http://192.168.98.136:3000",
-    "http://192.168.98.136:8000",
-]
 
 
