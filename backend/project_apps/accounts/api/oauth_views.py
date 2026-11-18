@@ -1,5 +1,7 @@
 # accounts/api/oauth_views.py
 
+import logging
+import requests
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -10,6 +12,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client, OAuth2Error
 from dj_rest_auth.registration.views import SocialLoginView
+
+logger = logging.getLogger(__name__)
 
 
 # -------------------------------
@@ -55,8 +59,20 @@ class GoogleLogin(SocialLoginView):
 
         try:
             return super().post(request, *args, **kwargs)
+        except requests.exceptions.RequestException as e:
+            logger.error("Google OAuth connection error: %s", e)
+            return Response(
+                {
+                    "detail": (
+                        "Unable to connect to Google authentication service. "
+                        "Please verify your network connection and try again."
+                    )
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         except OAuth2Error as e:
             err_msg = str(e).strip() or "Invalid credentials or authorization code expired."
+            logger.warning("Google OAuth2 error: %s", err_msg)
             return Response(
                 {"detail": f"Google authentication failed: {err_msg}"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -65,6 +81,12 @@ class GoogleLogin(SocialLoginView):
             raise
         except Exception as e:
             err_msg = str(e).strip() or "Invalid credentials or token expired."
+            logger.exception("Social login unexpected error: %s", err_msg)
+            if "Network is unreachable" in err_msg or "Connection" in err_msg:
+                err_msg = (
+                    "Unable to connect to Google authentication service. "
+                    "Please verify your network connection and try again."
+                )
             return Response(
                 {"detail": f"Social login failed: {err_msg}"},
                 status=status.HTTP_400_BAD_REQUEST,
