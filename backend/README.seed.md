@@ -28,12 +28,9 @@ CLOUDINARY_CLOUD_NAME=dheg0kjs0
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-# Database Configuration (PostgreSQL 16)
-DATABASE_NAME=ecommerce_db
-DATABASE_USER=postgres
-DATABASE_PASSWORD=postgres
-DATABASE_HOST=db
-DATABASE_PORT=5432
+# Database Configuration (Neon PostgreSQL with SSL)
+DATABASE_URL=postgresql://neondb_owner:your_password@ep-example-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+DB_CONN_MAX_AGE=60
 ```
 
 ---
