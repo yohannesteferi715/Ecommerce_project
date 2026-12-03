@@ -70,6 +70,24 @@ def _calculate_discount_percentage(base_price: Decimal, discounted_price: Decima
     return quantize_money(pct)
 
 
+def get_active_deal_items_prefetch(relation_path: str = "deal_items", to_attr: str = "_prefetched_active_deal_items", *, now=None):
+    """Build a Prefetch for active/scheduled non-expired DealItems to eliminate N+1 deal lookups."""
+    from django.db.models import Prefetch
+    from project_apps.deals.models import Deal, DealItem
+
+    now = now or timezone.now()
+    qs = (
+        DealItem.objects.select_related("deal")
+        .filter(
+            deal__status__in=[Deal.DealStatus.SCHEDULED, Deal.DealStatus.ACTIVE],
+            deal__start_date__lte=now,
+            deal__end_date__gte=now,
+        )
+        .order_by("-deal__created_at")
+    )
+    return Prefetch(relation_path, queryset=qs, to_attr=to_attr)
+
+
 def find_active_deal_item_for_variant(variant, *, now=None, quantity_needed: int = 1):
     """
     Search for a valid, active, non-cancelled DealItem for *variant*.
@@ -82,17 +100,20 @@ def find_active_deal_item_for_variant(variant, *, now=None, quantity_needed: int
 
     now = now or timezone.now()
 
-    # Prefetch-aware or query
-    deal_items = (
-        DealItem.objects.select_related("deal")
-        .filter(
-            variant_id=variant.pk if hasattr(variant, 'pk') else variant.id,
-            deal__status__in=[Deal.DealStatus.SCHEDULED, Deal.DealStatus.ACTIVE],
-            deal__start_date__lte=now,
-            deal__end_date__gte=now,
+    prefetched = getattr(variant, "_prefetched_active_deal_items", None)
+    if prefetched is not None:
+        deal_items = prefetched
+    else:
+        deal_items = (
+            DealItem.objects.select_related("deal")
+            .filter(
+                variant_id=variant.pk if hasattr(variant, 'pk') else variant.id,
+                deal__status__in=[Deal.DealStatus.SCHEDULED, Deal.DealStatus.ACTIVE],
+                deal__start_date__lte=now,
+                deal__end_date__gte=now,
+            )
+            .order_by("-deal__created_at")
         )
-        .order_by("-deal__created_at")
-    )
 
     for item in deal_items:
         # Check cancellation & dynamic time

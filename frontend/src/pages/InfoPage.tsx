@@ -137,7 +137,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
             <Link
               key={tab.id}
               to={`/${tab.id}`}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                 isActive
                   ? 'bg-brand-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -151,7 +151,7 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
       </div>
 
       {/* Tab Contents */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs p-6 sm:p-10">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs p-4 sm:p-6 lg:p-10">
         {/* =========================================================================
             PRIVACY POLICY
             ========================================================================= */}
@@ -385,25 +385,25 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
                 return (
                   <div
                     key={faq.q}
-                    className="border border-slate-200/90 rounded-xl overflow-hidden transition-all duration-200"
+                    className="border border-slate-200/90 dark:border-slate-700 rounded-xl overflow-hidden transition-all duration-200"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 bg-slate-50/60 hover:bg-slate-100/70 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full py-3.5 sm:py-4 px-4 sm:px-5 text-left flex items-center justify-between gap-4 bg-slate-50/60 dark:bg-slate-800/60 hover:bg-slate-100/70 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
                       aria-expanded={isOpen}
                     >
-                      <span className="font-semibold text-slate-900 text-sm sm:text-base">
+                      <span className="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
                         {faq.q}
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-brand-600' : ''
+                        className={`w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-brand-600 dark:text-brand-400' : ''
                         }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
+                      <div className="px-4 sm:px-5 py-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
                         {faq.a}
                       </div>
                     )}
@@ -430,11 +430,11 @@ export const InfoPage: React.FC<InfoPageProps> = ({ initialTab = 'privacy' }) =>
               {/* Contact Details Card */}
               <div className="lg:col-span-1 space-y-4">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-sm">
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-slate-900">Customer Support</p>
-                      <a href="mailto:support@yoshop.et" className="text-brand-600 hover:underline text-xs">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <Mail className="w-5 h-5 text-brand-600 dark:text-brand-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100">Customer Support</p>
+                      <a href="mailto:support@yoshop.et" className="text-brand-600 dark:text-brand-400 hover:underline text-xs break-all">
                         support@yoshop.et
                       </a>
                     </div>

@@ -22,3 +22,10 @@ django-filter
 
 psycopg2-binary
 reportlab>=4.0.0
+
+langchain>=1.5,<2
+langchain-community>=0.4,<1
+langchain-text-splitters>=1.2,<2
+langchain-google-genai>=4.5,<5
+pgvector>=0.5,<1
+pypdf>=7.0,<8

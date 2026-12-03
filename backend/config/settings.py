@@ -13,8 +13,10 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 from pathlib import Path
 
 from datetime import timedelta
+from urllib.parse import parse_qs, unquote, urlparse
 
 from decouple import config
+from django.core.exceptions import ImproperlyConfigured
 
 import cloudinary
 
@@ -57,6 +59,7 @@ INSTALLED_APPS = [
     "project_apps.orders",
     "project_apps.payments",
     "project_apps.deals",
+    "project_apps.ai_assistant",
     
     
     ###
@@ -127,15 +130,46 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-DATABASES = {
-    "default": {
+
+def _parse_database_url(database_url: str) -> dict:
+    """Parse PostgreSQL DATABASE_URL with SSL enabled for Neon."""
+    parsed = urlparse(database_url.strip())
+    if parsed.scheme not in {"postgres", "postgresql"}:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must use the 'postgres' or 'postgresql' scheme."
+        )
+
+    db_name = unquote(parsed.path.lstrip("/"))
+    if not db_name or not parsed.hostname:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must specify both a database host and database name."
+        )
+
+    options = {k: v[-1] for k, v in parse_qs(parsed.query).items() if v}
+    if options.get("sslmode") not in {"require", "verify-ca", "verify-full"}:
+        options["sslmode"] = "require"
+    options.setdefault("connect_timeout", 30)
+    options.setdefault("keepalives", 1)
+    options.setdefault("keepalives_idle", 30)
+    options.setdefault("keepalives_interval", 10)
+    options.setdefault("keepalives_count", 5)
+
+    return {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": config("POSTGRES_DB"),
-        "USER": config("POSTGRES_USER"),
-        "PASSWORD": config("POSTGRES_PASSWORD"),
-        "HOST": config("POSTGRES_HOST"),
-        "PORT": config("POSTGRES_PORT", default="5432"),
+        "NAME": db_name,
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
+        "HOST": parsed.hostname,
+        "PORT": str(parsed.port or 5432),
+        "CONN_MAX_AGE": config("DB_CONN_MAX_AGE", default=60, cast=int),
+        "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": True,
+        "OPTIONS": options,
     }
+
+
+DATABASES = {
+    "default": _parse_database_url(config("DATABASE_URL"))
 }
 
 
@@ -191,7 +225,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "project_apps.accounts.auth.CookieJWTAuthentication",
     ),
- "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_RATES": {
+        "ai_chat": config("AI_CHAT_RATE_LIMIT", default="30/min"),
+        "ai_search": config("AI_SEARCH_RATE_LIMIT", default="45/min"),
+    },
 }
 
 
@@ -299,6 +337,66 @@ CHAPA_BASE_URL = config("CHAPA_BASE_URL", default="https://api.chapa.global").rs
 CHAPA_ENVIRONMENT = config("CHAPA_ENVIRONMENT", default="test").lower()
 CHAPA_WEBHOOK_URL = config("CHAPA_WEBHOOK_URL", default="")
 CHAPA_RETURN_URL = config("CHAPA_RETURN_URL", default="http://localhost:3000/payment/return")
+
+# ---------------------------------------------------------------------------
+# AI Assistant, RAG Knowledge Base, Order Tracking & AI Search
+# ---------------------------------------------------------------------------
+GEMINI_API_KEY = config("GEMINI_API_KEY", default="")
+GEMINI_LLM_MODEL = config(
+    "GEMINI_LLM_MODEL",
+    default=config("GEMINI_CHAT_MODEL", default="gemini-3.5-flash-lite"),
+)
+GEMINI_EMBEDDING_MODEL = config("GEMINI_EMBEDDING_MODEL", default="gemini-embedding-001")
+GEMINI_EMBEDDING_DIMENSION = config("GEMINI_EMBEDDING_DIMENSION", default=768, cast=int)
+
+AI_CHUNK_SIZE = config("AI_CHUNK_SIZE", default=800, cast=int)
+AI_CHUNK_OVERLAP = config("AI_CHUNK_OVERLAP", default=150, cast=int)
+AI_MAX_UPLOAD_SIZE_MB = config("AI_MAX_UPLOAD_SIZE_MB", default=10, cast=int)
+AI_RETRIEVAL_LIMIT = config("AI_RETRIEVAL_LIMIT", default=5, cast=int)
+AI_SIMILARITY_THRESHOLD = config("AI_SIMILARITY_THRESHOLD", default=0.55, cast=float)
+AI_HISTORY_LIMIT = config("AI_HISTORY_LIMIT", default=10, cast=int)
+AI_MAX_TOOL_ROUNDS = config("AI_MAX_TOOL_ROUNDS", default=4, cast=int)
+AI_REQUEST_TIMEOUT = config("AI_REQUEST_TIMEOUT", default=30, cast=int)
+
+SUPPORT_CONTACT_PHONES = [
+    p.strip()
+    for p in config(
+        "SUPPORT_CONTACT_PHONES",
+        default="+251 911 000 000,+251 116 000 000",
+    ).split(",")
+    if p.strip()
+]
+SUPPORT_CONTACT_EMAILS = [
+    e.strip()
+    for e in config(
+        "SUPPORT_CONTACT_EMAILS",
+        default="support@yoshop.et",
+    ).split(",")
+    if e.strip()
+]
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "[%(asctime)s] %(levelname)s %(name)s: %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "loggers": {
+        "project_apps.ai_assistant": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 
 

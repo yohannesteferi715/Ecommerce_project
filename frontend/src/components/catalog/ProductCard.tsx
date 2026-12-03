@@ -4,31 +4,21 @@ import { Star, Eye } from 'lucide-react';
 import type { ProductListItem } from '@/types/catalog';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { formatPriceRange } from '@/utils/currency';
 
 interface ProductCardProps {
   product: ProductListItem;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const formatPrice = (price: string | number | null): string => {
-    if (price === null || price === undefined) return '';
-    const num = typeof price === 'string' ? parseFloat(price) : price;
-    return isNaN(num) ? '' : `$${num.toFixed(2)}`;
-  };
-
   const renderPrice = () => {
-    const min = formatPrice(product.min_price);
-    const max = formatPrice(product.max_price);
-
-    if (min && max && min !== max) {
+    const priceText = formatPriceRange(product.min_price, product.max_price, 'ETB');
+    if (priceText) {
       return (
-        <span className="font-bold text-gray-900 dark:text-slate-100 text-base">
-          {min} – {max}
+        <span className="font-bold text-gray-900 dark:text-slate-100 text-sm sm:text-base break-words">
+          {priceText}
         </span>
       );
-    }
-    if (min) {
-      return <span className="font-bold text-gray-900 dark:text-slate-100 text-base">{min}</span>;
     }
     return <span className="text-sm text-gray-500 dark:text-slate-400">View pricing</span>;
   };
@@ -53,8 +43,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           {/* Category Badge Overlay */}
           {product.category_name && (
-            <div className="absolute top-2.5 left-2.5">
-              <Badge variant="default" size="sm" className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm text-gray-800 dark:text-slate-200 border-gray-200/80 dark:border-slate-700/80">
+            <div className="absolute top-2.5 left-2.5 right-2.5 flex">
+              <Badge variant="default" size="sm" className="max-w-full truncate bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm text-gray-800 dark:text-slate-200 border-gray-200/80 dark:border-slate-700/80">
                 {product.category_name}
               </Badge>
             </div>
@@ -85,9 +75,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
 
           {/* Pricing & CTA */}
-          <div className="pt-2.5 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
-            {renderPrice()}
-            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-600 transition-colors">
+          <div className="pt-2.5 border-t border-gray-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">{renderPrice()}</div>
+            <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 group-hover:bg-brand-600 group-hover:text-white dark:group-hover:bg-brand-600 transition-colors">
               View Item
             </span>
           </div>

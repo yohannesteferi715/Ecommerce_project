@@ -18,7 +18,7 @@ const mockOrderDetail: OrderDetail = {
   discount_amount: '0.00',
   tax_amount: '0.00',
   total: '130.00',
-  currency: 'USD',
+  currency: 'ETB',
   item_count: 1,
   is_archived: false,
   is_cancellable: true,
@@ -106,7 +106,7 @@ describe('OrderDetailPage', () => {
     expect(screen.getByText('ORD-20261028-9999')).toBeInTheDocument();
     expect(screen.getByText('Premium Leather Jacket')).toBeInTheDocument();
     expect(screen.getByText(/123 Main Street/i)).toBeInTheDocument();
-    expect(screen.getByText('$130.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 130.00')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /cancel (this )?order/i }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /invoice \(pdf\)/i }).length).toBeGreaterThan(0);
   });

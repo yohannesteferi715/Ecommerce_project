@@ -18,6 +18,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import type { DealItem } from '@/types/deals';
+import { formatCurrency } from '@/utils/currency';
 
 export const DealsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'upcoming'>('active');
@@ -65,7 +66,7 @@ export const DealsPage: React.FC = () => {
   return (
     <div className="space-y-8 pb-16">
       {/* Hero Header */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 text-white p-8 sm:p-12 shadow-xl border border-indigo-800/40">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 text-white p-5 sm:p-10 lg:p-12 shadow-xl border border-indigo-800/40">
         <div className="relative z-10 max-w-2xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-rose-500/20 text-rose-300 border border-rose-500/30">
             <Flame className="w-4 h-4 text-rose-400 fill-current" />
@@ -80,8 +81,8 @@ export const DealsPage: React.FC = () => {
           </p>
 
           {/* Search bar inside hero */}
-          <div className="pt-2 flex items-center gap-2 max-w-md">
-            <div className="relative flex-1">
+          <div className="pt-2 flex flex-wrap sm:flex-nowrap items-center gap-2 max-w-md">
+            <div className="relative flex-1 min-w-0 w-full">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
@@ -111,7 +112,7 @@ export const DealsPage: React.FC = () => {
 
       {/* Cart Feedback Toast */}
       {cartSuccessMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-slate-900 text-white shadow-2xl border border-slate-700 animate-slide-up">
+        <div className="fixed bottom-20 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3.5 rounded-2xl bg-slate-900 text-white shadow-2xl border border-slate-700 animate-slide-up max-w-md">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
           <span className="text-sm font-medium">{cartSuccessMessage}</span>
           <Link
@@ -125,11 +126,11 @@ export const DealsPage: React.FC = () => {
 
       {/* Segmented Filter Control */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700">
+        <div className="inline-flex flex-wrap sm:flex-nowrap max-w-full p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700">
           <button
             type="button"
             onClick={() => setActiveTab('active')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'active'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -141,7 +142,7 @@ export const DealsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('upcoming')}
-            className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
+            className={`flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
               activeTab === 'upcoming'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -206,7 +207,7 @@ export const DealsPage: React.FC = () => {
           {deals.map((deal) => (
             <div
               key={deal.id}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+              className="p-4 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
             >
               {/* Campaign Header */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
@@ -337,13 +338,13 @@ const DealItemCard: React.FC<DealItemCardProps> = ({
           )}
 
           {/* Pricing Priority Display */}
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
-              ${dealPrice.toFixed(2)}
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+            <span className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+              {formatCurrency(dealPrice)}
             </span>
             {regularPrice > dealPrice && (
-              <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through">
-                ${regularPrice.toFixed(2)}
+              <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through whitespace-nowrap">
+                {formatCurrency(regularPrice)}
               </span>
             )}
           </div>

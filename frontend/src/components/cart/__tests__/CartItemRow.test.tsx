@@ -39,8 +39,8 @@ describe('CartItemRow', () => {
 
     expect(screen.getByText('Cotton Casual Shirt')).toBeInTheDocument();
     expect(screen.getByText('SKU-SHIRT-M')).toBeInTheDocument();
-    expect(screen.getByText('Unit: $28.00')).toBeInTheDocument();
-    expect(screen.getByText('$56.00')).toBeInTheDocument();
+    expect(screen.getByText('Unit: ETB 28.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 56.00')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 

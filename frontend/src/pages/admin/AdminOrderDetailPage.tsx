@@ -15,12 +15,9 @@ import {
   RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
-import {
-  useGetAdminOrderDetailQuery,
-  useTransitionOrderStatusMutation,
-  useCancelAdminOrderMutation,
-} from '@/services/adminApi';
+import { useGetAdminOrderDetailQuery, useTransitionOrderStatusMutation, useCancelAdminOrderMutation } from '@/services/adminApi';
 import type { OrderStatus, FulfillmentStatus } from '@/types/orders';
+import { formatCurrency } from '@/utils/currency';
 
 const STATUS_BADGE: Record<OrderStatus, { bg: string; label: string }> = {
   pending: { bg: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400', label: 'Pending' },
@@ -143,25 +140,27 @@ export const AdminOrderDetailPage: React.FC = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Orders List
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 font-mono">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 font-mono break-all">
               {order.order_number}
             </h1>
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadge.bg}`}
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${statusBadge.bg}`}
             >
               {statusBadge.label}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-            <Clock className="w-3.5 h-3.5" />
-            <span>Placed on {dateFormatted}</span>
-            <span>•</span>
-            <span className="font-mono text-neutral-400">{order.id}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>Placed on {dateFormatted}</span>
+            </span>
+            <span className="hidden sm:inline">•</span>
+            <span className="font-mono text-neutral-400 break-all">{order.id}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition"
@@ -197,7 +196,7 @@ export const AdminOrderDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Order Status Stepper & Actions */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 Order Status
               </span>
@@ -255,10 +254,12 @@ export const AdminOrderDetailPage: React.FC = () => {
               )}
 
               {order.status === 'cancelled' && (
-                <span className="inline-flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium">
-                  <XCircle className="w-4 h-4" />
-                  Order cancelled
-                  {order.cancellation_reason && ` (${order.cancellation_reason})`}
+                <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-red-600 dark:text-red-400 font-medium break-words">
+                  <XCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    Order cancelled
+                    {order.cancellation_reason && ` (${order.cancellation_reason})`}
+                  </span>
                 </span>
               )}
             </div>
@@ -266,7 +267,7 @@ export const AdminOrderDetailPage: React.FC = () => {
 
           {/* Fulfillment Status Stepper & Actions */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 Fulfillment Status
               </span>
@@ -340,36 +341,33 @@ export const AdminOrderDetailPage: React.FC = () => {
 
             <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
               {order.items?.map((item) => (
-                <div key={item.id} className="p-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
+                <div key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                     <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-500 shrink-0">
                       <Package className="w-5 h-5" />
                     </div>
-                    <div>
-                      <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-medium text-neutral-900 dark:text-neutral-100 break-words">
                         {item.product_name}
                       </h4>
-                      <div className="flex items-center gap-2 text-xs text-neutral-400 mt-0.5">
-                        <span className="font-mono">SKU: {item.sku}</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-400 mt-0.5">
+                        <span className="font-mono break-all">SKU: {item.sku}</span>
                         {item.variant_attributes && item.variant_attributes.length > 0 && (
                           <>
                             <span>•</span>
-                            <span>{JSON.stringify(item.variant_attributes)}</span>
+                            <span className="break-words">{JSON.stringify(item.variant_attributes)}</span>
                           </>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-left sm:text-right shrink-0 pl-13 sm:pl-0">
                     <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                      {order.currency || 'ETB'}{' '}
-                      {parseFloat(item.line_total || '0').toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                      })}
+                      {formatCurrency(item.line_total, order.currency)}
                     </div>
                     <div className="text-xs text-neutral-400">
-                      {item.quantity} × {order.currency || 'ETB'} {item.unit_price}
+                      {item.quantity} × {formatCurrency(item.unit_price, order.currency)}
                     </div>
                   </div>
                 </div>
@@ -377,43 +375,39 @@ export const AdminOrderDetailPage: React.FC = () => {
             </div>
 
             {/* Financial Breakdown */}
-            <div className="p-5 bg-neutral-50/50 dark:bg-neutral-800/20 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-sm">
-              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
+            <div className="p-4 sm:p-5 bg-neutral-50/50 dark:bg-neutral-800/20 border-t border-neutral-200 dark:border-neutral-800 space-y-2 text-sm">
+              <div className="flex justify-between gap-2 text-neutral-600 dark:text-neutral-400">
                 <span>Subtotal</span>
-                <span>
-                  {order.currency || 'ETB'} {parseFloat(order.subtotal || '0').toFixed(2)}
+                <span className="font-medium">
+                  {formatCurrency(order.subtotal, order.currency)}
                 </span>
               </div>
-              <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
+              <div className="flex justify-between gap-2 text-neutral-600 dark:text-neutral-400">
                 <span>Shipping Fee</span>
-                <span>
-                  {order.currency || 'ETB'} {parseFloat(order.shipping_fee || '0').toFixed(2)}
+                <span className="font-medium">
+                  {formatCurrency(order.shipping_fee, order.currency)}
                 </span>
               </div>
               {parseFloat(order.discount_amount || '0') > 0 && (
-                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                <div className="flex justify-between gap-2 text-emerald-600 dark:text-emerald-400">
                   <span>Discount</span>
-                  <span>
-                    -{order.currency || 'ETB'} {parseFloat(order.discount_amount).toFixed(2)}
+                  <span className="font-medium">
+                    -{formatCurrency(order.discount_amount, order.currency)}
                   </span>
                 </div>
               )}
               {parseFloat(order.tax_amount || '0') > 0 && (
-                <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
+                <div className="flex justify-between gap-2 text-neutral-600 dark:text-neutral-400">
                   <span>Tax</span>
-                  <span>
-                    {order.currency || 'ETB'} {parseFloat(order.tax_amount).toFixed(2)}
+                  <span className="font-medium">
+                    {formatCurrency(order.tax_amount, order.currency)}
                   </span>
                 </div>
               )}
-              <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex justify-between font-bold text-base text-neutral-900 dark:text-neutral-100">
+              <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex justify-between gap-2 font-bold text-base text-neutral-900 dark:text-neutral-100">
                 <span>Total Amount</span>
                 <span>
-                  {order.currency || 'ETB'}{' '}
-                  {parseFloat(order.total || '0').toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  {formatCurrency(order.total, order.currency)}
                 </span>
               </div>
             </div>
@@ -475,7 +469,7 @@ export const AdminOrderDetailPage: React.FC = () => {
               </div>
               <div className="flex justify-between items-center text-xs text-neutral-500 dark:text-neutral-400 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                 <span>Currency</span>
-                <span className="font-mono">{order.currency || 'ETB'}</span>
+                <span className="font-mono">ETB</span>
               </div>
             </div>
           </div>
@@ -485,12 +479,12 @@ export const AdminOrderDetailPage: React.FC = () => {
       {/* Cancel Order Modal */}
       {cancelModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl w-full max-w-md shadow-xl p-6 space-y-4">
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl p-4 sm:p-6 space-y-4">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
               Cancel Order
             </h3>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              Are you sure you want to cancel order <span className="font-mono font-bold">{order.order_number}</span>? Please provide a reason for records and customer notification.
+            <p className="text-sm text-neutral-500 dark:text-neutral-400 break-words">
+              Are you sure you want to cancel order <span className="font-mono font-bold break-all">{order.order_number}</span>? Please provide a reason for records and customer notification.
             </p>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-1.5">
@@ -504,7 +498,7 @@ export const AdminOrderDetailPage: React.FC = () => {
                 className="w-full px-3.5 py-2 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-red-500"
               />
             </div>
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}

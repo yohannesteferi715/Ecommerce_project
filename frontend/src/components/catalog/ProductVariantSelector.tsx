@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ProductVariant } from '@/types/catalog';
 import { Badge } from '@/components/ui/Badge';
+import { formatCurrency } from '@/utils/currency';
 
 interface ProductVariantSelectorProps {
   variants: ProductVariant[];
@@ -32,7 +33,7 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="text-sm font-semibold text-gray-900 dark:text-slate-200">
           Available Options & Variants
         </label>
@@ -58,10 +59,10 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
                 isSelected
                   ? 'border-brand-600 dark:border-brand-500 ring-2 ring-brand-200 dark:ring-brand-900 bg-brand-50/40 dark:bg-brand-950/40'
                   : 'border-gray-200 dark:border-slate-800 hover:border-gray-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
-              } ${!v.is_active ? 'opacity-40 cursor-not-allowed bg-gray-50 dark:bg-slate-850' : ''}`}
+              } ${!v.is_active ? 'opacity-40 cursor-not-allowed bg-gray-50 dark:bg-slate-800' : ''}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-xs sm:text-sm text-gray-900 dark:text-slate-100">
+              <div className="flex items-start justify-between gap-2 min-w-0">
+                <span className="font-medium text-xs sm:text-sm text-gray-900 dark:text-slate-100 min-w-0 break-words">
                   {formatVariantLabel(v)}
                 </span>
                 <Badge
@@ -72,14 +73,14 @@ export const ProductVariantSelector: React.FC<ProductVariantSelectorProps> = ({
                 </Badge>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="font-bold text-sm text-gray-900 dark:text-slate-100">
-                    ${parseFloat(String(v.current_price)).toFixed(2)}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-bold text-sm text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                    {formatCurrency(v.current_price)}
                   </span>
                   {(v.applied_promotion === 'deal' || (v.is_on_discount && v.discount_price)) && (
-                    <span className="text-xs text-gray-400 dark:text-slate-500 line-through">
-                      ${parseFloat(v.price).toFixed(2)}
+                    <span className="text-xs text-gray-400 dark:text-slate-500 line-through whitespace-nowrap">
+                      {formatCurrency(v.price)}
                     </span>
                   )}
                 </div>

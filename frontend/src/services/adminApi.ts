@@ -388,8 +388,14 @@ export const adminApi = baseApi.injectEndpoints({
     // ------------------------------------------------------------------------
     // Users Management
     // ------------------------------------------------------------------------
-    getAdminUsers: builder.query<AdminUser[], void>({
-      query: () => '/accounts/admin/users/',
+    getAdminUsers: builder.query<AdminUser[], { ordering?: string } | void>({
+      query: (params) => {
+        if (params && params.ordering) {
+          const qp = new URLSearchParams({ ordering: params.ordering });
+          return `/accounts/admin/users/?${qp.toString()}`;
+        }
+        return '/accounts/admin/users/';
+      },
       providesTags: ['User'],
     }),
 

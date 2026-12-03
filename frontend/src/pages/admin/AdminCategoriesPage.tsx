@@ -175,7 +175,7 @@ export const AdminCategoriesPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
               Categories
             </h1>
@@ -219,11 +219,11 @@ export const AdminCategoriesPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
           <select
             value={filterParent}
             onChange={(e) => setFilterParent(e.target.value as any)}
-            className="text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full sm:w-auto min-w-0 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="all">All Hierarchies</option>
             <option value="root">Root Categories Only</option>
@@ -233,7 +233,7 @@ export const AdminCategoriesPage: React.FC = () => {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as any)}
-            className="text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full sm:w-auto min-w-0 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -276,119 +276,182 @@ export const AdminCategoriesPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
-              <thead className="bg-neutral-50 dark:bg-neutral-800/50 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800">
-                <tr>
-                  <th className="px-6 py-3.5">Category Name</th>
-                  <th className="px-6 py-3.5">Parent</th>
-                  <th className="px-6 py-3.5 text-center">Sort Order</th>
-                  <th className="px-6 py-3.5 text-center">Featured</th>
-                  <th className="px-6 py-3.5 text-center">Status</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-                {filteredCategories.map((cat) => (
-                  <tr
-                    key={cat.id}
-                    className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3" style={{ paddingLeft: `${cat.level * 20}px` }}>
-                        <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/40 flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold shrink-0">
-                          {cat.level > 0 ? '↳' : <Layers className="w-4 h-4" />}
+          <>
+            {/* Mobile Cards */}
+            <div className="block md:hidden divide-y divide-neutral-200 dark:divide-neutral-800">
+              {filteredCategories.map((cat) => (
+                <div key={cat.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0" style={{ paddingLeft: `${Math.min(cat.level, 3) * 12}px` }}>
+                      <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/40 flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold shrink-0">
+                        {cat.level > 0 ? '↳' : <Layers className="w-4 h-4" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-medium text-neutral-900 dark:text-neutral-100 break-words">
+                          {cat.name}
                         </div>
-                        <div>
-                          <div className="font-medium text-neutral-900 dark:text-neutral-100">
-                            {cat.name}
-                          </div>
-                          <div className="text-xs text-neutral-400 dark:text-neutral-500 font-mono">
-                            /{cat.slug}
-                          </div>
+                        <div className="text-xs text-neutral-400 dark:text-neutral-500 font-mono truncate">
+                          /{cat.slug}
                         </div>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 text-neutral-500 dark:text-neutral-400 text-xs">
-                      {cat.parent ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                          Subcategory
-                        </span>
-                      ) : (
-                        <span className="text-neutral-400 italic">Root Category</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center font-mono text-xs">
-                      {cat.sort_order ?? 0}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {cat.featured ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-                          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                          Featured
-                        </span>
-                      ) : (
-                        <span className="text-xs text-neutral-400">—</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      {cat.is_active ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
-                          <XCircle className="w-3 h-3" />
-                          Inactive
+                    </div>
+                    {cat.is_active ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 shrink-0">
+                        <CheckCircle2 className="w-3 h-3" /> Active
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400 shrink-0">
+                        <XCircle className="w-3 h-3" /> Inactive
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 text-neutral-500 dark:text-neutral-400">
+                      <span>{cat.parent ? 'Subcategory' : 'Root Category'}</span>
+                      <span>• Sort: {cat.sort_order ?? 0}</span>
+                      {cat.featured && (
+                        <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> Featured
                         </span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleOpenEdit(cat)}
-                          className="p-1.5 rounded-lg text-neutral-500 hover:text-primary-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
-                          title="Edit category"
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(cat)}
-                          className="p-1.5 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
-                          title="Delete category"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleOpenEdit(cat)}
+                        className="p-2 rounded-lg text-neutral-500 hover:text-primary-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                        title="Edit category"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteTarget(cat)}
+                        className="p-2 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+                        title="Delete category"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto custom-scrollbar">
+              <table className="w-full min-w-[700px] text-left text-sm text-neutral-600 dark:text-neutral-300">
+                <thead className="bg-neutral-50 dark:bg-neutral-800/50 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800 whitespace-nowrap">
+                  <tr>
+                    <th className="px-4 lg:px-6 py-3.5">Category Name</th>
+                    <th className="px-4 lg:px-6 py-3.5">Parent</th>
+                    <th className="px-4 lg:px-6 py-3.5 text-center">Sort Order</th>
+                    <th className="px-4 lg:px-6 py-3.5 text-center">Featured</th>
+                    <th className="px-4 lg:px-6 py-3.5 text-center">Status</th>
+                    <th className="px-4 lg:px-6 py-3.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                  {filteredCategories.map((cat) => (
+                    <tr
+                      key={cat.id}
+                      className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition"
+                    >
+                      <td className="px-4 lg:px-6 py-4">
+                        <div className="flex items-center gap-3 min-w-0" style={{ paddingLeft: `${cat.level * 20}px` }}>
+                          <div className="w-8 h-8 rounded-lg bg-primary-50 dark:bg-primary-950/40 flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold shrink-0">
+                            {cat.level > 0 ? '↳' : <Layers className="w-4 h-4" />}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-medium text-neutral-900 dark:text-neutral-100 break-words">
+                              {cat.name}
+                            </div>
+                            <div className="text-xs text-neutral-400 dark:text-neutral-500 font-mono truncate">
+                              /{cat.slug}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 lg:px-6 py-4 text-neutral-500 dark:text-neutral-400 text-xs whitespace-nowrap">
+                        {cat.parent ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                            Subcategory
+                          </span>
+                        ) : (
+                          <span className="text-neutral-400 italic">Root Category</span>
+                        )}
+                      </td>
+                      <td className="px-4 lg:px-6 py-4 text-center font-mono text-xs whitespace-nowrap">
+                        {cat.sort_order ?? 0}
+                      </td>
+                      <td className="px-4 lg:px-6 py-4 text-center whitespace-nowrap">
+                        {cat.featured ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                            Featured
+                          </span>
+                        ) : (
+                          <span className="text-xs text-neutral-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 lg:px-6 py-4 text-center whitespace-nowrap">
+                        {cat.is_active ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+                            <XCircle className="w-3 h-3" />
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 lg:px-6 py-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleOpenEdit(cat)}
+                            className="p-1.5 rounded-lg text-neutral-500 hover:text-primary-600 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                            title="Edit category"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(cat)}
+                            className="p-1.5 rounded-lg text-neutral-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+                            title="Delete category"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {/* Create / Edit Modal Dialog */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl w-full max-w-lg shadow-xl overflow-hidden">
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 truncate">
                 {editingCategory ? 'Edit Category' : 'Create New Category'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Body */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {formError && (
                 <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 text-sm flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -465,7 +528,7 @@ export const AdminCategoriesPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center gap-6 pt-2">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-2">
                 <label className="flex items-center gap-2 cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -493,7 +556,7 @@ export const AdminCategoriesPage: React.FC = () => {
               </div>
 
               {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}

@@ -78,8 +78,8 @@ describe('DealsPage', () => {
     expect(screen.getByText(/Flash Deals & Special Sales/i)).toBeInTheDocument();
     expect(screen.getByText('Holiday Super Flash Sale')).toBeInTheDocument();
     expect(screen.getByText('Smart Phone X')).toBeInTheDocument();
-    expect(screen.getByText('$18000.00')).toBeInTheDocument();
-    expect(screen.getByText('$25000.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 18,000.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 25,000.00')).toBeInTheDocument();
     expect(screen.getByText(/-28% OFF/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Claim Deal/i })).toBeInTheDocument();
   });

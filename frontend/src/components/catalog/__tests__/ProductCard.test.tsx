@@ -34,7 +34,7 @@ describe('ProductCard', () => {
   it('renders price range correctly when min_price and max_price differ', () => {
     renderWithProviders(<ProductCard product={mockProduct} />);
 
-    expect(screen.getByText('$79.99 – $119.99')).toBeInTheDocument();
+    expect(screen.getByText('ETB 79.99 – ETB 119.99')).toBeInTheDocument();
   });
 
   it('renders single price when min_price and max_price are equal', () => {
@@ -45,7 +45,7 @@ describe('ProductCard', () => {
     };
     renderWithProviders(<ProductCard product={singlePriceProduct} />);
 
-    expect(screen.getByText('$49.99')).toBeInTheDocument();
+    expect(screen.getByText('ETB 49.99')).toBeInTheDocument();
   });
 
   it('links to the correct product detail page', () => {

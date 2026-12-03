@@ -370,7 +370,7 @@ def checkout_cart(
                 quantity_sold=F("quantity_sold") + qty
             )
 
-        currency = getattr(settings, "DEFAULT_CURRENCY", "USD")
+        currency = getattr(settings, "DEFAULT_CURRENCY", "ETB")
         order = _create_order_with_number(
             user=user,
             cart=cart,
@@ -765,4 +765,276 @@ def request_order_return(*, order_id, user, reason: str, details: str = "") -> O
         details=details.strip()[:1000] if details else "",
         status=OrderReturnRequest.Status.PENDING,
     )
+
+
+def _is_verified_tracking_url(url: str | None) -> bool:
+    """Return True only when url is a valid HTTP(S) tracking URL."""
+    if not url or not isinstance(url, str):
+        return False
+    from urllib.parse import urlparse
+
+    parsed = urlparse(url.strip())
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def _resolve_customer_order(*, order_id: str, user) -> Order:
+    """
+    Resolve an order strictly scoped to `user`.
+    Supports UUID primary keys or exact order_number (case-insensitive, with or without '#').
+    Never exposes another customer's order even if its ID or order_number is provided.
+    """
+    if not user or not getattr(user, "is_authenticated", False):
+        raise OrderNotFound("No matching order was found for your account.")
+
+    cleaned = (str(order_id or "")).strip()
+    if cleaned.startswith("#"):
+        cleaned = cleaned[1:].strip()
+    if not cleaned:
+        raise OrderNotFound("An order ID or order number is required.")
+
+    base_qs = Order.objects.filter(user=user).prefetch_related("items")
+
+    # Try UUID lookup first (only valid UUIDs match cleanly without DB error)
+    import uuid as _uuid
+
+    try:
+        parsed_uuid = _uuid.UUID(cleaned)
+        order = base_qs.filter(pk=parsed_uuid).first()
+        if order:
+            return order
+    except (ValueError, AttributeError):
+        pass
+
+    # Exact case-insensitive order_number match (e.g. ORD-20261108-1A2B3C4D or ORD-1025)
+    order = base_qs.filter(order_number__iexact=cleaned).first()
+    if order:
+        return order
+
+    # Support shorthand numeric/suffix references (e.g., "1025" matching "ORD-1025" or "...-1025")
+    # strictly within the authenticated user's own orders when unambiguous.
+    suffix_matches = list(base_qs.filter(order_number__iendswith=f"-{cleaned}")[:2])
+    if len(suffix_matches) == 1:
+        return suffix_matches[0]
+
+    raise OrderNotFound("No matching order was found for your account.")
+
+
+def _serialize_order_tracking_snapshot(order: Order) -> dict:
+    """Build sanitized tracking metadata without inventing carrier/URL/ETA values."""
+    tracking_number = (order.tracking_number or "").strip() or None
+    carrier_name = (order.carrier_name or "").strip() or None
+    raw_url = (order.tracking_url or "").strip()
+    tracking_url = raw_url if _is_verified_tracking_url(raw_url) else None
+    eta = order.estimated_delivery_date.isoformat() if order.estimated_delivery_date else None
+
+    if order.status == Order.Status.CANCELLED:
+        shipping_message = "This order has been cancelled."
+    elif order.fulfillment_status == Order.FulfillmentStatus.DELIVERED:
+        shipping_message = "This order has been delivered."
+    elif order.fulfillment_status == Order.FulfillmentStatus.SHIPPED:
+        shipping_message = (
+            "Your order has been shipped."
+            if tracking_number
+            else "Your order has been shipped, though a carrier tracking number is not available yet."
+        )
+    elif order.fulfillment_status == Order.FulfillmentStatus.PROCESSING:
+        shipping_message = "Your order is being prepared for shipment and has not been shipped yet."
+    else:
+        shipping_message = "Your order has not been shipped yet."
+
+    return {
+        "order_id": order.order_number,
+        "order_uuid": str(order.id),
+        "shipping_status": order.fulfillment_status,
+        "shipping_status_display": order.get_fulfillment_status_display(),
+        "tracking_number": tracking_number,
+        "carrier_name": carrier_name,
+        "estimated_delivery_date": eta,
+        "tracking_url": tracking_url,
+        "tracking_available": bool(tracking_number or tracking_url),
+        "shipping_message": shipping_message,
+    }
+
+
+def get_customer_order_details(*, order_id: str, user) -> dict:
+    """Retrieve detailed information for a specific order owned by `user`."""
+    order = _resolve_customer_order(order_id=order_id, user=user)
+    tracking = _serialize_order_tracking_snapshot(order)
+    items = [
+        {
+            "product_name": item.product_name,
+            "quantity": item.quantity,
+            "unit_price": str(item.unit_price),
+            "line_total": str(item.line_total),
+        }
+        for item in order.items.all()[:10]
+    ]
+    return {
+        "order_id": order.order_number,
+        "order_uuid": str(order.id),
+        "order_date": order.created_at.isoformat(),
+        "order_status": order.status,
+        "order_status_display": order.get_status_display(),
+        "total_amount": str(order.total),
+        "currency": order.currency,
+        "payment_status": order.payment_status,
+        "payment_status_display": order.get_payment_status_display(),
+        "shipping_status": tracking["shipping_status"],
+        "shipping_status_display": tracking["shipping_status_display"],
+        "estimated_delivery_date": tracking["estimated_delivery_date"],
+        "tracking_number": tracking["tracking_number"],
+        "carrier_name": tracking["carrier_name"],
+        "tracking_url": tracking["tracking_url"],
+        "tracking_available": tracking["tracking_available"],
+        "shipping_message": tracking["shipping_message"],
+        "last_updated": order.updated_at.isoformat(),
+        "item_count": sum(i.quantity for i in order.items.all()),
+        "items": items,
+    }
+
+
+def get_customer_order_status(*, order_id: str, user) -> dict:
+    """Retrieve current status and fulfillment stage for a customer's order."""
+    order = _resolve_customer_order(order_id=order_id, user=user)
+    return {
+        "order_id": order.order_number,
+        "order_uuid": str(order.id),
+        "current_status": order.status,
+        "current_status_display": order.get_status_display(),
+        "payment_status": order.payment_status,
+        "payment_status_display": order.get_payment_status_display(),
+        "shipping_status": order.fulfillment_status,
+        "shipping_status_display": order.get_fulfillment_status_display(),
+        "last_updated": order.updated_at.isoformat(),
+    }
+
+
+def get_customer_latest_orders(*, user, limit: int = 5) -> dict:
+    """Retrieve the authenticated customer's most recent orders (active first, fallback to archived)."""
+    if not user or not getattr(user, "is_authenticated", False):
+        raise OrderNotFound("Authentication required to access your orders.")
+
+    safe_limit = max(1, min(int(limit or 5), 10))
+    orders = list(
+        Order.objects.filter(user=user, is_archived=False)
+        .prefetch_related("items")
+        .order_by("-created_at")[:safe_limit]
+    )
+    if not orders:
+        orders = list(
+            Order.objects.filter(user=user)
+            .prefetch_related("items")
+            .order_by("-created_at")[:safe_limit]
+        )
+    results = []
+    for order in orders:
+        tracking = _serialize_order_tracking_snapshot(order)
+        results.append(
+            {
+                "order_id": order.order_number,
+                "order_uuid": str(order.id),
+                "order_date": order.created_at.isoformat(),
+                "status": order.status,
+                "status_display": order.get_status_display(),
+                "payment_status": order.payment_status,
+                "shipping_status": order.fulfillment_status,
+                "shipping_status_display": order.get_fulfillment_status_display(),
+                "total_amount": str(order.total),
+                "currency": order.currency,
+                "estimated_delivery_date": tracking["estimated_delivery_date"],
+                "tracking_number": tracking["tracking_number"],
+                "tracking_url": tracking["tracking_url"],
+                "is_archived": order.is_archived,
+                "item_count": sum(i.quantity for i in order.items.all()),
+            }
+        )
+    return {
+        "count": len(results),
+        "orders": results,
+    }
+
+
+def get_customer_tracking_information(*, order_id: str, user) -> dict:
+    """Retrieve shipping and tracking information for an order belonging to `user`."""
+    order = _resolve_customer_order(order_id=order_id, user=user)
+    return _serialize_order_tracking_snapshot(order)
+
+
+def get_customer_pending_orders(*, user, limit: int = 10) -> dict:
+    """Retrieve orders belonging to `user` that have not reached completed or cancelled status."""
+    if not user or not getattr(user, "is_authenticated", False):
+        raise OrderNotFound("Authentication required to access your orders.")
+
+    safe_limit = max(1, min(int(limit or 10), 20))
+    orders = list(
+        Order.objects.filter(user=user)
+        .exclude(status__in=[Order.Status.COMPLETED, Order.Status.CANCELLED])
+        .prefetch_related("items")
+        .order_by("-created_at")[:safe_limit]
+    )
+    results = [
+        {
+            "order_id": order.order_number,
+            "order_uuid": str(order.id),
+            "order_date": order.created_at.isoformat(),
+            "current_status": order.status,
+            "current_status_display": order.get_status_display(),
+            "payment_status": order.payment_status,
+            "shipping_status": order.fulfillment_status,
+            "shipping_status_display": order.get_fulfillment_status_display(),
+            "total_amount": str(order.total),
+            "currency": order.currency,
+            "estimated_delivery_date": (
+                order.estimated_delivery_date.isoformat()
+                if order.estimated_delivery_date
+                else None
+            ),
+            "tracking_number": (order.tracking_number or "").strip() or None,
+        }
+        for order in orders
+    ]
+    return {
+        "count": len(results),
+        "orders": results,
+    }
+
+
+def update_order_tracking(
+    *,
+    order_id,
+    user,
+    tracking_number: str | None = None,
+    carrier_name: str | None = None,
+    tracking_url: str | None = None,
+    estimated_delivery_date=None,
+) -> Order:
+    """Staff-only update for verified shipping tracking details."""
+    if not getattr(user, "is_staff", False):
+        raise OrderError("Only staff can update order tracking details.")
+
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().get(pk=order_id)
+        except Order.DoesNotExist:
+            raise OrderNotFound("Order not found.")
+
+        update_fields = ["updated_at"]
+        if tracking_number is not None:
+            order.tracking_number = tracking_number.strip()[:120]
+            update_fields.append("tracking_number")
+        if carrier_name is not None:
+            order.carrier_name = carrier_name.strip()[:120]
+            update_fields.append("carrier_name")
+        if tracking_url is not None:
+            cleaned_url = tracking_url.strip()[:500]
+            if cleaned_url and not _is_verified_tracking_url(cleaned_url):
+                raise OrderError("Tracking URL must begin with http:// or https://.")
+            order.tracking_url = cleaned_url
+            update_fields.append("tracking_url")
+        if estimated_delivery_date is not None:
+            order.estimated_delivery_date = estimated_delivery_date or None
+            update_fields.append("estimated_delivery_date")
+
+        order.save(update_fields=update_fields)
+        return _load_order_for_response(order.pk)
 

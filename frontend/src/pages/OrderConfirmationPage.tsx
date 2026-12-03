@@ -8,6 +8,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { formatCurrency, normalizeCurrencyCode } from '@/utils/currency';
 
 export const OrderConfirmationPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -85,9 +86,9 @@ export const OrderConfirmationPage: React.FC = () => {
         <p className="text-sm text-gray-600 dark:text-slate-300 max-w-md mx-auto">
           Thank you for your order. We have received your purchase and the backend transaction has completed successfully.
         </p>
-        <div className="inline-flex items-center gap-2 bg-gray-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-sm font-medium text-gray-800 dark:text-slate-200 border border-gray-200 dark:border-slate-700">
+        <div className="inline-flex flex-wrap justify-center items-center gap-2 bg-gray-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-sm font-medium text-gray-800 dark:text-slate-200 border border-gray-200 dark:border-slate-700 max-w-full">
           <span>Order Number:</span>
-          <span className="font-mono font-bold text-brand-700 dark:text-brand-400">{order.order_number}</span>
+          <span className="font-mono font-bold text-brand-700 dark:text-brand-400 break-all">{order.order_number}</span>
         </div>
       </div>
 
@@ -157,36 +158,36 @@ export const OrderConfirmationPage: React.FC = () => {
         </CardHeader>
         <CardBody className="divide-y divide-gray-100 dark:divide-slate-800">
           {order.items.map((item) => (
-            <div key={item.id} className="py-3 flex items-center justify-between text-sm">
-              <div>
-                <p className="font-medium text-gray-900 dark:text-slate-100">{item.product_name}</p>
-                <p className="text-xs text-gray-500 dark:text-slate-400 font-mono">
-                  SKU: {item.sku} • Qty: {item.quantity} × ${parseFloat(item.unit_price).toFixed(2)}
+            <div key={item.id} className="py-3 flex items-start sm:items-center justify-between gap-3 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-gray-900 dark:text-slate-100 break-words">{item.product_name}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400 font-mono break-all">
+                  SKU: {item.sku} • Qty: {item.quantity} × {formatCurrency(item.unit_price, order.currency)}
                 </p>
               </div>
-              <span className="font-semibold text-gray-900 dark:text-slate-100">
-                ${parseFloat(item.line_total).toFixed(2)}
+              <span className="font-semibold text-gray-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+                {formatCurrency(item.line_total, order.currency)}
               </span>
             </div>
           ))}
 
           {/* Totals */}
           <div className="pt-4 space-y-2 text-sm">
-            <div className="flex justify-between text-gray-600 dark:text-slate-400">
+            <div className="flex justify-between gap-2 text-gray-600 dark:text-slate-400">
               <span>Subtotal</span>
-              <span className="font-medium text-gray-900 dark:text-slate-100">${parseFloat(order.subtotal).toFixed(2)}</span>
+              <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">{formatCurrency(order.subtotal, order.currency)}</span>
             </div>
-            <div className="flex justify-between text-gray-600 dark:text-slate-400">
+            <div className="flex justify-between gap-2 text-gray-600 dark:text-slate-400">
               <span>Shipping Fee</span>
-              <span className="font-medium text-gray-900 dark:text-slate-100">${parseFloat(order.shipping_fee).toFixed(2)}</span>
+              <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">{formatCurrency(order.shipping_fee, order.currency)}</span>
             </div>
-            <div className="flex justify-between text-gray-600 dark:text-slate-400">
+            <div className="flex justify-between gap-2 text-gray-600 dark:text-slate-400">
               <span>Tax</span>
-              <span className="font-medium text-gray-900 dark:text-slate-100">${parseFloat(order.tax_amount).toFixed(2)}</span>
+              <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">{formatCurrency(order.tax_amount, order.currency)}</span>
             </div>
-            <div className="flex justify-between text-base font-bold text-gray-900 dark:text-slate-100 pt-2 border-t border-gray-100 dark:border-slate-800">
-              <span>Total ({order.currency})</span>
-              <span className="text-xl text-brand-600 dark:text-brand-400">${parseFloat(order.total).toFixed(2)}</span>
+            <div className="flex flex-wrap justify-between gap-2 text-base font-bold text-gray-900 dark:text-slate-100 pt-2 border-t border-gray-100 dark:border-slate-800">
+              <span>Total ({normalizeCurrencyCode(order.currency)})</span>
+              <span className="text-lg sm:text-xl text-brand-600 dark:text-brand-400 whitespace-nowrap">{formatCurrency(order.total, order.currency)}</span>
             </div>
           </div>
         </CardBody>

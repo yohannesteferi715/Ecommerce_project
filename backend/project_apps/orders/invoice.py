@@ -254,6 +254,15 @@ def generate_order_invoice_pdf(order: Order) -> bytes:
         ]
     ]
 
+    raw_currency = (getattr(order, "currency", None) or "ETB").strip().upper()
+    display_currency = "ETB" if raw_currency in ("", "USD") else raw_currency
+
+    def fmt_etb(value) -> str:
+        num = float(value or 0)
+        if num < 0:
+            return f"-{display_currency} {abs(num):,.2f}"
+        return f"{display_currency} {num:,.2f}"
+
     items = list(order.items.all())
     for idx, item in enumerate(items, 1):
         # Attribute summary if any
@@ -279,9 +288,9 @@ def generate_order_invoice_pdf(order: Order) -> bytes:
         item_rows.append([
             Paragraph(str(idx), td_style),
             Paragraph(item_desc, td_style),
-            Paragraph(f"${float(item.unit_price):,.2f}", td_style),
+            Paragraph(fmt_etb(item.unit_price), td_style),
             Paragraph(str(item.quantity), td_style),
-            Paragraph(f"${float(item.line_total):,.2f}", td_bold_style),
+            Paragraph(fmt_etb(item.line_total), td_bold_style),
         ])
 
     items_table = Table(item_rows, colWidths=[25, 290, 80, 45, 100])
@@ -306,18 +315,18 @@ def generate_order_invoice_pdf(order: Order) -> bytes:
 
     # 4. Totals Breakdown Table
     summary_rows = [
-        [Paragraph("Subtotal:", td_style), Paragraph(f"${float(order.subtotal):,.2f}", td_bold_style)],
-        [Paragraph("Shipping Fee:", td_style), Paragraph(f"${float(order.shipping_fee):,.2f}" if order.shipping_fee > 0 else "Free", td_style)],
+        [Paragraph("Subtotal:", td_style), Paragraph(fmt_etb(order.subtotal), td_bold_style)],
+        [Paragraph("Shipping Fee:", td_style), Paragraph(fmt_etb(order.shipping_fee) if order.shipping_fee > 0 else "Free", td_style)],
     ]
     if order.discount_amount and order.discount_amount > 0:
         summary_rows.append([
             Paragraph("Total Discount:", td_style),
-            Paragraph(f"-${float(order.discount_amount):,.2f}", td_style),
+            Paragraph(fmt_etb(-Decimal(str(order.discount_amount))), td_style),
         ])
     if order.tax_amount and order.tax_amount > 0:
         summary_rows.append([
             Paragraph("Estimated Tax:", td_style),
-            Paragraph(f"${float(order.tax_amount):,.2f}", td_style),
+            Paragraph(fmt_etb(order.tax_amount), td_style),
         ])
 
     final_total_style = ParagraphStyle(
@@ -330,7 +339,7 @@ def generate_order_invoice_pdf(order: Order) -> bytes:
     )
     summary_rows.append([
         Paragraph("<b>FINAL TOTAL:</b>", final_total_style),
-        Paragraph(f"<b>${float(order.total):,.2f} {order.currency}</b>", final_total_style),
+        Paragraph(f"<b>{fmt_etb(order.total)}</b>", final_total_style),
     ])
 
     summary_table = Table(summary_rows, colWidths=[130, 90])
@@ -346,7 +355,7 @@ def generate_order_invoice_pdf(order: Order) -> bytes:
 
     # Wrap totals in a 2-column layout to align to the right side
     outer_totals_table = Table(
-        [[Paragraph("<font color='#64748b'>All amounts displayed in " + order.currency + ".</font>", td_muted_style), summary_table]],
+        [[Paragraph(f"<font color='#64748b'>All amounts displayed in {display_currency}.</font>", td_muted_style), summary_table]],
         colWidths=[320, 220],
     )
     outer_totals_table.setStyle(

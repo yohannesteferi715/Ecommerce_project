@@ -16,7 +16,7 @@ export const AdminProtectedRoute: React.FC = () => {
 
   if (isHydrating) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
+      <div className="min-h-screen flex items-center justify-center p-4 text-center bg-slate-900 text-white">
         <div className="flex flex-col items-center gap-3">
           <LoadingSpinner size="lg" className="text-purple-500" />
           <p className="text-sm font-medium text-slate-400">Verifying administrator session...</p>
@@ -32,7 +32,7 @@ export const AdminProtectedRoute: React.FC = () => {
   if (!user?.is_staff) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-5">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 text-center space-y-5">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center shadow-xs">
             <ShieldAlert className="w-7 h-7" />
           </div>
@@ -40,8 +40,8 @@ export const AdminProtectedRoute: React.FC = () => {
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               Restricted Admin Area
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              You are signed in as <span className="font-semibold text-slate-800 dark:text-slate-200">{user?.email}</span>, but this account does not have staff privileges.
+            <p className="text-sm text-slate-500 dark:text-slate-400 break-words">
+              You are signed in as <span className="font-semibold text-slate-800 dark:text-slate-200 break-all">{user?.email}</span>, but this account does not have staff privileges.
             </p>
           </div>
           <div className="pt-2 flex flex-col gap-2.5">

@@ -70,6 +70,10 @@ export interface OrderSummaryItem {
   is_archived: boolean;
   archived_at?: string | null;
   invoice_number?: string;
+  tracking_number?: string;
+  carrier_name?: string;
+  tracking_url?: string;
+  estimated_delivery_date?: string | null;
   is_cancellable: boolean;
   is_return_eligible: boolean;
   created_at: string;

@@ -11,11 +11,16 @@ venv/
 /media/
 staticfiles/
 
-# Docker
+# Docker & Environment Secrets
 *.env
 *.pyc
 *.swp
 docker-compose.override.yml
+
+# Database backups
+*.dump
+*.sql
+backups/
 
 # VSCode
 .vscode/

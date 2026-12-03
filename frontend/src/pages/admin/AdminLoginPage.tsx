@@ -68,11 +68,11 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950 text-white">
+    <div className="relative overflow-hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-950 to-purple-950 text-white">
       {/* Decorative background glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-brand-600/15 blur-3xl rounded-full pointer-events-none" />
 
-      <div className="relative z-10 w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6">
+      <div className="relative z-10 w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-5 sm:p-10 shadow-2xl space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 text-white shadow-lg shadow-brand-500/30 mb-2">
@@ -82,7 +82,7 @@ export const AdminLoginPage: React.FC = () => {
             YoShop <span className="text-brand-400">Admin</span>
           </h1>
           <p className="text-xs text-slate-400 flex items-center justify-center gap-1.5">
-            <EthiopianFlag className="w-4 h-3 rounded-2xs inline-block" />
+            <EthiopianFlag className="w-4 h-3 rounded-2xs inline-block shrink-0" />
             <span>Ethiopian Marketplace Control Center</span>
           </p>
         </div>
@@ -91,7 +91,7 @@ export const AdminLoginPage: React.FC = () => {
         {errorMessage && (
           <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-400" />
-            <span className="leading-relaxed">{errorMessage}</span>
+            <span className="leading-relaxed min-w-0 break-words">{errorMessage}</span>
           </div>
         )}
 

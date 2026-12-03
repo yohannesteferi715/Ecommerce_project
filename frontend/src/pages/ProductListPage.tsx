@@ -217,7 +217,7 @@ export const ProductListPage: React.FC = () => {
           {totalPages > 1 && (
             <nav
               aria-label="Pagination Navigation"
-              className="inline-flex items-center gap-1 rounded-xl bg-white dark:bg-slate-900 p-1 shadow-2xs border border-gray-200 dark:border-slate-800"
+              className="inline-flex flex-wrap items-center justify-center gap-1 max-w-full rounded-xl bg-white dark:bg-slate-900 p-1 shadow-2xs border border-gray-200 dark:border-slate-800"
             >
               {/* Previous Button */}
               <button
@@ -226,14 +226,14 @@ export const ProductListPage: React.FC = () => {
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage <= 1 || loading}
                 aria-label="Previous Page"
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-700 dark:text-slate-300"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span className="hidden sm:inline">Previous</span>
               </button>
 
               {/* Page Numbers */}
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center justify-center gap-1">
                 {getPageNumbers().map((pageItem, idx) => {
                   if (pageItem === 'ellipsis') {
                     return (

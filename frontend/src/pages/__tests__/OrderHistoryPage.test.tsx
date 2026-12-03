@@ -17,7 +17,7 @@ const mockOrders: OrderSummaryItem[] = [
     discount_amount: '0.00',
     tax_amount: '0.00',
     total: '100.00',
-    currency: 'USD',
+    currency: 'ETB',
     item_count: 2,
     is_archived: false,
     is_cancellable: true,
@@ -45,7 +45,7 @@ const mockOrders: OrderSummaryItem[] = [
     discount_amount: '0.00',
     tax_amount: '0.00',
     total: '265.00',
-    currency: 'USD',
+    currency: 'ETB',
     item_count: 3,
     is_archived: false,
     is_cancellable: false,
@@ -64,7 +64,7 @@ const mockOrders: OrderSummaryItem[] = [
     discount_amount: '0.00',
     tax_amount: '0.00',
     total: '55.00',
-    currency: 'USD',
+    currency: 'ETB',
     item_count: 1,
     is_archived: false,
     is_cancellable: false,
@@ -139,8 +139,8 @@ describe('OrderHistoryPage', () => {
     expect(screen.getByText('ORD-20261028-0001')).toBeInTheDocument();
     expect(screen.getByText('ORD-20261028-0002')).toBeInTheDocument();
     expect(screen.getByText('ORD-20261028-0003')).toBeInTheDocument();
-    expect(screen.getAllByText('$100.00').length).toBeGreaterThan(0);
-    expect(screen.getByText('$265.00')).toBeInTheDocument();
+    expect(screen.getAllByText('ETB 100.00').length).toBeGreaterThan(0);
+    expect(screen.getByText('ETB 265.00')).toBeInTheDocument();
 
     // Summary statistics cards
     expect(screen.getByText('Total Orders')).toBeInTheDocument();

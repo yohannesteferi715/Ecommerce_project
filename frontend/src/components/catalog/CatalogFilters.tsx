@@ -74,12 +74,12 @@ export const CatalogFilters: React.FC<CatalogFiltersProps> = ({
         </div>
 
         {/* Sort & Filter Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={params.ordering || '-created_at'}
             onChange={handleOrderingChange}
             aria-label="Sort products by"
-            className="text-sm border border-gray-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="flex-1 min-w-[130px] sm:flex-initial text-sm border border-gray-300 dark:border-slate-700 rounded-lg px-3 py-2 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <option value="-created_at">Newest First</option>
             <option value="created_at">Oldest First</option>
@@ -91,14 +91,14 @@ export const CatalogFilters: React.FC<CatalogFiltersProps> = ({
             variant={showAdvanced ? 'primary' : 'outline'}
             size="md"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-1.5 shrink-0"
           >
             <SlidersHorizontal className="w-4 h-4" />
             <span>Filters</span>
           </Button>
 
           {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={onReset} className="text-xs text-gray-500 dark:text-slate-400">
+            <Button variant="ghost" size="sm" onClick={onReset} className="text-xs text-gray-500 dark:text-slate-400 shrink-0">
               Clear All
             </Button>
           )}
@@ -109,9 +109,9 @@ export const CatalogFilters: React.FC<CatalogFiltersProps> = ({
       {showAdvanced && (
         <div className="pt-3 border-t border-gray-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Price Range */}
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">
-              Price Range ($)
+              Price Range (ETB)
             </label>
             <div className="flex items-center gap-2">
               <Input
@@ -121,9 +121,9 @@ export const CatalogFilters: React.FC<CatalogFiltersProps> = ({
                 step="0.01"
                 value={params.min_price !== undefined ? params.min_price : ''}
                 onChange={handleMinPriceChange}
-                className="py-1.5 text-xs"
+                className="py-1.5 text-xs min-w-0"
               />
-              <span className="text-gray-400">–</span>
+              <span className="text-gray-400 shrink-0">–</span>
               <Input
                 type="number"
                 placeholder="Max"
@@ -131,13 +131,13 @@ export const CatalogFilters: React.FC<CatalogFiltersProps> = ({
                 step="0.01"
                 value={params.max_price !== undefined ? params.max_price : ''}
                 onChange={handleMaxPriceChange}
-                className="py-1.5 text-xs"
+                className="py-1.5 text-xs min-w-0"
               />
             </div>
           </div>
 
           {/* Availability & Deals Toggles */}
-          <div className="sm:col-span-2 flex flex-wrap items-center gap-6 pt-5">
+          <div className="sm:col-span-2 flex flex-wrap items-center gap-4 sm:gap-6 pt-1 sm:pt-5">
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"

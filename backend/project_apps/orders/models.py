@@ -24,7 +24,7 @@ from django.utils import timezone
 
 
 def default_currency() -> str:
-    return getattr(settings, "DEFAULT_CURRENCY", "USD")
+    return getattr(settings, "DEFAULT_CURRENCY", "ETB")
 
 
 def generate_order_number() -> str:
@@ -127,6 +127,10 @@ class Order(models.Model):
     is_archived = models.BooleanField(default=False, db_index=True)
     archived_at = models.DateTimeField(null=True, blank=True)
     invoice_number = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    tracking_number = models.CharField(max_length=120, blank=True, default="", db_index=True)
+    carrier_name = models.CharField(max_length=120, blank=True, default="")
+    tracking_url = models.URLField(max_length=500, blank=True, default="")
+    estimated_delivery_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

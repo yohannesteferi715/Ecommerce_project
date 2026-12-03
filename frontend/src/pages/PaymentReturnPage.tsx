@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { formatCurrency } from '@/utils/currency';
 
 export const PaymentReturnPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -92,7 +93,7 @@ export const PaymentReturnPage: React.FC = () => {
 
   if (!merchantRef) {
     return (
-      <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
+      <div className="max-w-md mx-auto py-12 sm:py-16 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-amber-500 mx-auto" />
         <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Reference Not Found</h2>
         <p className="text-sm text-gray-600 dark:text-slate-400">
@@ -124,7 +125,7 @@ export const PaymentReturnPage: React.FC = () => {
 
   if (isError || !payment) {
     return (
-      <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
+      <div className="max-w-md mx-auto py-12 sm:py-16 text-center space-y-4">
         <XCircle className="w-12 h-12 text-red-500 mx-auto" />
         <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Unable to Verify Payment</h2>
         <p className="text-sm text-gray-600 dark:text-slate-400">
@@ -147,7 +148,7 @@ export const PaymentReturnPage: React.FC = () => {
   // SUCCESS STATE
   if (isSuccess) {
     return (
-      <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
+      <div className="max-w-xl mx-auto py-6 sm:py-10 space-y-6">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-emerald-50/50 dark:ring-emerald-950/30">
             <CheckCircle2 className="w-10 h-10" />
@@ -168,32 +169,32 @@ export const PaymentReturnPage: React.FC = () => {
             <h3 className="text-sm font-semibold text-emerald-950 dark:text-emerald-300">Payment Receipt Details</h3>
           </CardHeader>
           <CardBody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
-            <div className="py-2.5 flex justify-between">
+            <div className="py-2.5 flex flex-wrap justify-between gap-2">
               <span className="text-gray-500 dark:text-slate-400">Order Number</span>
-              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
+              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100 break-all">{payment.order_number}</span>
             </div>
-            <div className="py-2.5 flex justify-between">
+            <div className="py-2.5 flex flex-wrap justify-between gap-2">
               <span className="text-gray-500 dark:text-slate-400">Merchant Reference</span>
-              <span className="font-mono text-gray-700 dark:text-slate-300">{payment.merchant_reference}</span>
+              <span className="font-mono text-gray-700 dark:text-slate-300 break-all">{payment.merchant_reference}</span>
             </div>
             {payment.chapa_reference && (
-              <div className="py-2.5 flex justify-between">
+              <div className="py-2.5 flex flex-wrap justify-between gap-2">
                 <span className="text-gray-500 dark:text-slate-400">Chapa Reference</span>
-                <span className="font-mono text-gray-700 dark:text-slate-300">{payment.chapa_reference}</span>
+                <span className="font-mono text-gray-700 dark:text-slate-300 break-all">{payment.chapa_reference}</span>
               </div>
             )}
             {payment.payment_method && (
-              <div className="py-2.5 flex justify-between">
+              <div className="py-2.5 flex flex-wrap justify-between gap-2">
                 <span className="text-gray-500 dark:text-slate-400">Payment Channel</span>
                 <span className="font-medium text-gray-800 dark:text-slate-200 capitalize">
                   {payment.payment_method.replace(/_/g, ' ')}
                 </span>
               </div>
             )}
-            <div className="py-2.5 flex justify-between items-center">
+            <div className="py-2.5 flex flex-wrap justify-between items-center gap-2">
               <span className="text-gray-500 dark:text-slate-400">Amount Paid</span>
-              <span className="text-lg font-bold text-brand-700 dark:text-brand-400">
-                {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
+              <span className="text-lg font-bold text-brand-700 dark:text-brand-400 whitespace-nowrap">
+                {formatCurrency(payment.amount, payment.currency)}
               </span>
             </div>
           </CardBody>
@@ -222,7 +223,7 @@ export const PaymentReturnPage: React.FC = () => {
   // PENDING / PROCESSING STATE
   if (isPending) {
     return (
-      <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
+      <div className="max-w-xl mx-auto py-6 sm:py-10 space-y-6">
         <div className="text-center space-y-3">
           <div className="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-amber-50/50 dark:ring-amber-950/30">
             <Clock className="w-10 h-10 animate-pulse" />
@@ -241,14 +242,14 @@ export const PaymentReturnPage: React.FC = () => {
 
         <Card className="border-amber-100 dark:border-amber-900/60">
           <CardBody className="space-y-4 text-sm">
-            <div className="flex justify-between border-b border-gray-100 dark:border-slate-800 pb-2">
+            <div className="flex flex-wrap justify-between gap-2 border-b border-gray-100 dark:border-slate-800 pb-2">
               <span className="text-gray-500 dark:text-slate-400">Order Number</span>
-              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
+              <span className="font-mono font-semibold text-gray-900 dark:text-slate-100 break-all">{payment.order_number}</span>
             </div>
-            <div className="flex justify-between border-b border-gray-100 dark:border-slate-800 pb-2">
+            <div className="flex flex-wrap justify-between gap-2 border-b border-gray-100 dark:border-slate-800 pb-2">
               <span className="text-gray-500 dark:text-slate-400">Amount</span>
-              <span className="font-bold text-gray-900 dark:text-slate-100">
-                {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
+              <span className="font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                {formatCurrency(payment.amount, payment.currency)}
               </span>
             </div>
             <div className="flex justify-between items-center text-xs text-gray-500 dark:text-slate-400 pt-1">
@@ -299,7 +300,7 @@ export const PaymentReturnPage: React.FC = () => {
 
   // FAILED / CANCELLED STATE
   return (
-    <div className="max-w-xl mx-auto py-10 px-4 space-y-6">
+    <div className="max-w-xl mx-auto py-6 sm:py-10 space-y-6">
       <div className="text-center space-y-3">
         <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-rose-950/60 text-red-600 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm ring-8 ring-red-50/50 dark:ring-rose-950/30">
           <XCircle className="w-10 h-10" />
@@ -326,19 +327,19 @@ export const PaymentReturnPage: React.FC = () => {
 
       <Card className="border-red-100 dark:border-rose-900/60">
         <CardBody className="divide-y divide-gray-100 dark:divide-slate-800 text-sm">
-          <div className="py-2.5 flex justify-between">
+          <div className="py-2.5 flex flex-wrap justify-between gap-2">
             <span className="text-gray-500 dark:text-slate-400">Order</span>
-            <span className="font-mono font-semibold text-gray-900 dark:text-slate-100">{payment.order_number}</span>
+            <span className="font-mono font-semibold text-gray-900 dark:text-slate-100 break-all">{payment.order_number}</span>
           </div>
-          <div className="py-2.5 flex justify-between">
+          <div className="py-2.5 flex flex-wrap justify-between gap-2">
             <span className="text-gray-500 dark:text-slate-400">Amount</span>
-            <span className="font-bold text-gray-900 dark:text-slate-100">
-              {parseFloat(payment.amount || '0').toFixed(2)} {payment.currency || 'ETB'}
+            <span className="font-bold text-gray-900 dark:text-slate-100 whitespace-nowrap">
+              {formatCurrency(payment.amount, payment.currency)}
             </span>
           </div>
-          <div className="py-2.5 flex justify-between">
+          <div className="py-2.5 flex flex-wrap justify-between gap-2">
             <span className="text-gray-500 dark:text-slate-400">Reference</span>
-            <span className="font-mono text-gray-700 dark:text-slate-300">{payment.merchant_reference}</span>
+            <span className="font-mono text-gray-700 dark:text-slate-300 break-all">{payment.merchant_reference}</span>
           </div>
 
           {/* Test Mode Simulation Tips */}

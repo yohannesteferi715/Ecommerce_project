@@ -38,6 +38,7 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Alert } from '@/components/ui/Alert';
+import { formatCurrency } from '@/utils/currency';
 import type {
   OrderFilterParams,
   OrderSummaryItem,
@@ -274,27 +275,27 @@ export const OrderHistoryPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          className={`p-4 rounded-xl shadow-lg border flex items-center justify-between transition-all ${
+          className={`p-3.5 sm:p-4 rounded-xl shadow-lg border flex items-center justify-between gap-2 transition-all ${
             toastMessage.type === 'success'
               ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
               : 'bg-rose-50 text-rose-900 border-rose-200'
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             {toastMessage.type === 'success' ? (
               <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             ) : (
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
             )}
-            <span className="text-sm font-medium">{toastMessage.text}</span>
+            <span className="text-sm font-medium break-words">{toastMessage.text}</span>
           </div>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-slate-600"
+            className="text-slate-400 hover:text-slate-600 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -304,7 +305,7 @@ export const OrderHistoryPage: React.FC = () => {
       {/* Reorder feedback banner */}
       {reorderResult && (
         <div className="p-4 bg-brand-50 border border-brand-200 rounded-2xl space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-bold text-brand-900 flex items-center gap-2">
               <ShoppingBag className="w-4 h-4 text-brand-600" />
               Reorder Updated Your Cart ({reorderResult.cart_item_count} items total)
@@ -471,21 +472,21 @@ export const OrderHistoryPage: React.FC = () => {
           </div>
 
           {/* Date Range Inputs */}
-          <div className="md:col-span-4 flex items-center gap-2">
+          <div className="md:col-span-4 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               title="Start Date"
-              className="w-full px-2.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full min-w-0 px-2.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
-            <span className="text-xs text-slate-400">to</span>
+            <span className="text-xs text-slate-400 text-center hidden sm:inline">to</span>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               title="End Date"
-              className="w-full px-2.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full min-w-0 px-2.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
 
@@ -507,7 +508,7 @@ export const OrderHistoryPage: React.FC = () => {
 
         {/* Date Presets Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800 text-xs">
-          <div className="flex items-center gap-1.5 text-slate-500">
+          <div className="flex flex-wrap items-center gap-1.5 text-slate-500">
             <Calendar className="w-3.5 h-3.5" />
             <span>Date Presets:</span>
             <button
@@ -557,9 +558,9 @@ export const OrderHistoryPage: React.FC = () => {
       {/* Error View */}
       {isError && (
         <Alert type="error" title="Failed to load orders">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span>There was a problem retrieving your orders. Please check your connection.</span>
-            <Button variant="outline" size="sm" onClick={() => refetch()} className="ml-4">
+            <Button variant="outline" size="sm" onClick={() => refetch()} className="sm:ml-4">
               <RefreshCw className="w-3.5 h-3.5 mr-1" />
               Retry
             </Button>
@@ -616,14 +617,14 @@ export const OrderHistoryPage: React.FC = () => {
                 key={order.id}
                 className="overflow-hidden hover:shadow-md transition-all border-slate-200 dark:border-slate-800"
               >
-                <CardBody className="p-5 space-y-4">
+                <CardBody className="p-4 sm:p-5 space-y-4">
                   {/* Top Bar: Order Number, Date, Badges */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           to={`/orders/${order.id}`}
-                          className="font-bold text-slate-900 dark:text-slate-100 text-base hover:text-brand-600 transition-colors"
+                          className="font-bold text-slate-900 dark:text-slate-100 text-base hover:text-brand-600 transition-colors break-all"
                         >
                           {order.order_number}
                         </Link>
@@ -670,13 +671,13 @@ export const OrderHistoryPage: React.FC = () => {
                         {order.items_summary.map((it) => (
                           <div
                             key={it.id}
-                            className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300"
+                            className="flex items-start justify-between gap-3 text-xs text-slate-600 dark:text-slate-300"
                           >
-                            <span className="font-medium text-slate-900 dark:text-slate-100 truncate max-w-md">
+                            <span className="font-medium text-slate-900 dark:text-slate-100 truncate min-w-0 flex-1 max-w-md">
                               {it.quantity} &times; {it.product_name}
                             </span>
-                            <span className="font-mono text-slate-700 dark:text-slate-300 font-semibold">
-                              ${parseFloat(it.line_total).toFixed(2)}
+                            <span className="font-mono text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap shrink-0">
+                              {formatCurrency(it.line_total, order.currency)}
                             </span>
                           </div>
                         ))}
@@ -698,11 +699,8 @@ export const OrderHistoryPage: React.FC = () => {
                     <div className="flex items-center gap-6">
                       <div>
                         <span className="text-slate-400 text-xs block">Order Total</span>
-                        <span className="font-extrabold text-slate-900 dark:text-slate-100 text-base">
-                          ${parseFloat(order.total).toFixed(2)}{' '}
-                          <span className="text-xs font-normal text-slate-500">
-                            {order.currency}
-                          </span>
+                        <span className="font-extrabold text-slate-900 dark:text-slate-100 text-base whitespace-nowrap">
+                          {formatCurrency(order.total, order.currency)}
                         </span>
                       </div>
                     </div>
@@ -806,13 +804,13 @@ export const OrderHistoryPage: React.FC = () => {
       {/* MODAL: Cancel Order */}
       {orderToCancel && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
                 <XCircle className="w-6 h-6" />
               </div>
-              <div>
-                <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 break-words">
                   Cancel Order {orderToCancel.order_number}?
                 </h3>
                 <p className="text-xs text-slate-500">This action will immediately stop order fulfillment.</p>
@@ -836,7 +834,7 @@ export const OrderHistoryPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -863,7 +861,7 @@ export const OrderHistoryPage: React.FC = () => {
       {/* MODAL: Archive Order */}
       {orderToArchive && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3 text-brand-600">
               <div className="w-10 h-10 rounded-2xl bg-brand-50 flex items-center justify-center text-brand-600">
                 <Archive className="w-6 h-6" />
@@ -877,7 +875,7 @@ export const OrderHistoryPage: React.FC = () => {
               Archiving hides this order from your default order history list. Your payment records, invoices, and tracking details remain preserved and accessible anytime from the <strong>Archived Orders</strong> tab.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -903,7 +901,7 @@ export const OrderHistoryPage: React.FC = () => {
       {/* MODAL: Restore Order */}
       {orderToRestore && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3 text-brand-600">
               <div className="w-10 h-10 rounded-2xl bg-brand-50 flex items-center justify-center text-brand-600">
                 <RotateCcw className="w-6 h-6" />
@@ -917,7 +915,7 @@ export const OrderHistoryPage: React.FC = () => {
               This will restore the order to your main Active Order History list.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -943,7 +941,7 @@ export const OrderHistoryPage: React.FC = () => {
       {/* MODAL: Request Return */}
       {orderToReturn && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3 text-amber-600">
               <div className="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600">
                 <Undo2 className="w-6 h-6" />
@@ -988,7 +986,7 @@ export const OrderHistoryPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"

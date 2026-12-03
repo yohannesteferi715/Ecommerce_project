@@ -226,14 +226,14 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                 }`}
               >
                 {/* Header row: Author, Badges, Date */}
-                <div className="flex items-start justify-between gap-3 mb-3.5">
-                  <div className="flex items-center gap-3.5">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-3.5">
+                  <div className="flex items-center gap-3.5 min-w-0">
                     {/* User Avatar */}
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-800 to-indigo-900 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs border border-purple-700/50">
                       {userInitial}
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-extrabold text-base text-slate-900 dark:text-slate-100">
                           {rev.user_name || 'Customer'}
@@ -318,14 +318,14 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
                   </div>
 
                   {rev.title && (
-                    <h5 className="font-extrabold text-base text-slate-900 dark:text-slate-100 leading-snug">
+                    <h5 className="font-extrabold text-base text-slate-900 dark:text-slate-100 leading-snug break-words">
                       {rev.title}
                     </h5>
                   )}
                 </div>
 
                 {/* Review Description */}
-                <p className="text-sm font-normal text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-4">
+                <p className="text-sm font-normal text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-line break-words mb-4">
                   {rev.comment}
                 </p>
 
@@ -348,7 +348,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-5 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-slate-200 dark:border-slate-800">
           <Button
             type="button"
             variant="outline"
@@ -361,7 +361,7 @@ export const ProductReviewsList: React.FC<ProductReviewsListProps> = ({
             Previous
           </Button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {Array.from({ length: totalPages }).map((_, idx) => {
               const pageNum = idx + 1;
               const isCurrent = pageNum === page;

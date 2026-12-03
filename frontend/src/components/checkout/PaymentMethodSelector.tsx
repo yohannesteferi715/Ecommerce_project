@@ -15,13 +15,13 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
 }) => {
   return (
     <Card className="border-gray-200 dark:border-slate-800 shadow-sm">
-      <CardHeader className="flex items-center justify-between py-4 border-b border-gray-100 dark:border-slate-800">
-        <div className="flex items-center gap-2">
-          <CreditCard className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 py-4 border-b border-gray-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 min-w-0">
+          <CreditCard className="w-5 h-5 text-brand-600 dark:text-brand-400 shrink-0" />
           <h2 className="text-base font-bold text-gray-900 dark:text-slate-100">Payment Method</h2>
         </div>
-        <div className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full font-medium border border-emerald-200 dark:border-emerald-800/80">
-          <ShieldCheck className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full font-medium border border-emerald-200 dark:border-emerald-800/80 shrink-0">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
           <span>256-bit Encrypted</span>
         </div>
       </CardHeader>
@@ -29,14 +29,14 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
         {/* Chapa Option */}
         <label
           htmlFor="payment-method-chapa"
-          className={`relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all ${
+          className={`relative flex flex-col p-3.5 sm:p-4 rounded-xl border-2 cursor-pointer transition-all ${
             selectedMethod === 'chapa'
               ? 'border-brand-600 bg-brand-50/20 dark:bg-brand-950/30 shadow-sm'
               : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900'
           } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
         >
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
               <input
                 id="payment-method-chapa"
                 type="radio"
@@ -45,12 +45,12 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
                 checked={selectedMethod === 'chapa'}
                 onChange={() => !disabled && onSelect('chapa')}
                 disabled={disabled}
-                className="w-4 h-4 text-brand-600 border-gray-300 dark:border-slate-600 focus:ring-brand-500"
+                className="w-4 h-4 mt-1 text-brand-600 border-gray-300 dark:border-slate-600 focus:ring-brand-500 shrink-0"
               />
-              <div>
-                <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm flex items-center gap-2">
-                  Chapa Gateway (Online Payment)
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+              <div className="min-w-0 flex-1">
+                <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm flex flex-wrap items-center gap-2">
+                  <span>Chapa Gateway (Online Payment)</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800 whitespace-nowrap">
                     Recommended
                   </span>
                 </span>
@@ -109,14 +109,14 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
         {/* Cash on Delivery Option */}
         <label
           htmlFor="payment-method-cod"
-          className={`relative flex flex-col p-4 rounded-xl border-2 cursor-pointer transition-all ${
+          className={`relative flex flex-col p-3.5 sm:p-4 rounded-xl border-2 cursor-pointer transition-all ${
             selectedMethod === 'cod'
               ? 'border-brand-600 bg-brand-50/20 dark:bg-brand-950/30 shadow-sm'
               : 'border-gray-200 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900'
           } ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
         >
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
               <input
                 id="payment-method-cod"
                 type="radio"
@@ -125,12 +125,12 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
                 checked={selectedMethod === 'cod'}
                 onChange={() => !disabled && onSelect('cod')}
                 disabled={disabled}
-                className="w-4 h-4 text-brand-600 border-gray-300 dark:border-slate-600 focus:ring-brand-500"
+                className="w-4 h-4 mt-1 text-brand-600 border-gray-300 dark:border-slate-600 focus:ring-brand-500 shrink-0"
               />
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm flex items-center gap-2">
-                  <Banknote className="w-4 h-4 text-gray-600 dark:text-slate-400" />
-                  Cash on Delivery
+                  <Banknote className="w-4 h-4 text-gray-600 dark:text-slate-400 shrink-0" />
+                  <span>Cash on Delivery</span>
                 </span>
                 <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                   Pay with cash or mobile money transfer when your items are delivered to your door.

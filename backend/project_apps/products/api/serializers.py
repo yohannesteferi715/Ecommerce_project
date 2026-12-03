@@ -348,23 +348,32 @@ class ProductListSerializer(serializers.ModelSerializer):
             return obj.featured_image.url
         return None
 
+    def _get_price_bounds(self, obj):
+        """Compute (min_price, max_price) once per product using prefetched active variants when available."""
+        if not hasattr(obj, '_cached_price_bounds'):
+            variants = getattr(obj, '_prefetched_active_variants', None)
+            if variants is None:
+                variants = list(obj.variants.filter(is_active=True))
+            if not variants:
+                obj._cached_price_bounds = (None, None)
+            else:
+                prices = [_get_current_price_for_variant(v) for v in variants]
+                obj._cached_price_bounds = (min(prices), max(prices))
+        return obj._cached_price_bounds
+
     def get_min_price(self, obj):
         """Minimum price among active variants, accounting for current discounts"""
-        variants = obj.variants.filter(is_active=True)
-        if not variants.exists():
-            return None
-        return min(_get_current_price_for_variant(v) for v in variants)
+        return self._get_price_bounds(obj)[0]
 
     def get_max_price(self, obj):
         """Maximum price among active variants, accounting for current discounts"""
-        variants = obj.variants.filter(is_active=True)
-        if not variants.exists():
-            return None
-        return max(_get_current_price_for_variant(v) for v in variants)
+        return self._get_price_bounds(obj)[1]
 
     def get_average_rating(self, obj):
         """Average rating from approved reviews, computed in SQL"""
-        # O2 FIX: Avg is now imported at module level, not inside each method call
+        if hasattr(obj, 'avg_approved_rating'):
+            avg = obj.avg_approved_rating
+            return round(float(avg), 1) if avg is not None else None
         result = obj.reviews.filter(is_approved=True).aggregate(avg=Avg('rating'))
         avg = result['avg']
         return round(avg, 1) if avg is not None else None
@@ -397,21 +406,31 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             return obj.featured_image.url
         return None
 
+    def _get_approved_reviews(self, obj):
+        if not hasattr(obj, '_cached_approved_reviews'):
+            prefetched = getattr(obj, '_prefetched_approved_reviews', None)
+            obj._cached_approved_reviews = (
+                list(prefetched)
+                if prefetched is not None
+                else list(obj.reviews.filter(is_approved=True).select_related('user', 'product'))
+            )
+        return obj._cached_approved_reviews
+
     def get_reviews(self, obj):
         """Return approved reviews"""
-        reviews = obj.reviews.filter(is_approved=True)
+        reviews = self._get_approved_reviews(obj)
         return ProductReviewSerializer(reviews, many=True, context=self.context).data
 
     def get_average_rating(self, obj):
-        """Average rating from approved reviews, computed in SQL"""
-        # O2 FIX: Avg imported at module level
-        result = obj.reviews.filter(is_approved=True).aggregate(avg=Avg('rating'))
-        avg = result['avg']
-        return round(avg, 1) if avg is not None else None
+        """Average rating from approved reviews"""
+        reviews = self._get_approved_reviews(obj)
+        if not reviews:
+            return None
+        return round(sum(r.rating for r in reviews) / len(reviews), 1)
 
     def get_total_reviews(self, obj):
         """Total count of approved reviews"""
-        return obj.reviews.filter(is_approved=True).count()
+        return len(self._get_approved_reviews(obj))
 
 
 class ProductCreateUpdateSerializer(serializers.ModelSerializer):

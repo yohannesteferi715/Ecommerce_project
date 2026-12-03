@@ -11,8 +11,9 @@ WORKDIR /app
 # Copy requirements first for caching
 COPY requirements.txt .
 
-# Install Python dependencies (no separate pip upgrade to avoid PyPI timeout)
-RUN python -m pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies (prefer IPv4 DNS resolution and avoid transient PyPI timeouts)
+RUN echo "precedence ::ffff:0:0/96  100" >> /etc/gai.conf \
+    && python -m pip --default-timeout=120 install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the project code
 COPY . .

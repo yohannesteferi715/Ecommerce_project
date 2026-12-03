@@ -3,6 +3,7 @@ import { Trash2, AlertTriangle, AlertCircle } from 'lucide-react';
 import type { CartItem } from '@/types/cart';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { formatCurrency } from '@/utils/currency';
 
 interface CartItemRowProps {
   item: CartItem;
@@ -38,7 +39,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Item details */}
-        <div className="flex-1 space-y-1">
+        <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="font-semibold text-gray-900 dark:text-slate-100 text-base">
               {variant.product_name}
@@ -58,12 +59,12 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-slate-400">
-            <span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-slate-400">
+            <span className="break-all">
               SKU: <span className="font-mono text-gray-700 dark:text-slate-300">{variant.sku}</span>
             </span>
-            <span>•</span>
-            <span>Unit: ${parseFloat(unit_price).toFixed(2)}</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="whitespace-nowrap">Unit: {formatCurrency(unit_price)}</span>
             {item.applied_promotion === 'deal' && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                 ⚡ {item.deal_name || 'Deal Applied'}
@@ -87,7 +88,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
         </div>
 
         {/* Controls: Quantity stepper, Line Total & Remove */}
-        <div className="flex items-center justify-between sm:justify-end gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-slate-800">
           {/* Quantity Stepper */}
           <div className="flex items-center border border-gray-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-800">
             <button
@@ -114,9 +115,9 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
           </div>
 
           {/* Line Total */}
-          <div className="text-right min-w-[5.5rem]">
-            <span className="font-bold text-base text-gray-900 dark:text-slate-100">
-              ${parseFloat(line_total).toFixed(2)}
+          <div className="text-right sm:min-w-[6.5rem]">
+            <span className="font-bold text-base text-gray-900 dark:text-slate-100 whitespace-nowrap">
+              {formatCurrency(line_total)}
             </span>
             <p className="text-[11px] text-gray-400">total</p>
           </div>

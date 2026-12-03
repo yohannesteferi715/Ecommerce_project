@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useLoginMutation } from '@/services/authApi';
 import { useAppDispatch } from '@/store/hooks';
@@ -19,8 +19,14 @@ interface LocationState {
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
   const locationState = location.state as LocationState | null;
+  const redirectQuery = searchParams.get('redirect');
+  const safeRedirectQuery =
+    redirectQuery && redirectQuery.startsWith('/') && !redirectQuery.startsWith('//')
+      ? redirectQuery
+      : null;
 
   const [loginUser, { isLoading }] = useLoginMutation();
 
@@ -82,8 +88,8 @@ export const LoginPage: React.FC = () => {
       // Update Redux auth state
       dispatch(setCredentials(response.user));
 
-      // Navigate to previous target or home
-      const destination = locationState?.from?.pathname || '/';
+      // Navigate to explicit redirect param, previous target, or home
+      const destination = safeRedirectQuery || locationState?.from?.pathname || '/';
       navigate(destination, { replace: true });
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'data' in err) {
@@ -133,18 +139,34 @@ export const LoginPage: React.FC = () => {
               </Alert>
             )}
 
+            {/* Hidden dummy inputs to prevent browser password managers from autofilling admin credentials into the customer login form */}
+            <div
+              style={{
+                position: 'absolute',
+                opacity: 0,
+                height: 0,
+                width: 0,
+                zIndex: -1,
+                overflow: 'hidden',
+              }}
+              aria-hidden="true"
+            >
+              <input type="text" name="fake_username_autofill" tabIndex={-1} autoComplete="off" />
+              <input type="password" name="fake_password_autofill" tabIndex={-1} autoComplete="off" />
+            </div>
+
             <Input
               label="Email Address"
               id="email"
               name="email"
               type="email"
               required
-              placeholder="customer@example.com"
+              placeholder="you@example.com"
               value={formData.email}
               onChange={handleChange}
               error={fieldErrors.email}
               disabled={isLoading}
-              autoComplete="off"
+              autoComplete="username"
             />
 
             <Input
@@ -186,7 +208,7 @@ export const LoginPage: React.FC = () => {
               <p className="text-sm text-gray-600 dark:text-slate-400">
                 Don't have an account?{' '}
                 <Link
-                  to="/register"
+                  to={safeRedirectQuery ? `/register?redirect=${encodeURIComponent(safeRedirectQuery)}` : '/register'}
                   className="font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline"
                 >
                   Create an Account

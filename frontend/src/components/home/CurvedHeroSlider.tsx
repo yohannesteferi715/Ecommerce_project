@@ -155,12 +155,15 @@ export const CurvedHeroSlider: React.FC = () => {
       />
 
       {/* Panoramic Curved Container with Arch Horizon */}
-      <div className="relative w-full overflow-hidden bg-slate-950 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] border-t border-slate-800/80 shadow-2xl pt-6 sm:pt-8 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8">
+      <div
+        data-carousel-track="true"
+        className="relative w-full overflow-hidden bg-slate-950 rounded-t-[36px] sm:rounded-t-[54px] lg:rounded-t-[64px] border-t border-slate-800/80 shadow-2xl pt-6 sm:pt-8 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8"
+      >
         {/* Subtle curved rim highlight */}
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
         {/* Category Navigation Pills (Fast option for jumping directly to any slide) */}
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 overflow-x-auto no-scrollbar py-1">
+        <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 overflow-x-auto no-scrollbar py-1 px-1">
           {slides.map((slide, idx) => {
             const isActive = idx === safeIndex;
             return (
@@ -230,7 +233,7 @@ export const CurvedHeroSlider: React.FC = () => {
                   willChange: 'transform, opacity',
                   transition: 'transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 450ms ease',
                 }}
-                className={`absolute w-[290px] sm:w-[380px] md:w-[440px] lg:w-[480px] h-[360px] sm:h-[420px] md:h-[460px] rounded-3xl overflow-hidden shadow-2xl select-none cursor-pointer ${
+                className={`absolute w-[min(272px,calc(100%-0.5rem))] sm:w-[380px] md:w-[440px] lg:w-[480px] h-[360px] sm:h-[420px] md:h-[460px] rounded-3xl overflow-hidden shadow-2xl select-none cursor-pointer ${
                   isCenter ? 'ring-1 ring-white/20' : 'hover:opacity-75'
                 }`}
               >
@@ -247,9 +250,9 @@ export const CurvedHeroSlider: React.FC = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
 
                 {/* Top Badge */}
-                <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
+                <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/50 text-white backdrop-blur-md border border-white/15 shadow-sm">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     {slide.tag}
                   </span>
                   {slide.priceNote && (
@@ -260,7 +263,7 @@ export const CurvedHeroSlider: React.FC = () => {
                 </div>
 
                 {/* Bottom Content Card */}
-                <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 z-10 text-white flex flex-col justify-end">
+                <div className="absolute bottom-0 inset-x-0 p-4 sm:p-6 z-10 text-white flex flex-col justify-end">
                   <h3 className="font-bold text-xl sm:text-2xl lg:text-3xl tracking-tight leading-snug drop-shadow-sm">
                     {slide.title}
                   </h3>
@@ -268,7 +271,7 @@ export const CurvedHeroSlider: React.FC = () => {
                     {slide.subtitle}
                   </p>
 
-                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                     <Link
                       to={slide.targetUrl}
                       onClick={(e) => e.stopPropagation()}

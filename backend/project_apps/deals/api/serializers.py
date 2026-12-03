@@ -47,28 +47,29 @@ class VariantDealSummarySerializer(serializers.ModelSerializer):
         ]
 
     def get_image_url(self, obj: ProductVariant) -> str | None:
-        # Check variant-specific image or fallback to featured product image
-        img = obj.images.first()
-        if img and img.image:
-            return img.image.url
+        # Use prefetched images when available to avoid N+1 image queries
+        variant_imgs = list(obj.images.all())
+        if variant_imgs and variant_imgs[0].image:
+            return variant_imgs[0].image.url
         if getattr(obj.product, 'featured_image', None) and obj.product.featured_image:
             return obj.product.featured_image.url
-        featured = ProductImage.objects.filter(product=obj.product, is_featured=True).first()
-        if featured and featured.image:
+        product_imgs = list(obj.product.images.all())
+        featured = next((img for img in product_imgs if img.is_featured and img.image), None)
+        if featured:
             return featured.image.url
-        any_img = ProductImage.objects.filter(product=obj.product).first()
-        if any_img and any_img.image:
-            return any_img.image.url
+        first_img = next((img for img in product_imgs if img.image), None)
+        if first_img:
+            return first_img.image.url
         return None
 
     def get_attributes_summary(self, obj: ProductVariant) -> list[dict]:
-        res = []
-        for va in obj.variant_attributes.select_related("attribute", "value").all():
-            res.append({
+        return [
+            {
                 "attribute": va.attribute.name,
                 "value": va.value.value,
-            })
-        return res
+            }
+            for va in obj.variant_attributes.all()
+        ]
 
 
 class DealItemPublicSerializer(serializers.ModelSerializer):
@@ -133,8 +134,8 @@ class DealPublicListSerializer(serializers.ModelSerializer):
         ]
 
     def get_sample_items(self, obj: Deal) -> list[dict]:
-        # Return first 4 items for card previews
-        items = obj.items.select_related("variant", "variant__product").all()[:4]
+        # Slice prefetched items list in Python instead of issuing a new query per deal
+        items = list(obj.items.all())[:4]
         return DealItemPublicSerializer(items, many=True, context=self.context).data
 
 

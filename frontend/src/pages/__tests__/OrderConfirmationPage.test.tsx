@@ -16,7 +16,7 @@ describe('OrderConfirmationPage', () => {
     discount_amount: '0.00',
     tax_amount: '0.00',
     total: '59.98',
-    currency: 'USD',
+    currency: 'ETB',
     item_count: 1,
     is_archived: false,
     is_cancellable: true,

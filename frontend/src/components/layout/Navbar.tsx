@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Sun,
   Moon,
+  Sparkles,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -102,7 +103,7 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
-    `px-3.5 py-2 text-[15px] rounded-xl transition-all duration-200 flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500/40 ${
+    `px-3 py-2 text-[14.5px] xl:text-[15px] rounded-xl transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand-500/40 ${
       isActive
         ? 'text-brand-600 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/60 font-semibold'
         : 'text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium'
@@ -123,14 +124,14 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-2xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Height between 68px and 80px (72px desktop) */}
-        <div className="flex items-center justify-between h-[70px] sm:h-[74px]">
+        <div className="flex items-center justify-between gap-2 h-[70px] sm:h-[74px]">
           {/* Left: Brand Logo & Navigation */}
-          <div className="flex items-center gap-6 lg:gap-8">
+          <div className="flex items-center gap-4 lg:gap-6 min-w-0">
             {/* Logo */}
             <Link
               to="/"
               onClick={handleNavClick}
-              className="flex items-center gap-3 transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg py-1"
+              className="flex items-center gap-2 sm:gap-3 transition-opacity hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg py-1 min-w-0 shrink-0"
               aria-label="YoShop Home"
             >
               {!logoLoadError ? (
@@ -138,7 +139,7 @@ export const Navbar: React.FC = () => {
                   src={logoUrl}
                   alt="YoShop"
                   onError={() => setLogoLoadError(true)}
-                  className="h-8 sm:h-9 w-auto max-w-[145px] sm:max-w-[175px] object-contain"
+                  className="h-7 sm:h-9 w-auto max-w-[115px] sm:max-w-[160px] object-contain"
                   loading="eager"
                 />
               ) : (
@@ -163,8 +164,8 @@ export const Navbar: React.FC = () => {
               </div>
             </Link>
 
-            {/* Desktop Navigation Links (Typography: 15-16px, weight 500) */}
-            <nav className="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Main Navigation">
+            {/* Desktop Navigation Links (shown at lg >= 1024px so 768px tablet uses clean drawer without horizontal overflow) */}
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Main Navigation">
               <NavLink to="/" className={navLinkClasses} onClick={handleNavClick}>
                 Home
               </NavLink>
@@ -179,16 +180,20 @@ export const Navbar: React.FC = () => {
                   </span>
                 </span>
               </NavLink>
+              <NavLink to="/assistant" className={navLinkClasses} onClick={handleNavClick}>
+                <Sparkles className="w-4 h-4 text-brand-500 shrink-0" />
+                <span>AI Assistant</span>
+              </NavLink>
             </nav>
           </div>
 
           {/* Right Action Icons & Auth Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Theme Toggle Button */}
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="p-2 sm:p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
@@ -199,7 +204,7 @@ export const Navbar: React.FC = () => {
               )}
             </button>
 
-            {/* Orders & Tracking Button (Industry Standard: Amazon / Best Buy quick access) */}
+            {/* Orders & Tracking Button */}
             <Link
               to={isAuthenticated ? '/orders' : '/login?redirect=/orders'}
               className="relative flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
@@ -207,17 +212,17 @@ export const Navbar: React.FC = () => {
               aria-label="My Orders"
             >
               <Package className="w-5 h-5 text-slate-700 dark:text-slate-300 flex-shrink-0" />
-              <span className="hidden lg:inline text-xs sm:text-[13px] font-semibold">Orders</span>
+              <span className="hidden xl:inline text-[13px] font-semibold">Orders</span>
             </Link>
 
             {/* Shopping Cart Button */}
             <button
               type="button"
               onClick={() => navigate('/cart')}
-              className="relative p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+              className="relative p-2 sm:p-2.5 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               aria-label={`Shopping Cart with ${cartItemCount} items`}
             >
-              <ShoppingCart className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-slate-700 dark:text-slate-300" />
+              <ShoppingCart className="w-5 h-5 text-slate-700 dark:text-slate-300" />
               {cartItemCount > 0 && (
                 <span
                   data-testid="cart-badge-count"
@@ -230,20 +235,20 @@ export const Navbar: React.FC = () => {
 
             {/* User Account / Auth Actions */}
             {isAuthenticated && user ? (
-              <div className="relative hidden md:block">
+              <div className="relative hidden lg:block">
                 <button
                   type="button"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 text-[15px] font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="flex items-center gap-2 text-[14.5px] font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
                   aria-expanded={userDropdownOpen}
                 >
-                  <div className="w-7 h-7 rounded-full bg-brand-100 dark:bg-brand-900/80 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold">
+                  <div className="w-7 h-7 rounded-full bg-brand-100 dark:bg-brand-900/80 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold shrink-0">
                     {user.full_name ? user.full_name[0].toUpperCase() : 'U'}
                   </div>
-                  <span className="max-w-[120px] truncate text-slate-800 dark:text-slate-200 font-medium">
+                  <span className="max-w-[110px] truncate text-slate-800 dark:text-slate-200 font-medium">
                     {user.full_name || user.email}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 </button>
 
                 {userDropdownOpen && (
@@ -286,28 +291,28 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
                 <Link
                   to="/login"
-                  className="text-[15px] font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3.5 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                  className="text-[14.5px] xl:text-[15px] font-medium whitespace-nowrap text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
                 >
                   Log In
                 </Link>
                 {/* Prominent Primary Action using Purple Brand Color */}
                 <Link
                   to="/register"
-                  className="text-[15px] font-semibold bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white px-5 py-2.5 rounded-xl transition-all shadow-xs hover:shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                  className="text-[14.5px] xl:text-[15px] font-semibold whitespace-nowrap bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white px-4 xl:px-5 py-2 rounded-xl transition-all shadow-xs hover:shadow focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
                 >
                   Register
                 </Link>
               </div>
             )}
 
-            {/* Mobile Menu Button */}
+            {/* Mobile & Tablet Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="lg:hidden p-2 sm:p-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -316,9 +321,9 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile & Tablet Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div className="lg:hidden py-4 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-[calc(100vh-70px)] overflow-y-auto">
             {/* Mobile Locale & Theme Row */}
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -332,7 +337,7 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors"
+                className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors"
               >
                 <span className="flex items-center gap-2">
                   {theme === 'dark' ? (
@@ -368,6 +373,17 @@ export const Navbar: React.FC = () => {
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300">
                 Sale
               </span>
+            </Link>
+            <Link
+              to="/assistant"
+              onClick={handleMobileNavClick}
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-medium text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-950/40"
+            >
+              <span className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                <span>AI Assistant</span>
+              </span>
+              <span className="text-xs font-semibold">Ask AI</span>
             </Link>
             <Link
               to="/cart"

@@ -6,9 +6,13 @@ export interface CustomerActivityOverview {
   cancelled_orders: number;
   pending_orders: number;
   confirmed_orders: number;
+  paid_orders?: number;
   total_spent: string | number;
+  pending_amount?: string | number;
   currency: string;
   last_order_at: string | null;
+  reviews_count?: number;
+  active_cart_items?: number;
 }
 
 export interface CustomerRecentOrder {

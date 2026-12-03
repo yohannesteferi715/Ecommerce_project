@@ -1,4 +1,4 @@
-from django.db.models import F, Min, Max, Q, Count, Avg
+from django.db.models import Avg, Count, Exists, F, Max, Min, OuterRef, Prefetch, Q, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -59,8 +59,26 @@ from project_apps.products.services import (
     calculate_product_rating_summary,
     is_verified_purchase,
 )
+from project_apps.deals.pricing import get_active_deal_items_prefetch
 from .permissions import IsAdminOrReadOnly, IsOwnerOrReadOnly
 from project_apps.products.pagination import ProductPagination
+
+
+def _verified_purchase_exists_subquery():
+    """Subquery checking whether a review author has a completed/delivered order for the product."""
+    from project_apps.orders.models import Order
+
+    return Exists(
+        Order.objects.filter(
+            user_id=OuterRef('user_id'),
+            items__variant__product_id=OuterRef('product_id'),
+        )
+        .filter(
+            Q(status=Order.Status.COMPLETED)
+            | Q(fulfillment_status=Order.FulfillmentStatus.DELIVERED)
+        )
+        .exclude(status=Order.Status.CANCELLED)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -78,9 +96,9 @@ class CategoryListCreateAPIView(ListCreateAPIView):
 
     def get_queryset(self):
         if self.request.user and getattr(self.request.user, 'is_staff', False) and self.request.query_params.get('all') == 'true':
-            return Category.objects.all()
+            return Category.objects.prefetch_related('children__children__children').all()
         # Returns top-level active categories only
-        return Category.objects.filter(is_active=True, parent=None)
+        return Category.objects.filter(is_active=True, parent=None).prefetch_related('children__children__children')
 
 
 class CategoryDetailAPIView(RetrieveUpdateDestroyAPIView):
@@ -253,6 +271,7 @@ class ProductReviewListCreateAPIView(ListCreateAPIView):
             )
             .select_related('user', 'product')
             .annotate(
+                is_verified=_verified_purchase_exists_subquery(),
                 helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
                 unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
             )
@@ -450,10 +469,18 @@ class AdminReviewListAPIView(ListAPIView):
     filterset_fields = ['rating', 'is_approved', 'status', 'product']
     search_fields = ['title', 'comment', 'user__email', 'user__full_name', 'product__name']
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request.user and self.request.user.is_authenticated:
+            user_votes = ReviewVote.objects.filter(user=self.request.user).values_list('review_id', 'vote_type')
+            context['user_votes_map'] = dict(user_votes)
+        return context
+
     def get_queryset(self):
         return (
             ProductReview.objects.select_related('user', 'product')
             .annotate(
+                is_verified=_verified_purchase_exists_subquery(),
                 helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
                 unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
             )
@@ -560,7 +587,7 @@ class ProductListAPIView(ListAPIView):
     pagination_class = ProductPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active', 'tags']
-    search_fields = ['name', 'description', 'category__name']
+    search_fields = ['name', 'description', 'category__name', 'variants__sku']
     ordering_fields = ['created_at', 'views_count', 'sales_count']
     ordering = ['-created_at']
 
@@ -619,7 +646,30 @@ class ProductListAPIView(ListAPIView):
         if in_stock and in_stock.lower() == 'true':
             queryset = queryset.filter(variants__stock__gt=0).distinct()
 
-        return queryset
+        avg_rating_subquery = (
+            ProductReview.objects.filter(
+                product_id=OuterRef('pk'),
+                is_approved=True,
+            )
+            .values('product_id')
+            .annotate(avg=Avg('rating'))
+            .values('avg')[:1]
+        )
+
+        active_variants_prefetch = Prefetch(
+            'variants',
+            queryset=ProductVariant.objects.filter(is_active=True).prefetch_related(
+                get_active_deal_items_prefetch()
+            ),
+            to_attr='_prefetched_active_variants',
+        )
+
+        return (
+            queryset.select_related('category')
+            .annotate(avg_approved_rating=Subquery(avg_rating_subquery))
+            .prefetch_related(active_variants_prefetch)
+            .distinct()
+        )
 
     # B6 FIX: removed the list() override that crashed when no paginator was
     # configured (self.paginator would be None, causing AttributeError).
@@ -628,16 +678,54 @@ class ProductListAPIView(ListAPIView):
 
 class ProductDetailAPIView(RetrieveAPIView):
     """Retrieve detailed product information"""
-    queryset = Product.objects.filter(is_active=True)
     serializer_class = ProductDetailSerializer
     lookup_field = 'slug'
     lookup_url_kwarg = 'slug'
 
+    def get_queryset(self):
+        approved_reviews_prefetch = Prefetch(
+            'reviews',
+            queryset=ProductReview.objects.filter(is_approved=True)
+            .select_related('user', 'product')
+            .annotate(
+                is_verified=_verified_purchase_exists_subquery(),
+                helpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.HELPFUL)),
+                unhelpful_count=Count('votes', filter=Q(votes__vote_type=ReviewVote.VoteType.NOT_HELPFUL)),
+            )
+            .order_by('-created_at'),
+            to_attr='_prefetched_approved_reviews',
+        )
+        return (
+            Product.objects.filter(is_active=True)
+            .select_related('category')
+            .prefetch_related(
+                'category__children',
+                'tags',
+                'images',
+                'variants__images',
+                'variants__variant_attributes__attribute',
+                'variants__variant_attributes__value',
+                get_active_deal_items_prefetch('variants__deal_items'),
+                approved_reviews_prefetch,
+            )
+        )
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request.user and self.request.user.is_authenticated:
+            slug = self.kwargs.get('slug')
+            user_votes = ReviewVote.objects.filter(
+                user=self.request.user,
+                review__product__slug=slug,
+            ).values_list('review_id', 'vote_type')
+            context['user_votes_map'] = dict(user_votes)
+        return context
+
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        # Increment view count atomically at DB level
+        # Increment view count atomically at DB level without clearing prefetched relations
         Product.objects.filter(pk=instance.pk).update(views_count=F('views_count') + 1)
-        instance.refresh_from_db(fields=['views_count'])
+        instance.views_count = (instance.views_count or 0) + 1
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 

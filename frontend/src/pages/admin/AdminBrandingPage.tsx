@@ -137,7 +137,7 @@ export const AdminBrandingPage: React.FC = () => {
       ) : (
         <div className="space-y-6">
           {/* General Brand Details Form */}
-          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm">
             <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
               <Globe className="w-4 h-4 text-primary-500" />
               General Brand Information
@@ -186,7 +186,7 @@ export const AdminBrandingPage: React.FC = () => {
           {/* Visual Assets (Logo & Favicon) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Store Logo Card */}
-            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col justify-between min-w-0">
               <div>
                 <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-1 flex items-center gap-2">
                   <Palette className="w-4 h-4 text-primary-500" />
@@ -229,10 +229,10 @@ export const AdminBrandingPage: React.FC = () => {
             </div>
 
             {/* Favicon Card */}
-            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-6 shadow-sm flex flex-col justify-between">
+            <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col justify-between min-w-0">
               <div>
                 <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-1 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary-500" />
+                  <Sparkles className="w-4 h-4 text-primary-500 shrink-0" />
                   Browser Favicon
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">
@@ -240,18 +240,18 @@ export const AdminBrandingPage: React.FC = () => {
                 </p>
 
                 {/* Mock Browser Tab Preview */}
-                <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-950 flex flex-col items-center justify-center min-h-[140px]">
-                  <div className="bg-white dark:bg-neutral-800 rounded-t-lg border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 flex items-center gap-2 shadow-sm">
+                <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-6 bg-neutral-50 dark:bg-neutral-950 flex flex-col items-center justify-center min-h-[140px]">
+                  <div className="bg-white dark:bg-neutral-800 rounded-t-lg border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 flex items-center gap-2 shadow-sm max-w-full overflow-hidden">
                     {branding?.favicon_url ? (
                       <img
                         src={branding.favicon_url}
                         alt="Favicon"
-                        className="w-4 h-4 object-contain rounded"
+                        className="w-4 h-4 object-contain rounded shrink-0"
                       />
                     ) : (
-                      <div className="w-4 h-4 rounded bg-primary-500" />
+                      <div className="w-4 h-4 rounded bg-primary-500 shrink-0" />
                     )}
-                    <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                    <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300 truncate min-w-0">
                       {name || 'YoShop'} - Ethiopia's Premier...
                     </span>
                   </div>

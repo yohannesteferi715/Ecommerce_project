@@ -44,7 +44,7 @@ describe('CartSummary', () => {
     renderWithProviders(<CartSummary cart={mockCart} onClearCart={vi.fn()} />);
 
     expect(screen.getByText('Order Summary')).toBeInTheDocument();
-    expect(screen.getByText('$40.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 40.00')).toBeInTheDocument();
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
   });

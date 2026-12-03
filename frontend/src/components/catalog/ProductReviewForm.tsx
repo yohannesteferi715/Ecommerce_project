@@ -121,8 +121,8 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+    <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
         <h4 className="font-extrabold text-lg md:text-xl text-slate-900 dark:text-slate-100">
           {isEditing ? 'Edit Your Review' : 'Write a Customer Review'}
         </h4>
@@ -227,7 +227,7 @@ export const ProductReviewForm: React.FC<ProductReviewFormProps> = ({
         </p>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-2">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
         {onCancel && (
           <Button
             type="button"

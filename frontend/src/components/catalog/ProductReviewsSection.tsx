@@ -101,18 +101,18 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
       {/* Submitted Notice Banner */}
       {showSubmittedSuccess && (
-        <div className="flex items-start gap-3.5 p-5 bg-emerald-50 border-2 border-emerald-400 rounded-2xl text-emerald-950 text-sm shadow-sm animate-fadeIn">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-700 mt-0.5" />
-          <div className="space-y-1">
-            <h5 className="font-extrabold text-base text-emerald-900">Review Submitted Successfully!</h5>
-            <p className="text-xs font-semibold text-emerald-800">
+        <div className="flex items-start gap-3.5 p-4 sm:p-5 bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-400 dark:border-emerald-700 rounded-2xl text-emerald-950 dark:text-emerald-200 text-sm shadow-sm animate-fadeIn">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-700 dark:text-emerald-400 mt-0.5" />
+          <div className="space-y-1 min-w-0 flex-1">
+            <h5 className="font-extrabold text-base text-emerald-900 dark:text-emerald-200">Review Submitted Successfully!</h5>
+            <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               Thank you for sharing your experience. Your review has been received and will appear publicly once verified by moderation.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowSubmittedSuccess(false)}
-            className="ml-auto text-emerald-700 hover:text-emerald-900 p-1"
+            className="ml-auto shrink-0 text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 p-1"
             aria-label="Dismiss notice"
           >
             <X className="w-4 h-4" />
@@ -162,8 +162,8 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         <>
           {/* 1. Guest user */}
           {!isAuthenticated && (
-            <div className="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-              <div className="space-y-1">
+            <div className="p-4 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+              <div className="space-y-1 min-w-0 flex-1">
                 <h4 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
                   Have you purchased this product?
                 </h4>
@@ -171,7 +171,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                   Please sign in to verify your purchase and submit your review.
                 </p>
               </div>
-              <Link to="/login">
+              <Link to="/login" className="shrink-0">
                 <Button variant="primary" size="sm" className="whitespace-nowrap font-bold shadow-2xs px-5 bg-purple-700 hover:bg-purple-800 text-white border-purple-700">
                   Sign In to Review
                 </Button>
@@ -181,11 +181,11 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
 
           {/* 2. Authenticated user who already reviewed */}
           {isAuthenticated && eligibility?.reason === 'ALREADY_REVIEWED' && (
-            <div className="p-6 bg-purple-50 dark:bg-purple-950/40 rounded-2xl border-2 border-purple-200 dark:border-purple-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-start gap-3.5">
+            <div className="p-4 sm:p-6 bg-purple-50 dark:bg-purple-950/40 rounded-2xl border-2 border-purple-200 dark:border-purple-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+              <div className="flex items-start gap-3.5 min-w-0 flex-1">
                 <CheckCircle2 className="w-5 h-5 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-base font-extrabold text-purple-950 dark:text-purple-200 flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-base font-extrabold text-purple-950 dark:text-purple-200 flex flex-wrap items-center gap-2">
                     You have reviewed this product
                     {eligibility.existing_review?.status && eligibility.existing_review.status !== 'APPROVED' && (
                       <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800">

@@ -50,6 +50,7 @@ from project_apps.orders.services import (
     restore_order,
     transition_fulfillment_status,
     transition_order_status,
+    update_order_tracking,
 )
 
 
@@ -326,12 +327,28 @@ class OrderStatusTransitionView(APIView):
             return Response({"detail": "Admin permission required."}, status=status.HTTP_403_FORBIDDEN)
         status_val = request.data.get("status")
         fulfillment_val = request.data.get("fulfillment_status")
+        tracking_fields_present = any(
+            k in request.data
+            for k in ("tracking_number", "carrier_name", "tracking_url", "estimated_delivery_date")
+        )
         try:
             order = None
             if status_val:
                 order = transition_order_status(order_id=pk, user=request.user, new_status=status_val)
             if fulfillment_val:
                 order = transition_fulfillment_status(order_id=pk, user=request.user, new_status=fulfillment_val)
+            if tracking_fields_present:
+                eta_val = request.data.get("estimated_delivery_date")
+                if eta_val == "":
+                    eta_val = None
+                order = update_order_tracking(
+                    order_id=pk,
+                    user=request.user,
+                    tracking_number=request.data.get("tracking_number"),
+                    carrier_name=request.data.get("carrier_name"),
+                    tracking_url=request.data.get("tracking_url"),
+                    estimated_delivery_date=eta_val if "estimated_delivery_date" in request.data else None,
+                )
             if not order:
                 order = Order.objects.get(pk=pk)
             return Response(OrderDetailSerializer(order).data, status=status.HTTP_200_OK)

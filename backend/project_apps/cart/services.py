@@ -159,8 +159,22 @@ def get_or_create_cart(user) -> Cart:
 
 
 def get_cart_or_none(user) -> Cart | None:
-    """Return the user's active cart, or None if they have none."""
-    return Cart.objects.filter(user=user, status=Cart.Status.ACTIVE).first()
+    """Return the user's active cart with prefetched items/variants/deals, or None if they have none."""
+    from django.db.models import Prefetch
+    from project_apps.deals.pricing import get_active_deal_items_prefetch
+
+    items_prefetch = Prefetch(
+        "items",
+        queryset=CartItem.objects.select_related("variant", "variant__product")
+        .prefetch_related(get_active_deal_items_prefetch("variant__deal_items"))
+        .order_by("id"),
+        to_attr="_prefetched_cart_items",
+    )
+    return (
+        Cart.objects.filter(user=user, status=Cart.Status.ACTIVE)
+        .prefetch_related(items_prefetch)
+        .first()
+    )
 
 
 def add_item(user, variant_id: int, quantity: int) -> CartItem:
@@ -287,9 +301,9 @@ def get_cart_totals(cart: Cart) -> dict:
     values are used.  This total is *provisional* — the orders app must
     recalculate at checkout.
     """
-    items = cart.items.select_related(
-        "variant", "variant__product"
-    ).all()
+    items = getattr(cart, "_prefetched_cart_items", None)
+    if items is None:
+        items = list(cart.items.select_related("variant", "variant__product").all())
 
     subtotal = Decimal("0.00")
     total_units = 0
@@ -300,7 +314,7 @@ def get_cart_totals(cart: Cart) -> dict:
 
     return {
         "subtotal": subtotal,
-        "item_count": items.count(),
+        "item_count": len(items),
         "total_units": total_units,
     }
 

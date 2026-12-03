@@ -52,7 +52,7 @@ describe('PaymentReturnPage', () => {
       expect(screen.getByText('Thank you for your payment!')).toBeInTheDocument();
       expect(screen.getByText('ORD-2026-999')).toBeInTheDocument();
       expect(screen.getByText('YP261102REFTEST')).toBeInTheDocument();
-      expect(screen.getByText('150.00 ETB')).toBeInTheDocument();
+      expect(screen.getByText('ETB 150.00')).toBeInTheDocument();
       expect(screen.getByText('telebirr')).toBeInTheDocument();
     });
   });
@@ -169,7 +169,7 @@ describe('PaymentReturnPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/Payment Verified & Completed/i)).toBeInTheDocument();
       expect(screen.getByText('ORD-2026-UPPER')).toBeInTheDocument();
-      expect(screen.getByText('62500.00 ETB')).toBeInTheDocument();
+      expect(screen.getByText('ETB 62,500.00')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /view order details/i })).toBeInTheDocument();
     });
   });

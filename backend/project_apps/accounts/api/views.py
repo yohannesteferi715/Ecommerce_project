@@ -1,4 +1,7 @@
+from decimal import Decimal
+
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.models import update_last_login
 from django.conf import settings
 from django.db.models import Count, Q, Sum, Max, DecimalField
 from django.db.models.functions import Coalesce
@@ -14,6 +17,115 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from project_apps.accounts.api.serializers import UserRegistrationSerializer
 
 
+def _empty_user_activity() -> dict:
+    return {
+        "total_orders": 0,
+        "completed_orders": 0,
+        "cancelled_orders": 0,
+        "pending_orders": 0,
+        "confirmed_orders": 0,
+        "paid_orders": 0,
+        "total_spent": "0.00",
+        "pending_amount": "0.00",
+        "currency": "ETB",
+        "last_order_at": None,
+        "reviews_count": 0,
+        "active_cart_items": 0,
+    }
+
+
+def _build_user_activity_map(user_ids: list[int]) -> dict[int, dict]:
+    """
+    Aggregate order, spend, review, and active cart metrics per user ID.
+    Runs separate per-model queries to prevent multi-join Cartesian inflation.
+    """
+    activity_map = {uid: _empty_user_activity() for uid in user_ids}
+    if not user_ids:
+        return activity_map
+
+    from project_apps.orders.models import Order
+    from project_apps.products.models import ProductReview
+    from project_apps.cart.models import CartItem
+
+    order_rows = (
+        Order.objects.filter(user_id__in=user_ids)
+        .values("user_id")
+        .annotate(
+            total_orders=Count("id"),
+            completed_orders=Count("id", filter=Q(status=Order.Status.COMPLETED)),
+            cancelled_orders=Count("id", filter=Q(status=Order.Status.CANCELLED)),
+            pending_orders=Count("id", filter=Q(status=Order.Status.PENDING)),
+            confirmed_orders=Count(
+                "id",
+                filter=Q(status__in=[Order.Status.CONFIRMED, Order.Status.PROCESSING]),
+            ),
+            paid_orders=Count(
+                "id",
+                filter=Q(payment_status=Order.PaymentStatus.PAID)
+                & ~Q(status=Order.Status.CANCELLED),
+            ),
+            total_spent=Coalesce(
+                Sum(
+                    "total",
+                    filter=Q(payment_status=Order.PaymentStatus.PAID)
+                    & ~Q(status=Order.Status.CANCELLED),
+                ),
+                Decimal("0.00"),
+                output_field=DecimalField(max_digits=14, decimal_places=2),
+            ),
+            pending_amount=Coalesce(
+                Sum(
+                    "total",
+                    filter=Q(
+                        payment_status__in=[
+                            Order.PaymentStatus.UNPAID,
+                            Order.PaymentStatus.PENDING,
+                        ]
+                    )
+                    & ~Q(status=Order.Status.CANCELLED),
+                ),
+                Decimal("0.00"),
+                output_field=DecimalField(max_digits=14, decimal_places=2),
+            ),
+            last_order_at=Max("created_at"),
+        )
+    )
+    for row in order_rows:
+        entry = activity_map.get(row["user_id"])
+        if entry is not None:
+            entry["total_orders"] = row["total_orders"]
+            entry["completed_orders"] = row["completed_orders"]
+            entry["cancelled_orders"] = row["cancelled_orders"]
+            entry["pending_orders"] = row["pending_orders"]
+            entry["confirmed_orders"] = row["confirmed_orders"]
+            entry["paid_orders"] = row["paid_orders"]
+            entry["total_spent"] = f"{Decimal(row['total_spent'] or 0):.2f}"
+            entry["pending_amount"] = f"{Decimal(row['pending_amount'] or 0):.2f}"
+            entry["last_order_at"] = row["last_order_at"]
+
+    review_rows = (
+        ProductReview.objects.filter(user_id__in=user_ids)
+        .values("user_id")
+        .annotate(reviews_count=Count("id"))
+    )
+    for row in review_rows:
+        entry = activity_map.get(row["user_id"])
+        if entry is not None:
+            entry["reviews_count"] = row["reviews_count"]
+
+    cart_rows = (
+        CartItem.objects.filter(cart__user_id__in=user_ids, cart__status="active")
+        .values("cart__user_id")
+        .annotate(active_cart_items=Coalesce(Sum("quantity"), 0))
+    )
+    for row in cart_rows:
+        entry = activity_map.get(row["cart__user_id"])
+        if entry is not None:
+            entry["active_cart_items"] = int(row["active_cart_items"] or 0)
+
+    return activity_map
+
+
 class UserRegistrationView(APIView):
     permission_classes = [AllowAny]
 
@@ -21,6 +133,7 @@ class UserRegistrationView(APIView):
         serializer = UserRegistrationSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
+            update_last_login(None, user)
 
             refresh = RefreshToken.for_user(user)
             access_token = refresh.access_token
@@ -89,6 +202,8 @@ class LoginView(APIView):
                 {"detail": "Account is inactive."}, status=status.HTTP_403_FORBIDDEN
             )
 
+        update_last_login(None, user)
+
         refresh = RefreshToken.for_user(user)
         access_token = refresh.access_token
         secure = not settings.DEBUG
@@ -147,40 +262,28 @@ class AdminUserListView(APIView):
             return Response({"detail": "Admin permission required."}, status=status.HTTP_403_FORBIDDEN)
 
         User = get_user_model()
-        users = (
-            User.objects.annotate(
-                total_orders=Count("orders", distinct=True),
-                completed_orders=Count(
-                    "orders",
-                    filter=Q(orders__status="completed"),
-                    distinct=True,
-                ),
-                cancelled_orders=Count(
-                    "orders",
-                    filter=Q(orders__status="cancelled"),
-                    distinct=True,
-                ),
-                pending_orders=Count(
-                    "orders",
-                    filter=Q(orders__status="pending"),
-                    distinct=True,
-                ),
-                confirmed_orders=Count(
-                    "orders",
-                    filter=Q(orders__status__in=["confirmed", "processing"]),
-                    distinct=True,
-                ),
-                total_spent=Coalesce(
-                    Sum(
-                        "orders__total",
-                        filter=~Q(orders__status="cancelled"),
-                    ),
-                    0,
-                    output_field=DecimalField(),
-                ),
-                last_order_at=Max("orders__created_at"),
-            ).order_by("-id")
-        )
+        users_qs = User.objects.all()
+
+        search = (request.query_params.get("search") or "").strip()
+        if search:
+            users_qs = users_qs.filter(
+                Q(email__icontains=search) | Q(full_name__icontains=search)
+            )
+
+        role = (request.query_params.get("role") or "").strip().lower()
+        if role == "staff":
+            users_qs = users_qs.filter(Q(is_staff=True) | Q(is_superuser=True))
+        elif role == "customer":
+            users_qs = users_qs.filter(is_staff=False, is_superuser=False)
+
+        account_status = (request.query_params.get("status") or "").strip().lower()
+        if account_status == "active":
+            users_qs = users_qs.filter(is_active=True)
+        elif account_status == "inactive":
+            users_qs = users_qs.filter(is_active=False)
+
+        users = list(users_qs.order_by("-id"))
+        activity_map = _build_user_activity_map([u.id for u in users])
 
         data = [
             {
@@ -191,19 +294,81 @@ class AdminUserListView(APIView):
                 "is_staff": u.is_staff,
                 "is_superuser": u.is_superuser,
                 "last_login": u.last_login,
-                "activity": {
-                    "total_orders": u.total_orders,
-                    "completed_orders": u.completed_orders,
-                    "cancelled_orders": u.cancelled_orders,
-                    "pending_orders": u.pending_orders,
-                    "confirmed_orders": u.confirmed_orders,
-                    "total_spent": str(u.total_spent),
-                    "currency": "ETB",
-                    "last_order_at": u.last_order_at,
-                },
+                "activity": activity_map[u.id],
             }
             for u in users
         ]
+
+        activity_filter = (request.query_params.get("activity") or "").strip().lower()
+        if activity_filter == "with_orders":
+            data = [row for row in data if row["activity"]["total_orders"] > 0]
+        elif activity_filter == "active_customers":
+            data = [
+                row
+                for row in data
+                if row["activity"]["total_orders"] > 0
+                or row["activity"]["reviews_count"] > 0
+                or row["activity"]["active_cart_items"] > 0
+            ]
+        elif activity_filter == "no_activity":
+            data = [
+                row
+                for row in data
+                if row["activity"]["total_orders"] == 0
+                and row["activity"]["reviews_count"] == 0
+                and row["activity"]["active_cart_items"] == 0
+            ]
+
+        ordering = (request.query_params.get("ordering") or "activity").strip().lower()
+        if ordering == "full_name":
+            data.sort(
+                key=lambda row: (
+                    (row["full_name"] or row["email"]).lower(),
+                    row["id"],
+                )
+            )
+        elif ordering in {"-id", "newest"}:
+            data.sort(key=lambda row: row["id"], reverse=True)
+        elif ordering == "-last_login":
+            data.sort(
+                key=lambda row: (
+                    row["last_login"] is not None,
+                    row["last_login"].timestamp() if row["last_login"] else 0.0,
+                    row["id"],
+                ),
+                reverse=True,
+            )
+        elif ordering == "-total_orders":
+            data.sort(
+                key=lambda row: (
+                    row["activity"]["total_orders"],
+                    Decimal(row["activity"]["total_spent"]),
+                    row["id"],
+                ),
+                reverse=True,
+            )
+        elif ordering == "-total_spent":
+            data.sort(
+                key=lambda row: (
+                    Decimal(row["activity"]["total_spent"]),
+                    row["activity"]["total_orders"],
+                    row["id"],
+                ),
+                reverse=True,
+            )
+        else:
+            data.sort(
+                key=lambda row: (
+                    Decimal(row["activity"]["total_spent"]),
+                    row["activity"]["total_orders"],
+                    row["activity"]["reviews_count"],
+                    row["activity"]["active_cart_items"],
+                    row["last_login"].timestamp() if row["last_login"] else 0.0,
+                    row["id"],
+                ),
+                reverse=True,
+            )
+
         return Response(data, status=status.HTTP_200_OK)
 
     def post(self, request):
@@ -265,16 +430,7 @@ class AdminUserListView(APIView):
                     "is_staff": user.is_staff,
                     "is_superuser": user.is_superuser,
                     "last_login": user.last_login,
-                    "activity": {
-                        "total_orders": 0,
-                        "completed_orders": 0,
-                        "cancelled_orders": 0,
-                        "pending_orders": 0,
-                        "confirmed_orders": 0,
-                        "total_spent": "0.00",
-                        "currency": "ETB",
-                        "last_order_at": None,
-                    },
+                    "activity": _empty_user_activity(),
                 },
             },
             status=status.HTTP_201_CREATED,
@@ -321,6 +477,7 @@ class AdminUserDetailView(APIView):
                 target_user.full_name = full_name
 
         target_user.save()
+        activity_map = _build_user_activity_map([target_user.id])
 
         return Response(
             {
@@ -331,6 +488,7 @@ class AdminUserDetailView(APIView):
                 "is_staff": target_user.is_staff,
                 "is_superuser": target_user.is_superuser,
                 "last_login": target_user.last_login,
+                "activity": activity_map[target_user.id],
             },
             status=status.HTTP_200_OK,
         )
@@ -348,59 +506,21 @@ class AdminUserActivityDetailView(APIView):
             return Response({"detail": "Admin permission required."}, status=status.HTTP_403_FORBIDDEN)
 
         User = get_user_model()
-        try:
-            target_user = (
-                User.objects.filter(pk=pk)
-                .annotate(
-                    total_orders=Count("orders", distinct=True),
-                    completed_orders=Count(
-                        "orders",
-                        filter=Q(orders__status="completed"),
-                        distinct=True,
-                    ),
-                    cancelled_orders=Count(
-                        "orders",
-                        filter=Q(orders__status="cancelled"),
-                        distinct=True,
-                    ),
-                    pending_orders=Count(
-                        "orders",
-                        filter=Q(orders__status="pending"),
-                        distinct=True,
-                    ),
-                    confirmed_orders=Count(
-                        "orders",
-                        filter=Q(orders__status__in=["confirmed", "processing"]),
-                        distinct=True,
-                    ),
-                    total_spent=Coalesce(
-                        Sum(
-                            "orders__total",
-                            filter=~Q(orders__status="cancelled"),
-                        ),
-                        0,
-                        output_field=DecimalField(),
-                    ),
-                    last_order_at=Max("orders__created_at"),
-                )
-                .first()
-            )
-        except Exception:
-            target_user = None
+        target_user = User.objects.filter(pk=pk).first()
 
         if not target_user:
             return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        # Calculate cancellation rate and average order value
-        total_orders = target_user.total_orders
-        cancelled_orders = target_user.cancelled_orders
-        valid_orders = total_orders - cancelled_orders
+        act = _build_user_activity_map([target_user.id])[target_user.id]
+        total_orders = act["total_orders"]
+        cancelled_orders = act["cancelled_orders"]
+        paid_orders = act["paid_orders"]
         cancellation_rate = (
             round((cancelled_orders / total_orders) * 100, 1) if total_orders > 0 else 0.0
         )
-        total_spent = float(target_user.total_spent)
+        total_spent = float(act["total_spent"])
         avg_order_value = (
-            round(total_spent / valid_orders, 2) if valid_orders > 0 else 0.0
+            round(total_spent / paid_orders, 2) if paid_orders > 0 else 0.0
         )
 
         from project_apps.orders.models import Order
@@ -437,16 +557,9 @@ class AdminUserActivityDetailView(APIView):
                     "last_login": target_user.last_login,
                 },
                 "stats": {
-                    "total_orders": total_orders,
-                    "completed_orders": target_user.completed_orders,
-                    "cancelled_orders": cancelled_orders,
-                    "pending_orders": target_user.pending_orders,
-                    "confirmed_orders": target_user.confirmed_orders,
-                    "total_spent": str(target_user.total_spent),
-                    "currency": "ETB",
+                    **act,
                     "cancellation_rate": cancellation_rate,
                     "avg_order_value": avg_order_value,
-                    "last_order_at": target_user.last_order_at,
                 },
                 "recent_orders": orders_data,
             },

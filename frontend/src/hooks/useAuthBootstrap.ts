@@ -11,12 +11,12 @@ export const useAuthBootstrap = () => {
   useEffect(() => {
     let cancelled = false;
 
-    // Safety timeout: ensure hydrating state never hangs longer than 2.5 seconds
+    // Safety timeout: ensure hydrating state never hangs longer than 8 seconds
     const timeoutId = setTimeout(() => {
       if (!cancelled) {
         dispatch(setHydrating(false));
       }
-    }, 2500);
+    }, 8000);
 
     const bootstrapAuth = async () => {
       try {

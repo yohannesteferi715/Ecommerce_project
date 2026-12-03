@@ -70,15 +70,46 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
   ];
 
   return (
-    <div className="py-4">
-      <div className="grid grid-cols-5 gap-2 relative">
+    <div className="py-3 sm:py-4">
+      {/* Vertical Stepper on Narrow Mobile (< 640px) */}
+      <div className="flex flex-col gap-3 sm:hidden">
+        {steps.map((step, index) => {
+          const Icon = step.icon;
+          return (
+            <div key={step.id} className="flex items-center gap-3 relative">
+              {index < steps.length - 1 && (
+                <div className="absolute left-4 top-8 -bottom-3 w-0.5 bg-gray-200 dark:bg-slate-700" />
+              )}
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 relative z-10 transition-colors ${
+                  step.completed
+                    ? 'bg-brand-600 text-white'
+                    : 'bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 border-2 border-gray-200 dark:border-slate-700'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </div>
+              <span
+                className={`text-sm ${
+                  step.completed ? 'text-gray-900 dark:text-slate-100 font-semibold' : 'text-gray-500 dark:text-slate-400'
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Horizontal 5-Step Grid on sm+ (>= 640px) */}
+      <div className="hidden sm:grid grid-cols-5 gap-2 relative">
         {/* Connecting line behind */}
         <div className="absolute top-4 left-6 right-6 h-0.5 bg-gray-200 dark:bg-slate-700 -z-0" />
 
         {steps.map((step) => {
           const Icon = step.icon;
           return (
-            <div key={step.id} className="flex flex-col items-center text-center relative z-10">
+            <div key={step.id} className="flex flex-col items-center text-center relative z-10 min-w-0">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                   step.completed
@@ -89,7 +120,7 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({
                 <Icon className="w-4 h-4" />
               </div>
               <span
-                className={`mt-2 text-xs font-medium ${
+                className={`mt-2 text-xs font-medium break-words ${
                   step.completed ? 'text-gray-900 dark:text-slate-100 font-semibold' : 'text-gray-400 dark:text-slate-500'
                 }`}
               >

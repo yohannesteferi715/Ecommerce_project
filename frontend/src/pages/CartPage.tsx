@@ -109,7 +109,7 @@ export const CartPage: React.FC = () => {
         <p className="text-sm text-gray-500 dark:text-slate-400">
           Sign in to access your persistent shopping cart and synchronize your items across devices.
         </p>
-        <div className="pt-2 flex justify-center gap-3">
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
           <Button
             variant="primary"
             onClick={() => navigate('/login', { state: { from: { pathname: '/cart' } } })}
@@ -155,7 +155,7 @@ export const CartPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-gray-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-200 dark:border-slate-800">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight">
             Shopping Cart

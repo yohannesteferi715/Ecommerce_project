@@ -22,6 +22,26 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
   const [googleLogin, { isLoading }] = useGoogleLoginMutation();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
+  const [searchParams] = (() => {
+    try {
+      return [new URLSearchParams(location.search)];
+    } catch {
+      return [new URLSearchParams()];
+    }
+  })();
+
+  const getSafeRedirectPath = (): string => {
+    const queryRedirect = searchParams.get('redirect');
+    if (queryRedirect && queryRedirect.startsWith('/') && !queryRedirect.startsWith('//')) {
+      return queryRedirect;
+    }
+    const stateFrom = (location.state as { from?: { pathname: string } })?.from?.pathname;
+    if (stateFrom && stateFrom.startsWith('/') && !stateFrom.startsWith('//')) {
+      return stateFrom;
+    }
+    return '/';
+  };
+
   const handleGoogleClick = async () => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
@@ -35,8 +55,7 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
       )}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
       
       // Save origin path for callback redirect
-      const fromPath = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
-      sessionStorage.setItem('oauth_return_to', fromPath);
+      sessionStorage.setItem('oauth_return_to', getSafeRedirectPath());
       window.location.href = authUrl;
       return;
     }
@@ -50,8 +69,7 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
       }).unwrap();
 
       dispatch(setCredentials(response.user));
-      const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
-      navigate(from, { replace: true });
+      navigate(getSafeRedirectPath(), { replace: true });
     } catch (err: unknown) {
       const errorObj = err as { data?: { detail?: string }; error?: string };
       const message = errorObj.data?.detail || errorObj.error || 'Google sign-in failed. Please try again.';

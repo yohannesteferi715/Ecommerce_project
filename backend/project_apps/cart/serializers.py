@@ -137,7 +137,7 @@ class CartSerializer(serializers.ModelSerializer):
     Totals are computed from current backend prices; the client never
     supplies or influences them.
     """
-    items = CartItemSerializer(many=True, read_only=True)
+    items = serializers.SerializerMethodField()
     subtotal = serializers.SerializerMethodField(
         help_text="Sum of all line totals at current prices (provisional)."
     )
@@ -162,11 +162,22 @@ class CartSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    def _get_totals(self, obj: Cart) -> dict:
+        if not hasattr(obj, "_cached_cart_totals"):
+            obj._cached_cart_totals = get_cart_totals(obj)
+        return obj._cached_cart_totals
+
+    def get_items(self, obj: Cart) -> list[dict]:
+        items = getattr(obj, "_prefetched_cart_items", None)
+        if items is None:
+            items = obj.items.select_related("variant", "variant__product").all()
+        return CartItemSerializer(items, many=True, context=self.context).data
+
     def get_subtotal(self, obj: Cart) -> str:
-        return str(get_cart_totals(obj)["subtotal"])
+        return str(self._get_totals(obj)["subtotal"])
 
     def get_item_count(self, obj: Cart) -> int:
-        return get_cart_totals(obj)["item_count"]
+        return self._get_totals(obj)["item_count"]
 
     def get_total_units(self, obj: Cart) -> int:
-        return get_cart_totals(obj)["total_units"]
+        return self._get_totals(obj)["total_units"]

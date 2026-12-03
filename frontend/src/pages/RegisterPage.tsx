@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { useRegisterMutation } from '@/services/authApi';
 import { useAppDispatch } from '@/store/hooks';
@@ -14,8 +14,14 @@ import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton';
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
   const locationState = location.state as { from?: { pathname: string } } | null;
+  const redirectQuery = searchParams.get('redirect');
+  const safeRedirectQuery =
+    redirectQuery && redirectQuery.startsWith('/') && !redirectQuery.startsWith('//')
+      ? redirectQuery
+      : null;
   const [registerUser, { isLoading }] = useRegisterMutation();
 
   const [formData, setFormData] = useState({
@@ -94,8 +100,8 @@ export const RegisterPage: React.FC = () => {
       // Automatically authenticate the registered user into Redux store
       dispatch(setCredentials(userPayload));
 
-      // Redirect immediately to the landing page or original target
-      const target = locationState?.from?.pathname;
+      // Redirect immediately to redirect query param, landing page, or original target
+      const target = safeRedirectQuery || locationState?.from?.pathname;
       const destination =
         target && target !== '/login' && target !== '/register' ? target : '/';
 
@@ -233,7 +239,7 @@ export const RegisterPage: React.FC = () => {
                 <p className="text-sm text-gray-600 dark:text-slate-400">
                   Already have an account?{' '}
                   <Link
-                    to="/login"
+                    to={safeRedirectQuery ? `/login?redirect=${encodeURIComponent(safeRedirectQuery)}` : '/login'}
                     className="font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 underline"
                   >
                     Log In

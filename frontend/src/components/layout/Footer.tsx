@@ -58,6 +58,7 @@ export const Footer: React.FC = () => {
       id: 'support',
       title: 'Contact & Support',
       links: [
+        { label: 'AI Support Assistant', href: '/assistant', badge: 'AI' },
         { label: 'Contact Us', href: '/contact' },
         { label: 'Customer Support', href: '/support' },
         { label: 'FAQs', href: '/faq' },
@@ -100,15 +101,15 @@ export const Footer: React.FC = () => {
       {/* =========================================================================
           TOP SERVICE HIGHLIGHTS / TRUST PILLARS
           ========================================================================= */}
-      <div className="border-b border-slate-850/90 bg-slate-900/40">
+      <div className="border-b border-slate-800/90 bg-slate-900/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {/* Delivery */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-xl bg-brand-950/60 border border-brand-800/50 text-brand-400 flex items-center justify-center shrink-0 shadow-xs">
                 <Truck className="w-5 h-5" />
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <h4 className="text-sm font-semibold text-slate-100">
                   Fast Nationwide Delivery
                 </h4>
@@ -119,11 +120,11 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Payment */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-xl bg-emerald-950/60 border border-emerald-800/50 text-emerald-400 flex items-center justify-center shrink-0 shadow-xs">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <h4 className="text-sm font-semibold text-slate-100">
                   Verified Chapa Payments
                 </h4>
@@ -134,11 +135,11 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Returns */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-xl bg-amber-950/60 border border-amber-800/50 text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
                 <RefreshCw className="w-5 h-5" />
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <h4 className="text-sm font-semibold text-slate-100">
                   7-Day Hassle-Free Returns
                 </h4>
@@ -149,11 +150,11 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Support */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-11 h-11 rounded-xl bg-purple-950/60 border border-purple-800/50 text-purple-400 flex items-center justify-center shrink-0 shadow-xs">
                 <Headphones className="w-5 h-5" />
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 min-w-0">
                 <h4 className="text-sm font-semibold text-slate-100">
                   Dedicated Customer Care
                 </h4>
@@ -225,10 +226,10 @@ export const Footer: React.FC = () => {
 
               <a
                 href="tel:+251911000000"
-                className="flex items-center gap-2.5 text-slate-400 hover:text-white transition-colors group"
+                className="flex items-center gap-2.5 text-slate-400 hover:text-white transition-colors group min-w-0"
               >
                 <Phone className="w-4 h-4 text-brand-400 shrink-0 group-hover:text-brand-300" />
-                <span>+251 911 000 000 / +251 116 000 000</span>
+                <span className="min-w-0 break-words">+251 911 000 000 / +251 116 000 000</span>
               </a>
 
               <div className="flex items-center gap-2.5 text-slate-400">
@@ -247,7 +248,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* 2. NAVIGATION COLUMNS (8 cols on desktop: Shop, Support, Shipping, Legal) */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {sections.map((section) => {
               const isExpanded = Boolean(expandedSections[section.id]);
               return (
@@ -259,7 +260,7 @@ export const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => toggleSection(section.id)}
-                    className="w-full sm:w-auto flex items-center justify-between py-2 sm:py-0 text-left sm:cursor-default focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-md"
+                    className="w-full sm:w-auto flex items-center justify-between py-2.5 sm:py-0 text-left sm:cursor-default focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-md"
                     aria-expanded={isExpanded}
                   >
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-100">
@@ -275,7 +276,7 @@ export const Footer: React.FC = () => {
 
                   {/* Navigation Links List */}
                   <ul
-                    className={`mt-3 sm:mt-4 space-y-2.5 transition-all duration-200 ${
+                    className={`mt-2 sm:mt-4 space-y-1.5 sm:space-y-2.5 transition-all duration-200 ${
                       isExpanded ? 'block' : 'hidden sm:block'
                     }`}
                   >
@@ -283,7 +284,7 @@ export const Footer: React.FC = () => {
                       <li key={link.label}>
                         <Link
                           to={link.href}
-                          className="group inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-all duration-200 py-0.5"
+                          className="group inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-all duration-200 py-1 sm:py-0.5"
                         >
                           <span className="group-hover:translate-x-0.5 transition-transform duration-200">
                             {link.label}

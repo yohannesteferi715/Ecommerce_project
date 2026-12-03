@@ -322,4 +322,101 @@ class AdminUserManagementTestCase(TestCase):
         self.assertIn('cancelled_orders', res.data['stats'])
         self.assertIn('recent_orders', res.data)
 
+    def test_login_and_register_update_last_login(self):
+        self.assertIsNone(self.customer.last_login)
+        res = self.client.post(
+            '/api/accounts/login/',
+            {'email': 'customerone@test.com', 'password': 'CustomerPassword123!'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.customer.refresh_from_db()
+        self.assertIsNotNone(self.customer.last_login)
+
+        reg_res = self.client.post(
+            '/api/accounts/register/',
+            {
+                'full_name': 'Registered Shopper',
+                'email': 'regshopper@test.com',
+                'password': 'StrongPassword123!',
+                'password2': 'StrongPassword123!',
+            },
+            format='json',
+        )
+        self.assertEqual(reg_res.status_code, status.HTTP_201_CREATED)
+        reg_user = User.objects.get(email='regshopper@test.com')
+        self.assertIsNotNone(reg_user.last_login)
+
+    def test_user_activity_metrics_only_count_paid_non_cancelled_spend(self):
+        from decimal import Decimal
+        from project_apps.orders.models import Order
+        from project_apps.products.models import Category, Product, ProductReview
+        from project_apps.cart.models import Cart, CartItem
+        from project_apps.products.models import ProductVariant
+
+        cat = Category.objects.create(name='Cat', slug='cat-test')
+        prod = Product.objects.create(name='Prod', slug='prod-test', category=cat)
+        var = ProductVariant.objects.create(product=prod, sku='SKU-TST', price=Decimal('100.00'), stock=10)
+        ProductReview.objects.create(product=prod, user=self.customer, rating=5, title='Great', comment='Nice product')
+        cart = Cart.objects.create(user=self.customer, status=Cart.Status.ACTIVE)
+        CartItem.objects.create(cart=cart, variant=var, quantity=2)
+
+        addr = {'full_name': 'C1', 'line1': 'Bole', 'city': 'Addis', 'postal_code': '1000', 'country': 'ET'}
+        # Paid confirmed order -> counts in total_spent
+        Order.objects.create(
+            user=self.customer,
+            order_number='ORD-TEST-PAID-1',
+            status=Order.Status.CONFIRMED,
+            payment_status=Order.PaymentStatus.PAID,
+            subtotal=Decimal('500.00'),
+            total=Decimal('500.00'),
+            currency='ETB',
+            shipping_address=addr,
+        )
+        # Unpaid pending order -> counts in pending_amount, NOT total_spent
+        Order.objects.create(
+            user=self.customer,
+            order_number='ORD-TEST-UNPAID-2',
+            status=Order.Status.PENDING,
+            payment_status=Order.PaymentStatus.UNPAID,
+            subtotal=Decimal('300.00'),
+            total=Decimal('300.00'),
+            currency='ETB',
+            shipping_address=addr,
+        )
+        # Cancelled paid order -> excluded from total_spent
+        Order.objects.create(
+            user=self.customer,
+            order_number='ORD-TEST-CANC-3',
+            status=Order.Status.CANCELLED,
+            payment_status=Order.PaymentStatus.PAID,
+            subtotal=Decimal('200.00'),
+            total=Decimal('200.00'),
+            currency='ETB',
+            shipping_address=addr,
+        )
+
+        self.client.force_authenticate(user=self.staff)
+        list_res = self.client.get('/api/accounts/admin/users/?ordering=activity')
+        self.assertEqual(list_res.status_code, status.HTTP_200_OK)
+        cust_row = next(u for u in list_res.data if u['id'] == self.customer.id)
+        self.assertEqual(cust_row['activity']['total_orders'], 3)
+        self.assertEqual(cust_row['activity']['paid_orders'], 1)
+        self.assertEqual(cust_row['activity']['cancelled_orders'], 1)
+        self.assertEqual(cust_row['activity']['pending_orders'], 1)
+        self.assertEqual(cust_row['activity']['total_spent'], '500.00')
+        self.assertEqual(cust_row['activity']['pending_amount'], '300.00')
+        self.assertEqual(cust_row['activity']['reviews_count'], 1)
+        self.assertEqual(cust_row['activity']['active_cart_items'], 2)
+        # Highest spend/activity user should be sorted first
+        self.assertEqual(list_res.data[0]['id'], self.customer.id)
+
+        detail_res = self.client.get(f'/api/accounts/admin/users/{self.customer.id}/activity/')
+        self.assertEqual(detail_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(detail_res.data['stats']['total_spent'], '500.00')
+        self.assertEqual(detail_res.data['stats']['pending_amount'], '300.00')
+        self.assertEqual(detail_res.data['stats']['avg_order_value'], 500.0)
+        self.assertEqual(detail_res.data['stats']['reviews_count'], 1)
+        self.assertEqual(detail_res.data['stats']['active_cart_items'], 2)
+
 

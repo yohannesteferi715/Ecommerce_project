@@ -27,6 +27,7 @@ import { ProductCard } from '@/components/catalog/ProductCard';
 import { ProductCardSkeleton } from '@/components/catalog/ProductCardSkeleton';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { formatCurrency } from '@/utils/currency';
 
 export const HomePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'bestseller' | 'toprated' | 'newarrival'>('bestseller');
@@ -106,7 +107,7 @@ export const HomePage: React.FC = () => {
 
                 {/* Outer 24K Multi-Stop Metallic Gold Ring with Embossed Bevel & Luster */}
                 <span
-                  className="relative p-[2.5px] sm:p-[3.5px] lg:p-[4px] rounded-full aspect-square w-10 h-10 sm:w-13 sm:h-13 lg:w-16 lg:h-16 shadow-[0_3px_12px_rgba(180,130,30,0.38),0_1px_3px_rgba(0,0,0,0.18)] transition-all duration-300 ease-out group-hover:scale-108 group-hover:shadow-[0_6px_22px_rgba(212,175,55,0.6),0_2px_4px_rgba(0,0,0,0.22)]"
+                  className="relative p-[2.5px] sm:p-[3.5px] lg:p-[4px] rounded-full aspect-square w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 shadow-[0_3px_12px_rgba(180,130,30,0.38),0_1px_3px_rgba(0,0,0,0.18)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-[0_6px_22px_rgba(212,175,55,0.6),0_2px_4px_rgba(0,0,0,0.22)]"
                   style={{
                     background:
                       'linear-gradient(135deg, #bf953f 0%, #fcf6ba 26%, #b38728 51%, #fbf5b7 76%, #8a5a18 100%)',
@@ -125,7 +126,7 @@ export const HomePage: React.FC = () => {
                       <img
                         src="https://res.cloudinary.com/dheg0kjs0/image/upload/f_auto,q_auto,w_240,h_240,c_fill,g_auto/v1793285948/eyoel-kahssay-Ma8X7LUr1gM-unsplash.webp"
                         alt="Ethiopian Lifestyle"
-                        className="w-full h-full object-cover rounded-full scale-105 group-hover:scale-115 transition-transform duration-500 ease-out"
+                        className="w-full h-full object-cover rounded-full scale-105 group-hover:scale-110 transition-transform duration-500 ease-out"
                         width={80}
                         height={80}
                         loading="eager"
@@ -198,10 +199,10 @@ export const HomePage: React.FC = () => {
           <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent" />
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-16 bg-purple-200/20 dark:bg-purple-900/20 blur-xl rounded-full pointer-events-none" />
 
-          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-purple-100/80 dark:divide-purple-900/40">
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 lg:divide-x divide-purple-100/80 dark:divide-purple-900/40">
             {/* Express Delivery */}
             <div className="group flex items-center gap-3 py-1 sm:py-0 transition-transform duration-150">
-              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
                 <Truck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -214,7 +215,7 @@ export const HomePage: React.FC = () => {
 
             {/* 100% Authentic */}
             <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -227,7 +228,7 @@ export const HomePage: React.FC = () => {
 
             {/* Local Payments Supported (Generic: avoids naming specific companies) */}
             <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -240,7 +241,7 @@ export const HomePage: React.FC = () => {
 
             {/* Customer Care */}
             <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-violet-600 to-brand-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-violet-600/20 group-hover:scale-105 transition-transform duration-200">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-brand-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-violet-600/20 group-hover:scale-105 transition-transform duration-200">
                 <Headphones className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -258,7 +259,7 @@ export const HomePage: React.FC = () => {
           FEATURED CATEGORIES (Live from Backend)
           ========================================================================= */}
       <section className="space-y-6">
-        <div className="flex items-end justify-between">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
               Browse Departments
@@ -400,13 +401,13 @@ export const HomePage: React.FC = () => {
                         {item.variant.product_name}
                       </Link>
 
-                      <div className="mt-2.5 flex items-baseline gap-2">
-                        <span className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
-                          ${parseFloat(item.deal_price).toFixed(2)}
+                      <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+                        <span className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                          {formatCurrency(item.deal_price)}
                         </span>
                         {parseFloat(item.variant.regular_price) > parseFloat(item.deal_price) && (
-                          <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through">
-                            ${parseFloat(item.variant.regular_price).toFixed(2)}
+                          <span className="text-xs font-medium text-slate-400 dark:text-slate-500 line-through whitespace-nowrap">
+                            {formatCurrency(item.variant.regular_price)}
                           </span>
                         )}
                       </div>
@@ -489,7 +490,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Clean Interactive Tabs without Emojis */}
-          <div className="flex items-center p-1 bg-slate-100/90 dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center max-w-full p-1 bg-slate-100/90 dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setActiveTab('bestseller')}
@@ -661,11 +662,11 @@ export const HomePage: React.FC = () => {
           ].map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-300 space-y-4 hover:-translate-y-0.5"
+              className="flex flex-col justify-between p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:shadow-lg transition-all duration-300 space-y-4 hover:-translate-y-0.5"
             >
               <div className="space-y-3">
                 {/* Header: Stars & Verified Badge */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1 text-amber-500">
                     {Array.from({ length: item.rating }).map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-current" />
@@ -719,7 +720,7 @@ export const HomePage: React.FC = () => {
                     {item.product.name}
                   </h4>
                   <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
-                    ${item.product.price}
+                    {formatCurrency(item.product.price)}
                   </span>
                 </div>
                 <div className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200/70 dark:border-slate-600 flex items-center justify-center flex-shrink-0 text-slate-400 dark:text-slate-300 group-hover:text-brand-600 dark:group-hover:text-brand-400 group-hover:border-brand-300 dark:group-hover:border-brand-500 shadow-2xs group-hover:translate-x-0.5 transition-all">

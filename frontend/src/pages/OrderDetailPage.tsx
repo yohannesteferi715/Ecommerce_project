@@ -42,6 +42,7 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ReorderResult } from '@/types/orders';
+import { formatCurrency } from '@/utils/currency';
 
 export const OrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -233,7 +234,7 @@ export const OrderDetailPage: React.FC = () => {
 
   if (isError || !order) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
+      <div className="max-w-3xl mx-auto py-12">
         <Alert type="error" title="Order Not Found">
           We couldn't retrieve the details for this order. It may not exist or belongs to another account.
         </Alert>
@@ -251,13 +252,13 @@ export const OrderDetailPage: React.FC = () => {
   const hasReturns = order.return_requests && order.return_requests.length > 0;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 animate-slideUp ${
+          className={`fixed bottom-20 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 px-4 py-3 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2 max-w-md animate-slideUp ${
             toastMessage.type === 'success'
               ? 'bg-emerald-600 text-white'
               : 'bg-rose-600 text-white'
@@ -273,7 +274,7 @@ export const OrderDetailPage: React.FC = () => {
       )}
 
       {/* Top Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to="/orders"
           className="inline-flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
@@ -292,12 +293,12 @@ export const OrderDetailPage: React.FC = () => {
 
       {/* Order Header Card */}
       <Card>
-        <CardBody className="p-6">
+        <CardBody className="p-4 sm:p-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100 dark:border-slate-800">
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 tracking-tight">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-slate-100 tracking-tight break-all">
                     {order.order_number}
                   </h1>
                   <button
@@ -491,7 +492,7 @@ export const OrderDetailPage: React.FC = () => {
 
                 {req.refund_amount && (
                   <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                    Approved Refund: ${parseFloat(req.refund_amount).toFixed(2)} {order.currency}
+                    Approved Refund: {formatCurrency(req.refund_amount, order.currency)}
                   </p>
                 )}
 
@@ -513,7 +514,7 @@ export const OrderDetailPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Purchased Items Card */}
           <Card>
-            <CardHeader className="flex items-center justify-between">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-gray-500 dark:text-slate-400" />
                 <h2 className="font-bold text-gray-900 dark:text-slate-100 text-lg">
@@ -526,9 +527,9 @@ export const OrderDetailPage: React.FC = () => {
               {order.items.map((item) => (
                 <div
                   key={item.id}
-                  className="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4"
+                  className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4"
                 >
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
                     {/* Thumbnail Image */}
                     <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {item.image_url ? (
@@ -543,11 +544,11 @@ export const OrderDetailPage: React.FC = () => {
                     </div>
 
                     {/* Details */}
-                    <div className="space-y-1">
-                      <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm break-words">
                         {item.product_name}
                       </h3>
-                      <p className="text-xs font-mono text-gray-400 dark:text-slate-500">SKU: {item.sku}</p>
+                      <p className="text-xs font-mono text-gray-400 dark:text-slate-500 break-all">SKU: {item.sku}</p>
 
                       {/* Variant Attributes */}
                       {item.variant_attributes && item.variant_attributes.length > 0 && (
@@ -568,16 +569,16 @@ export const OrderDetailPage: React.FC = () => {
                       )}
 
                       <p className="text-xs text-gray-500 dark:text-slate-400 pt-1">
-                        ${parseFloat(item.unit_price).toFixed(2)} &times; {item.quantity}{' '}
+                        {formatCurrency(item.unit_price, order.currency)} &times; {item.quantity}{' '}
                         {item.quantity === 1 ? 'unit' : 'units'}
                       </p>
                     </div>
                   </div>
 
                   {/* Line Total */}
-                  <div className="text-right">
-                    <span className="font-bold text-gray-900 dark:text-slate-100 text-sm">
-                      ${parseFloat(item.line_total).toFixed(2)}
+                  <div className="text-right self-end sm:self-auto shrink-0">
+                    <span className="font-bold text-gray-900 dark:text-slate-100 text-sm whitespace-nowrap">
+                      {formatCurrency(item.line_total, order.currency)}
                     </span>
                   </div>
                 </div>
@@ -646,45 +647,44 @@ export const OrderDetailPage: React.FC = () => {
               </div>
             </CardHeader>
             <CardBody className="space-y-3">
-              <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
+              <div className="flex justify-between gap-2 text-sm text-gray-600 dark:text-slate-400">
                 <span>Subtotal</span>
-                <span className="font-medium text-gray-900 dark:text-slate-100">
-                  ${parseFloat(order.subtotal).toFixed(2)}
+                <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                  {formatCurrency(order.subtotal, order.currency)}
                 </span>
               </div>
 
-              <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
+              <div className="flex justify-between gap-2 text-sm text-gray-600 dark:text-slate-400">
                 <span>Shipping Fee</span>
-                <span className="font-medium text-gray-900 dark:text-slate-100">
+                <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">
                   {parseFloat(order.shipping_fee) === 0
                     ? 'Free'
-                    : `$${parseFloat(order.shipping_fee).toFixed(2)}`}
+                    : formatCurrency(order.shipping_fee, order.currency)}
                 </span>
               </div>
 
               {parseFloat(order.discount_amount) > 0 && (
-                <div className="flex justify-between text-sm text-emerald-600 dark:text-emerald-400">
+                <div className="flex justify-between gap-2 text-sm text-emerald-600 dark:text-emerald-400">
                   <span>Discounts Applied</span>
-                  <span>-${parseFloat(order.discount_amount).toFixed(2)}</span>
+                  <span className="whitespace-nowrap">
+                    {formatCurrency(-Math.abs(parseFloat(order.discount_amount)), order.currency)}
+                  </span>
                 </div>
               )}
 
               {parseFloat(order.tax_amount) > 0 && (
-                <div className="flex justify-between text-sm text-gray-600 dark:text-slate-400">
+                <div className="flex justify-between gap-2 text-sm text-gray-600 dark:text-slate-400">
                   <span>Estimated Tax</span>
-                  <span className="font-medium text-gray-900 dark:text-slate-100">
-                    ${parseFloat(order.tax_amount).toFixed(2)}
+                  <span className="font-medium text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                    {formatCurrency(order.tax_amount, order.currency)}
                   </span>
                 </div>
               )}
 
-              <div className="border-t border-gray-100 dark:border-slate-800 pt-3 flex justify-between items-baseline">
+              <div className="border-t border-gray-100 dark:border-slate-800 pt-3 flex flex-wrap justify-between items-baseline gap-2">
                 <span className="font-bold text-gray-900 dark:text-slate-100 text-base">Total</span>
-                <span className="font-bold text-gray-900 dark:text-slate-100 text-2xl">
-                  ${parseFloat(order.total).toFixed(2)}{' '}
-                  <span className="text-xs font-normal text-gray-500 dark:text-slate-400">
-                    {order.currency}
-                  </span>
+                <span className="font-bold text-gray-900 dark:text-slate-100 text-xl sm:text-2xl whitespace-nowrap">
+                  {formatCurrency(order.total, order.currency)}
                 </span>
               </div>
 
@@ -810,7 +810,7 @@ export const OrderDetailPage: React.FC = () => {
           aria-labelledby="cancel-modal-title"
           className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-scaleUp">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <div className="w-10 h-10 rounded-full bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-6 h-6" />
@@ -838,7 +838,7 @@ export const OrderDetailPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -870,7 +870,7 @@ export const OrderDetailPage: React.FC = () => {
           aria-labelledby="archive-modal-title"
           className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-scaleUp">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-700 dark:text-slate-300 shrink-0">
                 {order.is_archived ? (
@@ -890,7 +890,7 @@ export const OrderDetailPage: React.FC = () => {
                 : `Order ${order.order_number} will be hidden from your default Order History list. You can view or restore it anytime from the Archived Orders tab.`}
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -920,7 +920,7 @@ export const OrderDetailPage: React.FC = () => {
           aria-labelledby="return-modal-title"
           className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 animate-scaleUp">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-scaleUp">
             <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400">
               <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center shrink-0">
                 <RotateCcw className="w-5 h-5" />
@@ -971,7 +971,7 @@ export const OrderDetailPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -1001,31 +1001,31 @@ export const OrderDetailPage: React.FC = () => {
           aria-labelledby="reorder-modal-title"
           className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-4 animate-fadeIn"
         >
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 animate-scaleUp">
+          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-gray-200 dark:border-slate-800 max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-4 animate-scaleUp">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <ShoppingCart className="w-5 h-5" />
               </div>
-              <h3 id="reorder-modal-title" className="text-lg font-bold text-gray-900">
+              <h3 id="reorder-modal-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
                 Items Added to Cart
               </h3>
             </div>
 
-            <p className="text-sm text-gray-600">{reorderResult.message}</p>
+            <p className="text-sm text-gray-600 dark:text-slate-300">{reorderResult.message}</p>
 
             {reorderResult.added_items.length > 0 && (
-              <div className="bg-gray-50 rounded-lg p-3 space-y-2 border border-gray-200">
-                <p className="text-xs font-semibold text-gray-700 uppercase tracking-wider">
+              <div className="bg-gray-50 dark:bg-slate-800/70 rounded-lg p-3 space-y-2 border border-gray-200 dark:border-slate-700">
+                <p className="text-xs font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wider">
                   Added to Cart ({reorderResult.added_items.length})
                 </p>
-                <div className="space-y-1 divide-y divide-gray-200/60 max-h-40 overflow-y-auto pr-1">
+                <div className="space-y-1 divide-y divide-gray-200/60 dark:divide-slate-700 max-h-40 overflow-y-auto pr-1">
                   {reorderResult.added_items.map((it, idx) => (
-                    <div key={idx} className="pt-1.5 first:pt-0 flex justify-between text-xs">
-                      <span className="text-gray-800 font-medium truncate max-w-[220px]">
+                    <div key={idx} className="pt-1.5 first:pt-0 flex justify-between gap-2 text-xs">
+                      <span className="text-gray-800 dark:text-slate-200 font-medium truncate min-w-0 flex-1">
                         {it.product_name} &times; {it.quantity}
                       </span>
-                      <span className="text-gray-600 font-semibold">
-                        ${parseFloat(it.unit_price).toFixed(2)}
+                      <span className="text-gray-600 dark:text-slate-300 font-semibold whitespace-nowrap shrink-0">
+                        {formatCurrency(it.unit_price, order.currency)}
                       </span>
                     </div>
                   ))}
@@ -1034,22 +1034,22 @@ export const OrderDetailPage: React.FC = () => {
             )}
 
             {reorderResult.unavailable_items.length > 0 && (
-              <div className="bg-amber-50 rounded-lg p-3 space-y-1.5 border border-amber-200">
-                <p className="text-xs font-semibold text-amber-800 uppercase tracking-wider">
+              <div className="bg-amber-50 dark:bg-amber-950/40 rounded-lg p-3 space-y-1.5 border border-amber-200 dark:border-amber-800/70">
+                <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
                   Unavailable Items ({reorderResult.unavailable_items.length})
                 </p>
                 <div className="space-y-1 max-h-32 overflow-y-auto pr-1">
                   {reorderResult.unavailable_items.map((it, idx) => (
-                    <div key={idx} className="text-xs text-amber-900 flex justify-between">
-                      <span className="font-medium truncate max-w-[200px]">{it.product_name}</span>
-                      <span className="text-[11px] text-amber-700">{it.reason}</span>
+                    <div key={idx} className="text-xs text-amber-900 dark:text-amber-200 flex justify-between gap-2">
+                      <span className="font-medium truncate min-w-0 flex-1">{it.product_name}</span>
+                      <span className="text-[11px] text-amber-700 dark:text-amber-400 shrink-0">{it.reason}</span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
               <Button
                 variant="outline"
                 size="sm"

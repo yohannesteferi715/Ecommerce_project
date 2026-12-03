@@ -20,6 +20,7 @@ import {
   ChevronRight,
   ShieldCheck,
   GripVertical,
+  BookOpen,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -153,9 +154,15 @@ export const AdminLayout: React.FC = () => {
       to: '/admin/branding',
       icon: Palette,
     },
+    {
+      label: 'Knowledge Base',
+      to: '/admin/knowledge-base',
+      icon: BookOpen,
+    },
   ];
 
   const currentSidebarWidth = collapsed ? COLLAPSED_WIDTH : sidebarWidth;
+  const hideLabels = collapsed && !mobileOpen;
 
   return (
     <div
@@ -174,24 +181,26 @@ export const AdminLayout: React.FC = () => {
 
       {/* Sidebar */}
       <aside
-        style={{ width: `${currentSidebarWidth}px` }}
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col w-[280px] max-w-[85vw] lg:w-[var(--admin-sidebar-width)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 ${
           isDragging ? 'transition-none select-none' : 'transition-all duration-300 ease-in-out'
         } ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
-          <Link to="/admin/dashboard" className="flex items-center gap-2.5 overflow-hidden">
+        <div className="h-16 flex items-center justify-between gap-2 px-3.5 border-b border-slate-200 dark:border-slate-800 shrink-0">
+          <Link to="/admin/dashboard" className="flex items-center gap-2.5 min-w-0 overflow-hidden">
             <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-brand-500/25">
               <span className="font-extrabold text-base tracking-tight">Yo</span>
             </div>
-            {!collapsed && (
+            {!hideLabels && (
               <div className="flex flex-col min-w-0">
-                <span className="font-extrabold text-base tracking-tight leading-tight flex items-center gap-1.5 truncate">
-                  YoShop <span className="text-xs font-semibold px-1.5 py-0.2 bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 rounded-md">Admin</span>
+                <span className="font-extrabold text-base tracking-tight leading-tight flex items-center gap-1.5 min-w-0">
+                  <span className="truncate">YoShop</span>{' '}
+                  <span className="text-xs font-semibold px-1.5 py-0.5 bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 rounded-md shrink-0">
+                    Admin
+                  </span>
                 </span>
                 <span className="text-[10px] text-slate-400 flex items-center gap-1 truncate">
-                  <EthiopianFlag className="w-3.5 h-2.5 rounded-2xs inline-block" /> Ethiopia Hub
+                  <EthiopianFlag className="w-3.5 h-2.5 rounded-2xs inline-block shrink-0" /> Ethiopia Hub
                 </span>
               </div>
             )}
@@ -201,7 +210,7 @@ export const AdminLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
             title={collapsed ? 'Expand sidebar (drag or click)' : 'Collapse sidebar (drag or click)'}
             aria-label="Toggle sidebar collapse"
           >
@@ -212,7 +221,8 @@ export const AdminLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700"
+            aria-label="Close navigation drawer"
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -228,19 +238,19 @@ export const AdminLayout: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                title={collapsed ? item.label : undefined}
-                className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
+                title={hideLabels ? item.label : undefined}
+                className={`group flex items-center ${hideLabels ? 'justify-center px-2' : 'gap-3 px-3'} py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
                   isActive
                     ? 'bg-brand-600 text-white shadow-xs shadow-brand-500/25 font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
                 }`}
               >
                 <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-brand-600 dark:group-hover:text-brand-400'}`} />
-                {!collapsed && (
+                {!hideLabels && (
                   <span className="flex-1 truncate">{item.label}</span>
                 )}
-                {!collapsed && item.badge !== undefined && item.badge > 0 && (
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white text-brand-700' : item.badgeColor}`}>
+                {!hideLabels && item.badge !== undefined && item.badge > 0 && (
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${isActive ? 'bg-white text-brand-700' : item.badgeColor}`}>
                     {item.badge}
                   </span>
                 )}
@@ -256,33 +266,34 @@ export const AdminLayout: React.FC = () => {
             to="/"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 transition-colors"
+            className={`flex items-center ${hideLabels ? 'justify-center px-2' : 'gap-3 px-3'} py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-brand-600 transition-colors`}
             title="Open customer storefront"
           >
             <ExternalLink className="w-4 h-4 flex-shrink-0 text-slate-400" />
-            {!collapsed && <span className="truncate">View Live Store</span>}
+            {!hideLabels && <span className="truncate">View Live Store</span>}
           </Link>
 
           {/* User profile card */}
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+          <div className={`flex items-center ${hideLabels ? 'flex-col gap-2 py-2 px-1' : 'gap-2.5 p-2'} rounded-xl bg-slate-50 dark:bg-slate-800/60`}>
             <div className="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-bold flex items-center justify-center text-xs flex-shrink-0">
               {user?.full_name ? user.full_name[0].toUpperCase() : 'A'}
             </div>
-            {!collapsed && (
+            {!hideLabels && (
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                   {user?.full_name || 'Admin'}
                 </p>
                 <p className="text-[10px] text-slate-400 truncate flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-500" /> Staff
+                  <ShieldCheck className="w-3 h-3 text-emerald-500 shrink-0" /> Staff
                 </p>
               </div>
             )}
             <button
               type="button"
               onClick={handleLogout}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors shrink-0"
               title="Sign Out"
+              aria-label="Sign Out"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -325,19 +336,13 @@ export const AdminLayout: React.FC = () => {
 
       {/* Main Layout Area */}
       <div
-        className={`flex-1 flex flex-col min-w-0 max-w-full ${
+        className={`flex-1 flex flex-col min-w-0 max-w-full pl-0 lg:pl-[var(--admin-sidebar-width)] ${
           isDragging ? 'transition-none' : 'transition-all duration-300 ease-in-out'
         }`}
-        style={{
-          paddingLeft:
-            typeof window !== 'undefined' && window.innerWidth >= 1024
-              ? `${currentSidebarWidth}px`
-              : undefined,
-        }}
       >
         {/* Top Navbar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Movable Sidebar Toggle Button for BOTH Mobile and Desktop */}
             <button
               type="button"
@@ -348,7 +353,7 @@ export const AdminLayout: React.FC = () => {
                   setCollapsed(!collapsed);
                 }
               }}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/40 shrink-0"
               title={collapsed ? 'Move / Expand Sidebar' : 'Move / Collapse Sidebar'}
               aria-label="Toggle navigation sidebar"
             >
@@ -356,17 +361,17 @@ export const AdminLayout: React.FC = () => {
             </button>
 
             {/* Breadcrumb title based on path */}
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-slate-400 font-medium">YoShop Admin</span>
-              <span className="text-slate-300 dark:text-slate-700">/</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-100 capitalize">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm min-w-0 truncate">
+              <span className="text-slate-400 font-medium truncate hidden sm:inline">YoShop Admin</span>
+              <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-100 capitalize truncate">
                 {location.pathname.split('/')[2] || 'Dashboard'}
               </span>
             </div>
           </div>
 
           {/* Right Header Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* View storefront pill */}
             <Link
               to="/"
@@ -385,12 +390,12 @@ export const AdminLayout: React.FC = () => {
               className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {theme === 'dark' ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-slate-600" />}
+              {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-slate-600" />}
             </button>
 
             {/* User Avatar */}
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
-              <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs shadow-xs">
+              <div className="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs shadow-xs shrink-0">
                 {user?.full_name ? user.full_name[0].toUpperCase() : 'A'}
               </div>
               <span className="hidden md:inline text-xs font-semibold text-slate-700 dark:text-slate-300">

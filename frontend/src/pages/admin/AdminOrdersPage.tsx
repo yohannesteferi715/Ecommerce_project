@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useGetAdminOrdersQuery } from '@/services/adminApi';
 import type { OrderStatus, PaymentStatus, FulfillmentStatus } from '@/types/orders';
+import { formatCurrency } from '@/utils/currency';
 
 const STATUS_CONFIG: Record<
   OrderStatus,
@@ -90,9 +91,16 @@ export const AdminOrdersPage: React.FC = () => {
   // Filtered orders
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
+      const searchLower = search.trim().toLowerCase();
       const matchesSearch =
-        o.order_number.toLowerCase().includes(search.toLowerCase()) ||
-        o.id.toLowerCase().includes(search.toLowerCase());
+        !searchLower ||
+        o.order_number.toLowerCase().includes(searchLower) ||
+        o.id.toLowerCase().includes(searchLower) ||
+        Boolean(o.invoice_number && o.invoice_number.toLowerCase().includes(searchLower)) ||
+        Boolean(
+          o.items_summary &&
+            o.items_summary.some((item) => item.product_name.toLowerCase().includes(searchLower))
+        );
 
       const matchesStatus =
         selectedStatus === 'all' || o.status === selectedStatus;
@@ -128,7 +136,7 @@ export const AdminOrdersPage: React.FC = () => {
       o.payment_status,
       o.fulfillment_status,
       o.item_count,
-      `${o.currency} ${o.total}`,
+      formatCurrency(o.total, o.currency),
     ]);
     const csvContent =
       'data:text/csv;charset=utf-8,' +
@@ -293,18 +301,116 @@ export const AdminOrdersPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
-              <thead className="bg-neutral-50 dark:bg-neutral-800/50 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800">
+          <>
+            {/* Mobile View: Touch-friendly Card List */}
+            <div className="block md:hidden divide-y divide-neutral-200 dark:divide-neutral-800">
+              {paginatedOrders.map((order) => {
+                const statusInfo =
+                  STATUS_CONFIG[order.status] || {
+                    label: order.status,
+                    bg: 'bg-neutral-100',
+                    text: 'text-neutral-700',
+                    dot: 'bg-neutral-400',
+                  };
+
+                const paymentInfo =
+                  PAYMENT_CONFIG[order.payment_status] || {
+                    label: order.payment_status,
+                    text: 'text-neutral-500',
+                  };
+
+                const fulfillmentInfo =
+                  FULFILLMENT_CONFIG[order.fulfillment_status] || {
+                    label: order.fulfillment_status,
+                    text: 'text-neutral-500',
+                  };
+
+                const dateFormatted = order.created_at
+                  ? new Date(order.created_at).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : '—';
+
+                return (
+                  <div
+                    key={order.id}
+                    className="p-4 space-y-3 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/30 transition"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        to={`/admin/orders/${order.id}`}
+                        className="font-mono font-bold text-sm text-primary-600 dark:text-primary-400 hover:underline break-all min-w-0"
+                      >
+                        {order.order_number}
+                      </Link>
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${statusInfo.bg} ${statusInfo.text}`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dot}`} />
+                        {statusInfo.label}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Clock className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                        <span>{dateFormatted}</span>
+                      </div>
+                      <span className="font-mono text-neutral-600 dark:text-neutral-300 shrink-0">
+                        {order.item_count} {order.item_count === 1 ? 'item' : 'items'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800/60">
+                      <div className="space-y-0.5">
+                        <span className="text-xs text-neutral-400">Total: </span>
+                        <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100 font-mono">
+                          {formatCurrency(order.total, order.currency)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className={`text-xs font-medium ${paymentInfo.text}`}>
+                          {paymentInfo.label}
+                        </span>
+                        <span className="text-neutral-300 dark:text-neutral-700">•</span>
+                        <span className={`text-xs ${fulfillmentInfo.text}`}>
+                          {fulfillmentInfo.label}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-1">
+                      <Link
+                        to={`/admin/orders/${order.id}`}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-primary-50 dark:hover:bg-primary-950/40 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition"
+                      >
+                        <Eye className="w-4 h-4" />
+                        View Order Details
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop & Tablet Table */}
+            <div className="hidden md:block overflow-x-auto custom-scrollbar">
+              <table className="w-full min-w-[760px] text-left text-sm text-neutral-600 dark:text-neutral-300">
+              <thead className="bg-neutral-50 dark:bg-neutral-800/50 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800 whitespace-nowrap">
                 <tr>
-                  <th className="px-6 py-3.5">Order</th>
-                  <th className="px-6 py-3.5">Date Placed</th>
-                  <th className="px-6 py-3.5 text-center">Items</th>
-                  <th className="px-6 py-3.5">Total</th>
-                  <th className="px-6 py-3.5 text-center">Status</th>
-                  <th className="px-6 py-3.5 text-center">Payment</th>
-                  <th className="px-6 py-3.5 text-center">Fulfillment</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+                  <th className="px-4 lg:px-6 py-3.5">Order</th>
+                  <th className="px-4 lg:px-6 py-3.5">Date Placed</th>
+                  <th className="px-4 lg:px-6 py-3.5 text-center">Items</th>
+                  <th className="px-4 lg:px-6 py-3.5">Total</th>
+                  <th className="px-4 lg:px-6 py-3.5 text-center">Status</th>
+                  <th className="px-4 lg:px-6 py-3.5 text-center">Payment</th>
+                  <th className="px-4 lg:px-6 py-3.5 text-center">Fulfillment</th>
+                  <th className="px-4 lg:px-6 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
@@ -344,7 +450,7 @@ export const AdminOrdersPage: React.FC = () => {
                       key={order.id}
                       className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition"
                     >
-                      <td className="px-6 py-4">
+                      <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
                         <Link
                           to={`/admin/orders/${order.id}`}
                           className="font-mono font-semibold text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1.5"
@@ -352,23 +458,19 @@ export const AdminOrdersPage: React.FC = () => {
                           {order.order_number}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                      <td className="px-4 lg:px-6 py-4 text-xs text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                           <span>{dateFormatted}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-center font-mono text-xs">
+                      <td className="px-4 lg:px-6 py-4 text-center font-mono text-xs whitespace-nowrap">
                         {order.item_count} {order.item_count === 1 ? 'item' : 'items'}
                       </td>
-                      <td className="px-6 py-4 font-semibold text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
-                        {order.currency || 'ETB'}{' '}
-                        {parseFloat(order.total || '0').toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
+                      <td className="px-4 lg:px-6 py-4 font-semibold text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
+                        {formatCurrency(order.total, order.currency)}
                       </td>
-                      <td className="px-6 py-4 text-center">
+                      <td className="px-4 lg:px-6 py-4 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${statusInfo.bg} ${statusInfo.text}`}
                         >
@@ -376,13 +478,13 @@ export const AdminOrdersPage: React.FC = () => {
                           {statusInfo.label}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-center text-xs font-medium">
+                      <td className="px-4 lg:px-6 py-4 text-center text-xs font-medium whitespace-nowrap">
                         <span className={paymentInfo.text}>{paymentInfo.label}</span>
                       </td>
-                      <td className="px-6 py-4 text-center text-xs font-medium">
+                      <td className="px-4 lg:px-6 py-4 text-center text-xs font-medium whitespace-nowrap">
                         <span className={fulfillmentInfo.text}>{fulfillmentInfo.label}</span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 lg:px-6 py-4 text-right whitespace-nowrap">
                         <Link
                           to={`/admin/orders/${order.id}`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-primary-50 dark:hover:bg-primary-950/40 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition"
@@ -397,11 +499,12 @@ export const AdminOrdersPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
+        </>
+      )}
 
         {/* Pagination controls */}
         {filteredOrders.length > ITEMS_PER_PAGE && (
-          <div className="flex items-center justify-between px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/20 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/20 text-xs">
             <span className="text-neutral-500 dark:text-neutral-400">
               Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} to{' '}
               {Math.min(currentPage * ITEMS_PER_PAGE, filteredOrders.length)} of{' '}

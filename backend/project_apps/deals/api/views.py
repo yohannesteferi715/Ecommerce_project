@@ -85,7 +85,12 @@ class DealListView(generics.ListAPIView):
         return (
             qs.annotate(item_count=Count("items", distinct=True))
             .filter(item_count__gt=0)
-            .prefetch_related("items__variant__product", "items__variant__images")
+            .prefetch_related(
+                "items__variant__product__images",
+                "items__variant__images",
+                "items__variant__variant_attributes__attribute",
+                "items__variant__variant_attributes__value",
+            )
             .order_by("-is_featured", "-start_date")
         )
 
@@ -105,7 +110,12 @@ class FeaturedDealListView(generics.ListAPIView):
             .filter(is_featured=True, start_date__lte=now, end_date__gte=now)
             .annotate(item_count=Count("items", distinct=True))
             .filter(item_count__gt=0)
-            .prefetch_related("items__variant__product", "items__variant__images")
+            .prefetch_related(
+                "items__variant__product__images",
+                "items__variant__images",
+                "items__variant__variant_attributes__attribute",
+                "items__variant__variant_attributes__value",
+            )
             .order_by("-start_date")
         )
 

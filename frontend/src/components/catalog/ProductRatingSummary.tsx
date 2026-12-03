@@ -61,7 +61,7 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
             return (
               <Star
                 key={star}
-                className="w-6 h-6 text-slate-300 fill-slate-100"
+                className="w-6 h-6 text-slate-300 dark:text-slate-600 fill-slate-100 dark:fill-slate-800"
               />
             );
           }
@@ -71,20 +71,20 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-8 shadow-sm relative overflow-hidden">
       {/* Decorative purple gradient top line */}
       <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-700 via-indigo-600 to-amber-500" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         {/* Overall Rating Hero Card */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center text-center p-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
+        <div className="lg:col-span-5 flex flex-col items-center justify-center text-center p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-1 text-xs font-black tracking-wider uppercase text-purple-900 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-3.5 py-1 rounded-full border border-purple-200 dark:border-purple-800/80 mb-3 shadow-2xs">
             <Award className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />
             <span>Rating Score</span>
           </div>
 
           <div className="flex items-baseline justify-center gap-1.5">
-            <span className="text-6xl sm:text-7xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+            <span className="text-5xl sm:text-7xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
               {avg > 0 ? avg.toFixed(1) : '0.0'}
             </span>
             <span className="text-2xl font-bold text-slate-400 dark:text-slate-500">
@@ -144,7 +144,7 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
                 type="button"
                 disabled={isLoading}
                 onClick={() => onSelectRating && onSelectRating(isSelected ? null : stars)}
-                className={`w-full group flex items-center gap-3.5 text-left py-2 px-3 rounded-2xl transition-all ${
+                className={`w-full group flex items-center gap-2 sm:gap-3.5 text-left py-2 px-2 sm:px-3 rounded-2xl transition-all ${
                   isSelected
                     ? 'bg-purple-50 dark:bg-purple-950/50 ring-2 ring-purple-600 shadow-xs'
                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
@@ -152,13 +152,13 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
                 aria-label={`Filter by ${stars} stars, ${count} reviews (${pct}%)`}
               >
                 {/* Star label */}
-                <div className="flex items-center gap-1.5 w-16 shrink-0 text-xs font-black text-slate-900 dark:text-slate-100">
+                <div className="flex items-center gap-1 sm:gap-1.5 w-11 sm:w-16 shrink-0 text-xs font-black text-slate-900 dark:text-slate-100">
                   <span className="text-sm font-extrabold">{stars}</span>
                   <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                 </div>
 
                 {/* Progress bar container */}
-                <div className="flex-1 h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/90 dark:border-slate-700 shadow-inner">
+                <div className="flex-1 min-w-0 h-3.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/90 dark:border-slate-700 shadow-inner">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       isSelected
@@ -170,12 +170,12 @@ export const ProductRatingSummary: React.FC<ProductRatingSummaryProps> = ({
                 </div>
 
                 {/* Percentage */}
-                <div className="w-12 text-right text-xs font-black text-slate-900 dark:text-slate-100 shrink-0">
+                <div className="w-10 sm:w-12 text-right text-xs font-black text-slate-900 dark:text-slate-100 shrink-0">
                   {pct}%
                 </div>
 
                 {/* Count */}
-                <div className="w-10 text-right text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0">
+                <div className="w-9 sm:w-10 text-right text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0">
                   ({count})
                 </div>
               </button>

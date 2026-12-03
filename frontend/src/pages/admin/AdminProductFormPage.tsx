@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { ConfirmDialog } from '@/components/admin/ConfirmDialog';
 import type { CreateVariantInput } from '@/types/admin';
+import { formatCurrency } from '@/utils/currency';
 
 export const AdminProductFormPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -203,19 +204,19 @@ export const AdminProductFormPage: React.FC = () => {
   return (
     <div className="space-y-8 max-w-5xl mx-auto pb-16">
       {/* Back button & Title */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link
             to="/admin/products"
-            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition-colors shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white break-words">
               {isEditing ? `Edit Product: ${product?.name}` : 'Create New Product'}
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 break-all">
               {isEditing ? `Slug: ${slug}` : 'Fill in the merchandise specifications below.'}
             </p>
           </div>
@@ -236,8 +237,8 @@ export const AdminProductFormPage: React.FC = () => {
           ) : (
             <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0" />
           )}
-          <span className="flex-1">{statusMessage.text}</span>
-          <button type="button" onClick={() => setStatusMessage(null)}>
+          <span className="flex-1 min-w-0 break-words">{statusMessage.text}</span>
+          <button type="button" onClick={() => setStatusMessage(null)} className="shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -245,7 +246,7 @@ export const AdminProductFormPage: React.FC = () => {
 
       {/* Main Product Info Form */}
       <form onSubmit={handleProductSubmit} className="space-y-6">
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
+        <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-5">
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Package className="w-4 h-4 text-brand-600" /> Basic Information
           </h2>
@@ -322,13 +323,13 @@ export const AdminProductFormPage: React.FC = () => {
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                 Primary Featured Image
               </label>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                 {featuredImagePreview && (
                   <div className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 dark:border-slate-700 flex-shrink-0">
                     <img src={featuredImagePreview} alt="Preview" className="w-full h-full object-cover" />
                   </div>
                 )}
-                <label className="flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 rounded-2xl cursor-pointer bg-slate-50/50 dark:bg-slate-800/40 transition-colors">
+                <label className="flex-1 w-full flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 rounded-2xl cursor-pointer bg-slate-50/50 dark:bg-slate-800/40 transition-colors text-center">
                   <Upload className="w-6 h-6 text-slate-400 mb-1" />
                   <span className="text-xs font-semibold text-brand-600">Click to upload photo</span>
                   <span className="text-[11px] text-slate-400">PNG, JPG, WebP up to 10MB</span>
@@ -354,11 +355,11 @@ export const AdminProductFormPage: React.FC = () => {
 
       {/* Sub-section: Product Variants (Available when editing) */}
       {isEditing && product && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-brand-600" /> Product Variants & Inventory
+                <Layers className="w-4 h-4 text-brand-600 shrink-0" /> Product Variants & Inventory
               </h2>
               <p className="text-xs text-slate-400">Manage SKUs, stock quantities, and pricing tiers.</p>
             </div>
@@ -377,7 +378,7 @@ export const AdminProductFormPage: React.FC = () => {
                 });
                 setVariantModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 hover:bg-brand-100 font-semibold text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 hover:bg-brand-100 font-semibold text-xs transition-colors shrink-0"
             >
               <Plus className="w-3.5 h-3.5" /> Add Variant
             </button>
@@ -388,92 +389,152 @@ export const AdminProductFormPage: React.FC = () => {
               No variants defined. Add at least one variant with a price and stock quantity.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 dark:border-slate-800 font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="py-2.5 px-3">SKU</th>
-                    <th className="py-2.5 px-3">Regular Price</th>
-                    <th className="py-2.5 px-3">Discount Price</th>
-                    <th className="py-2.5 px-3">Stock</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-                  {product.variants?.map((v) => (
-                    <tr key={v.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                      <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-200">
-                        {v.sku}
-                      </td>
-                      <td className="py-2.5 px-3">ETB {parseFloat(v.price).toLocaleString()}</td>
-                      <td className="py-2.5 px-3 text-emerald-600 dark:text-emerald-400">
-                        {v.discount_price ? `ETB ${parseFloat(v.discount_price).toLocaleString()}` : '—'}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <span
-                          className={`font-semibold px-2 py-0.5 rounded-md ${
-                            v.stock > 0
-                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
-                              : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
-                          }`}
-                        >
-                          {v.stock} units
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3">
+            <>
+              {/* Mobile Variants Card List */}
+              <div className="block md:hidden space-y-2.5">
+                {product.variants?.map((v) => (
+                  <div key={v.id} className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold font-mono text-slate-800 dark:text-slate-200 break-all min-w-0">{v.sku}</span>
+                      <span
+                        className={`font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+                          v.stock > 0
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
+                        }`}
+                      >
+                        {v.stock} units
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="space-x-2">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">{formatCurrency(v.price)}</span>
+                        {v.discount_price && (
+                          <span className="text-emerald-600 dark:text-emerald-400">Disc: {formatCurrency(v.discount_price)}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
                         <span className="text-slate-500 capitalize">{v.is_active ? 'Active' : 'Inactive'}</span>
-                      </td>
-                      <td className="py-2.5 px-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingVariantId(v.id);
-                              setVariantForm({
-                                sku: v.sku,
-                                price: v.price,
-                                discount_price: v.discount_price || '',
-                                stock: v.stock,
-                                dimensions: v.dimensions || '',
-                                weight: v.weight || '',
-                                is_active: v.is_active,
-                              });
-                              setVariantModalOpen(true);
-                            }}
-                            className="p-1 text-brand-600 hover:bg-brand-50 rounded"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteVariantId(v.id)}
-                            className="p-1 text-rose-500 hover:bg-rose-50 rounded"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingVariantId(v.id);
+                            setVariantForm({
+                              sku: v.sku,
+                              price: v.price,
+                              discount_price: v.discount_price || '',
+                              stock: v.stock,
+                              dimensions: v.dimensions || '',
+                              weight: v.weight || '',
+                              is_active: v.is_active,
+                            });
+                            setVariantModalOpen(true);
+                          }}
+                          className="px-2 py-1 text-brand-600 hover:bg-brand-50 rounded font-semibold"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteVariantId(v.id)}
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto custom-scrollbar">
+                <table className="w-full min-w-[600px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 dark:border-slate-800 font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                      <th className="py-2.5 px-3">SKU</th>
+                      <th className="py-2.5 px-3">Regular Price</th>
+                      <th className="py-2.5 px-3">Discount Price</th>
+                      <th className="py-2.5 px-3">Stock</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                    {product.variants?.map((v) => (
+                      <tr key={v.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                        <td className="py-2.5 px-3 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                          {v.sku}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">{formatCurrency(v.price)}</td>
+                        <td className="py-2.5 px-3 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                          {v.discount_price ? formatCurrency(v.discount_price) : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <span
+                            className={`font-semibold px-2 py-0.5 rounded-md ${
+                              v.stock > 0
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+                                : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
+                            }`}
+                          >
+                            {v.stock} units
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          <span className="text-slate-500 capitalize">{v.is_active ? 'Active' : 'Inactive'}</span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingVariantId(v.id);
+                                setVariantForm({
+                                  sku: v.sku,
+                                  price: v.price,
+                                  discount_price: v.discount_price || '',
+                                  stock: v.stock,
+                                  dimensions: v.dimensions || '',
+                                  weight: v.weight || '',
+                                  is_active: v.is_active,
+                                });
+                                setVariantModalOpen(true);
+                              }}
+                              className="p-1 text-brand-600 hover:bg-brand-50 rounded"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteVariantId(v.id)}
+                              className="p-1 text-rose-500 hover:bg-rose-50 rounded"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
 
       {/* Sub-section: Product Gallery Images (Available when editing) */}
       {isEditing && product && (
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Upload className="w-4 h-4 text-brand-600" /> Additional Gallery Images
+                <Upload className="w-4 h-4 text-brand-600 shrink-0" /> Additional Gallery Images
               </h2>
               <p className="text-xs text-slate-400">Additional angle and lifestyle photos for customers.</p>
             </div>
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 hover:bg-brand-100 font-semibold text-xs cursor-pointer transition-colors">
+            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-300 hover:bg-brand-100 font-semibold text-xs cursor-pointer transition-colors shrink-0">
               <Plus className="w-3.5 h-3.5" /> Upload Image
               <input type="file" accept="image/*" onChange={handleGalleryUpload} className="hidden" />
             </label>
@@ -492,7 +553,7 @@ export const AdminProductFormPage: React.FC = () => {
                     await deleteImage(img.id);
                     refetchProduct();
                   }}
-                  className="absolute top-1.5 right-1.5 p-1 bg-rose-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity shadow-xs"
+                  className="absolute top-1.5 right-1.5 p-1.5 bg-rose-600 text-white rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shadow-xs"
                   title="Delete image"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -506,15 +567,15 @@ export const AdminProductFormPage: React.FC = () => {
       {/* Add / Edit Variant Modal */}
       {variantModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white min-w-0 truncate">
                 {editingVariantId ? 'Edit Product Variant' : 'Create Variant'}
               </h3>
               <button
                 type="button"
                 onClick={() => setVariantModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -535,7 +596,7 @@ export const AdminProductFormPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Price (ETB) <span className="text-rose-500">*</span>
@@ -565,7 +626,7 @@ export const AdminProductFormPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                     Inventory Stock <span className="text-rose-500">*</span>
@@ -606,7 +667,7 @@ export const AdminProductFormPage: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setVariantModalOpen(false)}

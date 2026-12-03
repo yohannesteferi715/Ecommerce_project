@@ -22,6 +22,7 @@ import { baseApi } from '@/services/baseApi';
 import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { formatCurrency } from '@/utils/currency';
 
 export const AccountPage: React.FC = () => {
   const user = useAppSelector(selectCurrentUser);
@@ -50,7 +51,7 @@ export const AccountPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-gray-200 dark:border-slate-800">
         <div>
@@ -92,17 +93,17 @@ export const AccountPage: React.FC = () => {
             </div>
 
             <div className="space-y-3 pt-2 border-t border-gray-100 dark:border-slate-800 text-sm">
-              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400">
-                <User className="w-4 h-4 text-gray-400" />
-                <span className="text-xs text-gray-500 dark:text-slate-400">Name:</span>
-                <span className="font-medium text-gray-900 dark:text-slate-100 truncate">
+              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400 min-w-0">
+                <User className="w-4 h-4 text-gray-400 shrink-0" />
+                <span className="text-xs text-gray-500 dark:text-slate-400 shrink-0">Name:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100 truncate min-w-0">
                   {user?.full_name || 'N/A'}
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400">
-                <Mail className="w-4 h-4 text-gray-400" />
-                <span className="text-xs text-gray-500 dark:text-slate-400">Email:</span>
-                <span className="font-medium text-gray-900 dark:text-slate-100 truncate">
+              <div className="flex items-center gap-2.5 text-gray-600 dark:text-slate-400 min-w-0">
+                <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <span className="text-xs text-gray-500 dark:text-slate-400 shrink-0">Email:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100 truncate min-w-0">
                   {user?.email || 'N/A'}
                 </span>
               </div>
@@ -164,32 +165,32 @@ export const AccountPage: React.FC = () => {
               to="/orders"
               className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl hover:border-brand-500 dark:hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
                   <Package className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">View All Orders</h3>
                   <p className="text-xs text-gray-500 dark:text-slate-400">Track shipments & cancel orders</p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
+              <ChevronRight className="w-5 h-5 text-gray-400 shrink-0" />
             </Link>
 
             <Link
               to="/products"
               className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl hover:border-brand-500 dark:hover:border-brand-500 hover:shadow-sm transition-all flex items-center justify-between"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold text-gray-900 dark:text-slate-100 text-sm">Explore Products</h3>
                   <p className="text-xs text-gray-500 dark:text-slate-400">Discover new arrivals & sales</p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-gray-400" />
+              <ChevronRight className="w-5 h-5 text-gray-400 shrink-0" />
             </Link>
           </div>
         </div>
@@ -197,7 +198,7 @@ export const AccountPage: React.FC = () => {
 
       {/* Recent Orders Section */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">Recent Purchases</h2>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">Your most recent shopping activity</p>
@@ -226,17 +227,17 @@ export const AccountPage: React.FC = () => {
                 key={order.id}
                 className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span className="font-semibold text-gray-900 dark:text-slate-100 text-sm break-all">
                       {order.order_number}
                     </span>
                     <OrderStatusBadge status={order.status} size="sm" />
                   </div>
                   <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
                     {new Date(order.created_at).toLocaleDateString()} &bull; {order.item_count}{' '}
-                    {order.item_count === 1 ? 'item' : 'items'} &bull; $
-                    {parseFloat(order.total).toFixed(2)} {order.currency}
+                    {order.item_count === 1 ? 'item' : 'items'} &bull;{' '}
+                    {formatCurrency(order.total, order.currency)}
                   </p>
                 </div>
 

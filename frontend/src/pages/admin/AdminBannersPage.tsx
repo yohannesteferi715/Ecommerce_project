@@ -240,19 +240,19 @@ export const AdminBannersPage: React.FC = () => {
                 )}
 
                 {/* Badges on preview */}
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-black/60 backdrop-blur-md text-white border border-white/20">
-                    {banner.tag || 'SLIDE'}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-primary-600/90 text-white">
-                    Order #{banner.sort_order}
-                  </span>
-                </div>
+                <div className="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-black/60 backdrop-blur-md text-white border border-white/20 max-w-full truncate">
+                      {banner.tag || 'SLIDE'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-primary-600/90 text-white shrink-0">
+                      Order #{banner.sort_order}
+                    </span>
+                  </div>
 
-                <div className="absolute top-3 right-3">
                   <button
                     onClick={() => handleToggleActive(banner)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md transition ${
+                    className={`pointer-events-auto shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md transition ${
                       banner.is_active
                         ? 'bg-emerald-500/90 text-white hover:bg-emerald-600'
                         : 'bg-neutral-800/80 text-neutral-300 hover:bg-neutral-700'
@@ -264,8 +264,8 @@ export const AdminBannersPage: React.FC = () => {
               </div>
 
               {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div>
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div className="min-w-0">
                   <h3 className="font-bold text-base text-neutral-900 dark:text-neutral-100 line-clamp-1">
                     {banner.title}
                   </h3>
@@ -275,14 +275,14 @@ export const AdminBannersPage: React.FC = () => {
 
                   {banner.price_note && (
                     <div className="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-xs font-medium">
-                      <Sparkles className="w-3 h-3" />
-                      {banner.price_note}
+                      <Sparkles className="w-3 h-3 shrink-0" />
+                      <span>{banner.price_note}</span>
                     </div>
                   )}
 
-                  <div className="mt-3 flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 font-mono truncate">
+                  <div className="mt-3 flex items-center gap-1 text-xs text-primary-600 dark:text-primary-400 font-mono min-w-0">
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    <span>{banner.target_url || banner.link_url || '/'}</span>
+                    <span className="truncate min-w-0">{banner.target_url || banner.link_url || '/'}</span>
                   </div>
                 </div>
 
@@ -317,20 +317,20 @@ export const AdminBannersPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl w-full max-w-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 min-w-0 truncate">
                 {editingBanner ? 'Edit Hero Banner' : 'Create New Hero Banner'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {formError && (
                 <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400 text-sm flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -490,7 +490,7 @@ export const AdminBannersPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex items-center pt-6">
+                <div className="flex items-center pt-2 sm:pt-6">
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -506,7 +506,7 @@ export const AdminBannersPage: React.FC = () => {
               </div>
 
               {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}

@@ -168,3 +168,91 @@ def calculate_product_rating_summary(product) -> dict:
         'rating_distribution': distribution,
         'rating_percentages': percentages,
     }
+
+
+def search_products_catalog(
+    *,
+    search: str | None = None,
+    category: str | int | None = None,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    attribute: str | None = None,
+    on_sale: bool | None = None,
+    in_stock: bool | None = None,
+    tags: str | None = None,
+    ordering: str | None = None,
+    limit: int = 8,
+    request=None,
+) -> list[dict]:
+    """
+    Additive adapter that delegates product search strictly through the existing
+    ProductListAPIView queryset, filter backends, and ProductListSerializer without
+    duplicating search logic or altering existing API endpoint behavior.
+    """
+    from django.contrib.auth.models import AnonymousUser
+    from rest_framework.request import Request
+    from rest_framework.test import APIRequestFactory
+    from project_apps.products.api.serializers import ProductListSerializer
+    from project_apps.products.api.views import ProductListAPIView
+
+    query_params: dict[str, str] = {}
+    if search and str(search).strip():
+        query_params["search"] = str(search).strip()[:120]
+    if category is not None and str(category).strip():
+        query_params["category"] = str(category).strip()[:100]
+    if min_price is not None:
+        query_params["min_price"] = str(max(0.0, float(min_price)))
+    if max_price is not None:
+        query_params["max_price"] = str(max(0.0, float(max_price)))
+    if attribute and str(attribute).strip():
+        query_params["attribute"] = str(attribute).strip()[:100]
+    if on_sale is True:
+        query_params["on_sale"] = "true"
+    if in_stock is True:
+        query_params["in_stock"] = "true"
+    if tags and str(tags).strip():
+        query_params["tags"] = str(tags).strip()[:100]
+
+    allowed_orderings = {
+        "-created_at",
+        "created_at",
+        "-views_count",
+        "views_count",
+        "-sales_count",
+        "sales_count",
+    }
+    if ordering in allowed_orderings:
+        query_params["ordering"] = ordering
+
+    factory = APIRequestFactory()
+    django_request = factory.get("/api/products/products/", query_params)
+    # Never run as staff here so AI search returns strictly active public products.
+    django_request.user = AnonymousUser()
+    drf_request = Request(django_request)
+
+    view = ProductListAPIView()
+    view.request = drf_request
+    view.format_kwarg = None
+    view.kwargs = {}
+
+    qs = view.filter_queryset(view.get_queryset())
+    safe_limit = max(1, min(int(limit or 8), 20))
+    products = list(qs[:safe_limit])
+
+    serializer_context = {"request": request} if request is not None else {}
+    serialized = list(
+        ProductListSerializer(products, many=True, context=serializer_context).data
+    )
+
+    # Enrich cleanly from already-prefetched active variants (zero extra queries).
+    for item_dict, prod_obj in zip(serialized, products):
+        variants = getattr(prod_obj, "_prefetched_active_variants", None) or []
+        item_dict["in_stock"] = any((v.stock or 0) > 0 for v in variants)
+        if item_dict.get("min_price") is not None:
+            item_dict["min_price"] = float(item_dict["min_price"])
+        if item_dict.get("max_price") is not None:
+            item_dict["max_price"] = float(item_dict["max_price"])
+        item_dict["price"] = item_dict.get("min_price")
+        item_dict["currency"] = "ETB"
+
+    return serialized

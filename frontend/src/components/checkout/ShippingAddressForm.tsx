@@ -121,7 +121,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
             id="shipping_country"
             name="country"
             required
-            placeholder="e.g. United States or US"
+            placeholder="e.g. Ethiopia or ET"
             value={address.country}
             onChange={(e) => handleFieldChange('country', e.target.value)}
             error={errors.country}

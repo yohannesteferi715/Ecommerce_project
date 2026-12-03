@@ -12,6 +12,7 @@ import { ProductReviewsSection } from '@/components/catalog/ProductReviewsSectio
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { formatCurrency } from '@/utils/currency';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -162,18 +163,18 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Price and Stock Status */}
           <div className="flex flex-col gap-2 py-3 border-y border-gray-200 dark:border-slate-800">
-            <div className="flex items-center justify-between">
-              <div className="flex items-baseline gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-2 sm:gap-3">
                 {effectivePrice !== null ? (
                   <>
-                    <span className="text-3xl font-extrabold text-gray-900 dark:text-slate-100">
-                      ${effectivePrice.toFixed(2)}
+                    <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 whitespace-nowrap">
+                      {formatCurrency(effectivePrice)}
                     </span>
                     {(selectedVariant?.applied_promotion === 'deal' || (selectedVariant?.is_on_discount && originalPrice)) &&
                       originalPrice &&
                       originalPrice > effectivePrice && (
-                        <span className="text-base text-gray-400 dark:text-slate-500 line-through">
-                          ${originalPrice.toFixed(2)}
+                        <span className="text-sm sm:text-base text-gray-400 dark:text-slate-500 line-through whitespace-nowrap">
+                          {formatCurrency(originalPrice)}
                         </span>
                       )}
                     {selectedVariant?.applied_promotion === 'deal' && (
@@ -238,12 +239,12 @@ export const ProductDetailPage: React.FC = () => {
             )}
 
             {addedNotice && (
-              <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900/50 text-green-800 dark:text-green-200 rounded-lg text-sm">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900/50 text-green-800 dark:text-green-200 rounded-lg text-sm">
+                <div className="flex items-center gap-2 min-w-0">
                   <Check className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
                   <span>Added to your shopping cart!</span>
                 </div>
-                <Link to="/cart">
+                <Link to="/cart" className="shrink-0">
                   <Button size="sm" variant="outline" className="text-xs bg-white dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200">
                     View Cart
                   </Button>
@@ -251,8 +252,8 @@ export const ProductDetailPage: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-4">
-              <div className="flex items-center border border-gray-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+              <div className="flex items-center self-start border border-gray-300 dark:border-slate-700 rounded-lg overflow-hidden bg-white dark:bg-slate-800">
                 <button
                   type="button"
                   disabled={quantity <= 1 || isAddingToCart}

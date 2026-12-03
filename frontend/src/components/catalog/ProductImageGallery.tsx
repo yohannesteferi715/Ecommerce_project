@@ -39,7 +39,7 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
             className="w-full h-full object-cover object-center transition-all duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-850">
+          <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-500 bg-gray-50 dark:bg-slate-900">
             <span>No image available</span>
           </div>
         )}
@@ -47,13 +47,13 @@ export const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
 
       {/* Thumbnails strip */}
       {allImages.length > 1 && (
-        <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
+        <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-2 scrollbar-thin">
           {allImages.map((url, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => setSelectedIndex(idx)}
-              className={`relative w-20 h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
+              className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all ${
                 selectedIndex === idx
                   ? 'border-brand-600 dark:border-brand-500 ring-2 ring-brand-200 dark:ring-brand-900'
                   : 'border-gray-200 dark:border-slate-700 hover:border-gray-400 dark:hover:border-slate-500 opacity-70 hover:opacity-100'

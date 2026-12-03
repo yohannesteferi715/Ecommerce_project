@@ -173,11 +173,11 @@ export const AdminReviewsPage: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}
-            className="text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full sm:w-auto text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="all">All Ratings</option>
             <option value="5">5 Stars</option>
@@ -227,24 +227,24 @@ export const AdminReviewsPage: React.FC = () => {
               return (
                 <div
                   key={review.id}
-                  className="p-5 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40 transition flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  className="p-4 sm:p-5 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40 transition flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                 >
-                  <div className="space-y-2 flex-1">
+                  <div className="space-y-2 flex-1 min-w-0">
                     {/* Reviewer & Rating Header */}
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold text-xs uppercase">
+                    <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                      <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-700 dark:text-primary-300 flex items-center justify-center font-bold text-xs uppercase shrink-0">
                         {review.user_name ? review.user_name.charAt(0) : 'U'}
                       </div>
-                      <div>
-                        <span className="font-semibold text-sm text-neutral-900 dark:text-neutral-100">
+                      <div className="min-w-0 flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 break-words">
                           {review.user_name || `User #${review.user}`}
                         </span>
-                        <span className="text-xs text-neutral-400 ml-2">
+                        <span className="text-xs text-neutral-400">
                           on Product #{review.product}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 text-amber-500 ml-auto sm:ml-0">
+                      <div className="flex items-center gap-1 text-amber-500 sm:ml-0">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
@@ -258,23 +258,23 @@ export const AdminReviewsPage: React.FC = () => {
                       </div>
 
                       <div className="text-xs text-neutral-400 flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
                         <span>{dateFormatted}</span>
                       </div>
                     </div>
 
                     {/* Review Title & Comment Body */}
                     {review.title && (
-                      <h4 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 pl-11">
+                      <h4 className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 pl-0 sm:pl-11 break-words">
                         {review.title}
                       </h4>
                     )}
-                    <p className="text-sm text-neutral-700 dark:text-neutral-300 pl-11 italic">
+                    <p className="text-sm text-neutral-700 dark:text-neutral-300 pl-0 sm:pl-11 italic break-words">
                       "{review.comment}"
                     </p>
 
                     {/* Status Badge */}
-                    <div className="pl-11 pt-1 flex items-center gap-2 flex-wrap">
+                    <div className="pl-0 sm:pl-11 pt-1 flex items-center gap-2 flex-wrap">
                       {review.verified_purchase && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                           <ShieldCheck className="w-3 h-3" />

@@ -41,7 +41,7 @@ export const Alert: React.FC<AlertProps> = ({
       className={`p-4 border rounded-lg flex items-start gap-3 ${current.container} ${className}`}
     >
       {current.icon}
-      <div className="text-sm flex-1">
+      <div className="text-sm flex-1 min-w-0 break-words">
         {title && <h5 className="font-semibold mb-0.5">{title}</h5>}
         <div>{children}</div>
       </div>

@@ -17,7 +17,7 @@ deduction. Payments are **not** implemented here.
 | `payment_status` | Payment summary only (not a ledger) |
 | `fulfillment_status` | Shipping lifecycle |
 | `subtotal`, `shipping_fee`, `discount_amount`, `tax_amount`, `total` | Server-calculated `Decimal` amounts |
-| `currency` | ISO code from `settings.DEFAULT_CURRENCY` (default `USD`) |
+| `currency` | ISO code from `settings.DEFAULT_CURRENCY` (default `ETB`) |
 | `shipping_address` | Immutable JSON snapshot |
 | `inventory_restored` | Guards against double stock restore |
 

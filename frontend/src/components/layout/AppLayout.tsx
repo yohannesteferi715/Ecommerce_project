@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { ScrollToTop } from './ScrollToTop';
+import { FloatingAssistantWidget } from '@/components/ai/FloatingAssistantWidget';
 
 export const AppLayout: React.FC = () => {
   return (
@@ -14,6 +15,7 @@ export const AppLayout: React.FC = () => {
         <Outlet />
       </main>
       <Footer />
+      <FloatingAssistantWidget />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { ArrowRight, ShieldCheck, Trash2, AlertTriangle } from 'lucide-react';
 import type { Cart } from '@/types/cart';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { formatCurrency } from '@/utils/currency';
 
 interface CartSummaryProps {
   cart: Cart;
@@ -41,10 +42,10 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
             <span className="font-semibold text-gray-900 dark:text-slate-100">{cart.total_units}</span>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-slate-800 text-base font-bold text-gray-900 dark:text-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 dark:border-slate-800 text-base font-bold text-gray-900 dark:text-slate-100">
             <span>Provisional Subtotal</span>
-            <span className="text-xl text-brand-600 dark:text-brand-400">
-              ${parseFloat(cart.subtotal).toFixed(2)}
+            <span className="text-lg sm:text-xl text-brand-600 dark:text-brand-400 whitespace-nowrap">
+              {formatCurrency(cart.subtotal)}
             </span>
           </div>
         </div>

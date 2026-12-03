@@ -8,6 +8,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework import status, serializers
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import update_last_login
 from rest_framework_simplejwt.tokens import RefreshToken
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client, OAuth2Error
@@ -94,6 +95,7 @@ class GoogleLogin(SocialLoginView):
 
     def get_response(self):
         user = self.user
+        update_last_login(None, user)
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 

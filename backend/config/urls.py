@@ -27,6 +27,7 @@ from project_apps.products.api.views import (
     MyReviewDetailAPIView,
     ReviewVoteAPIView,
 )
+from project_apps.ai_assistant.api.views import AISearchAPIView
 
 
 
@@ -41,6 +42,8 @@ urlpatterns = [
     path("api/payments/", include("project_apps.payments.api.urls")),
     path("api/deals/", include("project_apps.deals.api.urls")),
     path("api/admin/deals/", include("project_apps.deals.api.admin_urls")),
+    path("api/ai/", include("project_apps.ai_assistant.api.urls")),
+    path("api/ai-search/", AISearchAPIView.as_view(), name="ai-search"),
     path("api/my-reviews/", MyReviewListAPIView.as_view(), name="my-reviews-root-list"),
     path("api/my-reviews/<int:pk>/", MyReviewDetailAPIView.as_view(), name="my-reviews-root-detail"),
     path("api/reviews/<int:review_id>/vote/", ReviewVoteAPIView.as_view(), name="review-vote-root"),
