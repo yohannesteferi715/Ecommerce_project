@@ -208,5 +208,6 @@ export const {
   useGetDealsQuery,
   useGetFeaturedDealsQuery,
   useGetDealByIdQuery,
+  useLazyGetDealByIdQuery,
   useGetDealItemsQuery,
 } = catalogApi;

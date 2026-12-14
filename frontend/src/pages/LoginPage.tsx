@@ -169,19 +169,29 @@ export const LoginPage: React.FC = () => {
               autoComplete="username"
             />
 
-            <Input
-              label="Password"
-              id="password"
-              name="password"
-              type="password"
-              required
-              placeholder="Enter your password"
-              value={formData.password}
-              onChange={handleChange}
-              error={fieldErrors.password}
-              disabled={isLoading}
-              autoComplete="current-password"
-            />
+            <div>
+              <Input
+                label="Password"
+                id="password"
+                name="password"
+                type="password"
+                required
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleChange}
+                error={fieldErrors.password}
+                disabled={isLoading}
+                autoComplete="current-password"
+              />
+              <div className="mt-1.5 flex justify-end">
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-medium text-brand-600 dark:text-brand-400 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            </div>
 
             <Button
               type="submit"

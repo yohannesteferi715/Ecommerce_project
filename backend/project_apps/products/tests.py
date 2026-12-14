@@ -945,4 +945,45 @@ class ProductReviewSystemApiTest(TestCase):
         self.assertFalse(review.is_approved)
 
 
+from rest_framework.test import APITestCase
+
+
+class ProductListPromotionSummaryTests(APITestCase):
+    def test_product_list_exposes_discount_percentage_and_original_price(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from django.utils import timezone
+        from project_apps.products.models import Category, Product, ProductVariant
+
+        cat = Category.objects.create(name="Promo Cat", slug="promo-cat")
+        prod = Product.objects.create(
+            name="Discounted Jacket",
+            slug="discounted-jacket",
+            category=cat,
+            is_active=True,
+        )
+        now = timezone.now()
+        ProductVariant.objects.create(
+            product=prod,
+            sku="JKT-DISC-1",
+            price=Decimal("4000.00"),
+            discount_price=Decimal("3000.00"),
+            discount_start=now - timedelta(days=1),
+            discount_end=now + timedelta(days=10),
+            stock=12,
+            is_active=True,
+        )
+
+        res = self.client.get("/api/products/products/?on_sale=true")
+        self.assertEqual(res.status_code, 200)
+        results = res.json()["results"]
+        self.assertEqual(len(results), 1)
+        row = results[0]
+        self.assertEqual(Decimal(str(row["min_price"])), Decimal("3000.00"))
+        self.assertEqual(Decimal(str(row["original_min_price"])), Decimal("4000.00"))
+        self.assertEqual(row["discount_percentage"], 25.0)
+        self.assertEqual(row["applied_promotion"], "variant_discount")
+
+
+
 

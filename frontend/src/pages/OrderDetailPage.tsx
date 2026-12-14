@@ -29,6 +29,7 @@ import {
   useRestoreOrderMutation,
   useReorderMutation,
   useRequestReturnMutation,
+  downloadOrderInvoice,
 } from '@/services/ordersApi';
 import { useInitializePaymentMutation } from '@/services/paymentsApi';
 import {
@@ -192,27 +193,8 @@ export const OrderDetailPage: React.FC = () => {
   const handleDownloadInvoice = () => {
     if (!order) return;
     setIsDownloadingInvoice(true);
-    const token = localStorage.getItem('access_token');
-    const invoiceUrl = `/api/orders/${order.id}/invoice/`;
-
-    fetch(invoiceUrl, {
-      headers: {
-        Authorization: token ? `Bearer ${token}` : '',
-      },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to download invoice');
-        return res.blob();
-      })
-      .then((blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `invoice_${order.order_number}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
+    downloadOrderInvoice(order.id, order.order_number)
+      .then(() => {
         showToast(`Invoice for ${order.order_number} downloaded.`);
       })
       .catch(() => {

@@ -133,10 +133,31 @@ class DealPublicListSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
+    def _item_matches_search(self, item: DealItem, query: str) -> bool:
+        variant = item.variant
+        product = variant.product
+        category = getattr(product, "category", None)
+        fields = (
+            product.name or "",
+            category.name if category else "",
+            variant.sku or "",
+        )
+        return any(query in field.lower() for field in fields)
+
     def get_sample_items(self, obj: Deal) -> list[dict]:
         # Slice prefetched items list in Python instead of issuing a new query per deal
-        items = list(obj.items.all())[:4]
-        return DealItemPublicSerializer(items, many=True, context=self.context).data
+        items = list(obj.items.all())
+        request = self.context.get("request")
+        search = (request.query_params.get("search") or "").strip().lower() if request else ""
+
+        if search:
+            matching_items = [item for item in items if self._item_matches_search(item, search)]
+            # When search matches specific products/SKUs, surface those matching items directly
+            selected = matching_items if matching_items else items
+        else:
+            selected = items[:4]
+
+        return DealItemPublicSerializer(selected, many=True, context=self.context).data
 
 
 class DealPublicDetailSerializer(serializers.ModelSerializer):

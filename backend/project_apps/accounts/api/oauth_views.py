@@ -14,6 +14,8 @@ from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client, OAuth2Error
 from dj_rest_auth.registration.views import SocialLoginView
 
+from project_apps.accounts.auth import set_auth_cookies
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,11 +45,15 @@ class GoogleLogin(SocialLoginView):
     adapter_class = GoogleOAuth2Adapter
     client_class = OAuth2Client
     permission_classes = [AllowAny]
-    callback_url = getattr(settings, "GOOGLE_OAUTH_CALLBACK_URL", "http://localhost:3000/oauth/callback")
+
+    @property
+    def callback_url(self):
+        frontend_url = getattr(settings, "FRONTEND_URL", "http://localhost:3000").rstrip("/")
+        return getattr(settings, "GOOGLE_OAUTH_CALLBACK_URL", f"{frontend_url}/oauth/callback")
 
     def post(self, request, *args, **kwargs):
-        # Development / test helper: allow simulated social login
-        if request.data.get("mock") is True:
+        # Development / test helper only when explicitly enabled
+        if request.data.get("mock") is True and getattr(settings, "ALLOW_MOCK_SOCIAL_LOGIN", False):
             email = request.data.get("email", "google.user@example.com")
             full_name = request.data.get("full_name", "Google Demo User")
             User = get_user_model()
@@ -99,8 +105,6 @@ class GoogleLogin(SocialLoginView):
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 
-        secure = not settings.DEBUG
-
         response = Response(
             {
                 "message": "Google login successful",
@@ -113,22 +117,7 @@ class GoogleLogin(SocialLoginView):
         )
 
         # Set JWT cookies matching standard LoginView
-        response.set_cookie(
-            key="access_token",
-            value=str(access),
-            httponly=True,
-            secure=secure,
-            samesite="Lax",
-            max_age=60 * 15,  # 15 min
-        )
-        response.set_cookie(
-            key="refresh_token",
-            value=str(refresh),
-            httponly=True,
-            secure=secure,
-            samesite="Lax",
-            max_age=60 * 60 * 24 * 7,  # 7 days
-        )
+        set_auth_cookies(response, access_token=access, refresh_token=refresh)
 
         return response
 
@@ -151,7 +140,7 @@ class OAuthSuccessView(APIView):
         user = request.user
         if not user or not user.is_authenticated:
             email = request.data.get("email")
-            if email:
+            if email and getattr(settings, "ALLOW_MOCK_SOCIAL_LOGIN", False):
                 User = get_user_model()
                 try:
                     user = User.objects.get(email=email)
@@ -169,8 +158,6 @@ class OAuthSuccessView(APIView):
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
 
-        secure = not settings.DEBUG
-
         response = Response(
             {
                 "message": "OAuth login successful",
@@ -183,22 +170,7 @@ class OAuthSuccessView(APIView):
         )
 
         # Set JWT cookies
-        response.set_cookie(
-            "access_token",
-            str(access),
-            httponly=True,
-            secure=secure,
-            samesite="Lax",
-            max_age=60 * 15,  # 15 min
-        )
-        response.set_cookie(
-            "refresh_token",
-            str(refresh),
-            httponly=True,
-            secure=secure,
-            samesite="Lax",
-            max_age=60 * 60 * 24 * 7,  # 7 days
-        )
+        set_auth_cookies(response, access_token=access, refresh_token=refresh)
 
         return response
 

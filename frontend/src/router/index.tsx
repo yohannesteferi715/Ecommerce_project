@@ -17,6 +17,8 @@ import { DealsPage } from '@/pages/DealsPage';
 import { AIAssistantPage } from '@/pages/AIAssistantPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { OAuthCallbackPage } from '@/pages/OAuthCallbackPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { GuestOnlyRoute } from '@/components/auth/GuestOnlyRoute';
 
@@ -191,6 +193,14 @@ export const router = createBrowserRouter([
           {
             path: 'register',
             element: <RegisterPage />,
+          },
+          {
+            path: 'forgot-password',
+            element: <ForgotPasswordPage />,
+          },
+          {
+            path: 'reset-password',
+            element: <ResetPasswordPage />,
           },
         ],
       },

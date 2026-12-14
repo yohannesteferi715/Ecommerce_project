@@ -39,4 +39,11 @@ describe('LoginPage', () => {
       expect(screen.getByText(/please enter a valid email address/i)).toBeInTheDocument();
     });
   });
+
+  it('links to the customer forgot password page', () => {
+    renderWithProviders(<LoginPage />);
+
+    const forgotLink = screen.getByRole('link', { name: /forgot password\?/i });
+    expect(forgotLink).toHaveAttribute('href', '/forgot-password');
+  });
 });

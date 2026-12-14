@@ -19,6 +19,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from project_apps.accounts.auth import set_auth_cookies
+
 from project_apps.ai_assistant.api.serializers import (
     AIConversationDetailSerializer,
     AIConversationListSerializer,
@@ -86,15 +88,7 @@ def _resolve_chat_user(request):
 
 def _attach_access_cookie(response: Response, access_token: str | None) -> Response:
     if access_token:
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            httponly=True,
-            secure=not dj_settings.DEBUG,
-            samesite="Lax",
-            max_age=60 * 15,
-            path="/",
-        )
+        set_auth_cookies(response, access_token=access_token)
     return response
 
 

@@ -60,6 +60,13 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({
       return;
     }
 
+    if (import.meta.env.PROD) {
+      if (onError) {
+        onError('Google Sign-In is not configured for this environment.');
+      }
+      return;
+    }
+
     // Otherwise, utilize development social authentication mode
     try {
       const response = await googleLogin({

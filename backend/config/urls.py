@@ -16,6 +16,7 @@ Including another URLconf
 """
 
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 from drf_spectacular.views import (
     SpectacularAPIView,
@@ -28,13 +29,27 @@ from project_apps.products.api.views import (
     ReviewVoteAPIView,
 )
 from project_apps.ai_assistant.api.views import AISearchAPIView
+from project_apps.accounts.api.views import (
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    PasswordResetValidateView,
+)
 
+
+
+def health_check(_request):
+    """Lightweight unauthenticated liveness endpoint for Render health checks."""
+    return JsonResponse({"status": "ok"})
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/health/", health_check, name="health-check"),
     #  app API URLs
     path("api/accounts/", include("project_apps.accounts.api.urls")),
+    path("api/auth/password-reset/", PasswordResetRequestView.as_view(), name="auth-password-reset"),
+    path("api/auth/password-reset/validate/", PasswordResetValidateView.as_view(), name="auth-password-reset-validate"),
+    path("api/auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="auth-password-reset-confirm"),
     path("api/products/", include("project_apps.products.api.urls")),
     path("api/cart/", include("project_apps.cart.api.urls")),
     path("api/checkout/", include("project_apps.orders.api.checkout_urls")),

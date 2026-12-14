@@ -451,3 +451,119 @@ class DealsAPITests(APITestCase):
         res = self.client.post(f"/api/admin/deals/{self.active_deal.id}/items/", payload, format="json")
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         self.assertEqual(DealItem.objects.filter(deal=self.active_deal, variant=v2).count(), 1)
+
+    def test_public_deal_search_matches_campaign_product_category_and_sku_without_duplicates(self):
+        # Add 5 more products to active_deal so a targeted product search beyond index 4 is verified
+        extra_products = []
+        for idx in range(5):
+            p = Product.objects.create(
+                name=f"Leather Band {idx}",
+                slug=f"leather-band-{idx}",
+                category=self.category,
+                is_active=True,
+            )
+            v = ProductVariant.objects.create(
+                product=p,
+                sku=f"BAND-0{idx}",
+                price=Decimal("2000.00"),
+                stock=10,
+                is_active=True,
+            )
+            DealItem.objects.create(deal=self.active_deal, variant=v, deal_price=Decimal("1500.00"))
+            extra_products.append((p, v))
+
+        target_prod = Product.objects.create(
+            name="Chronograph Elite Pro",
+            slug="chronograph-elite-pro",
+            category=self.category,
+            is_active=True,
+        )
+        target_var = ProductVariant.objects.create(
+            product=target_prod,
+            sku="CHRONO-999",
+            price=Decimal("12000.00"),
+            stock=10,
+            is_active=True,
+        )
+        DealItem.objects.create(deal=self.active_deal, variant=target_var, deal_price=Decimal("9000.00"))
+
+        # Search by product name beyond slice index 4
+        res_prod = self.client.get("/api/deals/?search=Chronograph")
+        self.assertEqual(res_prod.status_code, status.HTTP_200_OK)
+        results = res_prod.json()["results"]
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["id"], self.active_deal.id)
+        item_skus = [it["variant"]["sku"] for it in results[0]["sample_items"]]
+        self.assertEqual(item_skus, ["CHRONO-999"])
+
+        # Search by SKU
+        res_sku = self.client.get("/api/deals/?search=watch-01")
+        self.assertEqual(res_sku.status_code, status.HTTP_200_OK)
+        sku_results = res_sku.json()["results"]
+        self.assertEqual(len(sku_results), 1)
+        self.assertEqual([it["variant"]["sku"] for it in sku_results[0]["sample_items"]], ["WATCH-01"])
+
+        # Search by category matching multiple items returns deal once without duplicates
+        res_cat = self.client.get("/api/deals/?search=Watches")
+        self.assertEqual(res_cat.status_code, status.HTTP_200_OK)
+        cat_results = res_cat.json()["results"]
+        self.assertEqual(len(cat_results), 1)
+        self.assertEqual(len(cat_results[0]["sample_items"]), 7)
+
+        # Search by campaign name returns campaign
+        res_name = self.client.get("/api/deals/?search=Mega Deal")
+        self.assertEqual(res_name.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res_name.json()["results"]), 1)
+
+
+class SeedDealsCommandTests(TestCase):
+    def test_add_months_clamps_month_end_safely(self):
+        from datetime import datetime, timezone as dt_timezone
+        from project_apps.deals.management.commands.seed_deals import add_months
+
+        dec_end = datetime(2026, 12, 31, 10, 0, tzinfo=dt_timezone.utc)
+        self.assertEqual(add_months(dec_end, 6), datetime(2027, 6, 30, 10, 0, tzinfo=dt_timezone.utc))
+
+        dec_mid = datetime(2026, 12, 12, 6, 0, tzinfo=dt_timezone.utc)
+        self.assertEqual(add_months(dec_mid, 6), datetime(2027, 6, 12, 6, 0, tzinfo=dt_timezone.utc))
+
+    def test_seed_deals_creates_six_month_deals_and_refreshes_variant_discounts(self):
+        from django.core.management import call_command
+
+        cat = Category.objects.create(name="Coffee Gear", slug="coffee-gear")
+        p1 = Product.objects.create(name="Royal Habesha Kemis", slug="royal-habesha-kemis", category=cat, is_active=True)
+        v1 = ProductVariant.objects.create(
+            product=p1,
+            sku="TST-KEMIS-1",
+            price=Decimal("10000.00"),
+            discount_price=Decimal("8500.00"),
+            discount_start=timezone.now() - timedelta(days=30),
+            discount_end=timezone.now() - timedelta(days=2),
+            stock=20,
+            is_active=True,
+        )
+        p2 = Product.objects.create(name="Samsung Galaxy A55", slug="samsung-a55", category=cat, is_active=True)
+        v2 = ProductVariant.objects.create(
+            product=p2,
+            sku="TST-A55-1",
+            price=Decimal("40000.00"),
+            stock=15,
+            is_active=True,
+        )
+
+        call_command("seed_deals", months=6)
+
+        v1.refresh_from_db()
+        self.assertIsNotNone(v1.discount_end)
+        self.assertGreater(v1.discount_end - timezone.now(), timedelta(days=175))
+
+        deal1 = Deal.objects.get(name="Ethiopian Holiday & Meskel Mega Sale")
+        self.assertTrue(deal1.is_currently_active())
+        self.assertGreater(deal1.end_date - timezone.now(), timedelta(days=175))
+        self.assertTrue(deal1.items.filter(variant=v1).exists())
+
+        upcoming = Deal.objects.get(name="Upcoming Holiday Super Savings Sneak Peek")
+        self.assertEqual(upcoming.status, Deal.DealStatus.SCHEDULED)
+        self.assertGreater(upcoming.end_date - upcoming.start_date, timedelta(days=175))
+        self.assertTrue(upcoming.items.filter(variant=v2).exists())
+

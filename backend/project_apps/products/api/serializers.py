@@ -331,13 +331,17 @@ class ProductListSerializer(serializers.ModelSerializer):
     # O1 FIX: min/max price computed via SQL aggregation, not Python iteration
     min_price = serializers.SerializerMethodField()
     max_price = serializers.SerializerMethodField()
+    original_min_price = serializers.SerializerMethodField()
+    discount_percentage = serializers.SerializerMethodField()
+    applied_promotion = serializers.SerializerMethodField()
     average_rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = ['id', 'name', 'slug', 'category', 'category_name', 'is_active',
                   'featured_image_url', 'views_count', 'sales_count', 'min_price',
-                  'max_price', 'average_rating', 'created_at']
+                  'max_price', 'original_min_price', 'discount_percentage',
+                  'applied_promotion', 'average_rating', 'created_at']
         read_only_fields = ['id', 'views_count', 'sales_count', 'created_at']
 
     def get_featured_image_url(self, obj):
@@ -348,26 +352,58 @@ class ProductListSerializer(serializers.ModelSerializer):
             return obj.featured_image.url
         return None
 
-    def _get_price_bounds(self, obj):
-        """Compute (min_price, max_price) once per product using prefetched active variants when available."""
-        if not hasattr(obj, '_cached_price_bounds'):
+    def _get_pricing_summary(self, obj):
+        """Compute price bounds and best active promotional discount once per product."""
+        if not hasattr(obj, '_cached_pricing_summary'):
             variants = getattr(obj, '_prefetched_active_variants', None)
             if variants is None:
                 variants = list(obj.variants.filter(is_active=True))
             if not variants:
-                obj._cached_price_bounds = (None, None)
+                obj._cached_pricing_summary = {
+                    'min_price': None,
+                    'max_price': None,
+                    'original_min_price': None,
+                    'discount_percentage': 0.0,
+                    'applied_promotion': 'regular',
+                }
             else:
-                prices = [_get_current_price_for_variant(v) for v in variants]
-                obj._cached_price_bounds = (min(prices), max(prices))
-        return obj._cached_price_bounds
+                from project_apps.deals.pricing import resolve_variant_price
+                resolved = [resolve_variant_price(v) for v in variants]
+                final_prices = [r.final_price for r in resolved]
+                min_resolved = min(resolved, key=lambda r: r.final_price)
+                best_promo = max(resolved, key=lambda r: float(r.discount_percentage))
+                obj._cached_pricing_summary = {
+                    'min_price': min(final_prices),
+                    'max_price': max(final_prices),
+                    'original_min_price': (
+                        str(min_resolved.regular_price)
+                        if min_resolved.final_price < min_resolved.regular_price
+                        else None
+                    ),
+                    'discount_percentage': float(best_promo.discount_percentage),
+                    'applied_promotion': best_promo.applied_promotion,
+                }
+        return obj._cached_pricing_summary
 
     def get_min_price(self, obj):
         """Minimum price among active variants, accounting for current discounts"""
-        return self._get_price_bounds(obj)[0]
+        return self._get_pricing_summary(obj)['min_price']
 
     def get_max_price(self, obj):
         """Maximum price among active variants, accounting for current discounts"""
-        return self._get_price_bounds(obj)[1]
+        return self._get_pricing_summary(obj)['max_price']
+
+    def get_original_min_price(self, obj):
+        """Original regular price for the lowest-priced active variant when discounted"""
+        return self._get_pricing_summary(obj)['original_min_price']
+
+    def get_discount_percentage(self, obj):
+        """Highest active discount percentage across active variants"""
+        return self._get_pricing_summary(obj)['discount_percentage']
+
+    def get_applied_promotion(self, obj):
+        """Active promotion source ('deal', 'variant_discount', or 'regular')"""
+        return self._get_pricing_summary(obj)['applied_promotion']
 
     def get_average_rating(self, obj):
         """Average rating from approved reviews, computed in SQL"""

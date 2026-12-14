@@ -97,6 +97,9 @@ export interface ProductListItem {
   sales_count: number;
   min_price: string | number | null;
   max_price: string | number | null;
+  original_min_price?: string | number | null;
+  discount_percentage?: number;
+  applied_promotion?: 'deal' | 'variant_discount' | 'regular';
   average_rating: number | null;
   created_at: string;
 }

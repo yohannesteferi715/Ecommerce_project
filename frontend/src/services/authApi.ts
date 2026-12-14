@@ -1,12 +1,16 @@
 import { baseApi } from './baseApi';
 import type {
+  ConfirmPasswordResetRequest,
   CurrentUserResponse,
   GoogleLoginRequest,
   LoginRequest,
   LoginResponse,
   MessageResponse,
+  PasswordResetRequest,
   RegisterRequest,
   RegisterResponse,
+  ValidateResetTokenRequest,
+  ValidateResetTokenResponse,
 } from '@/types/auth';
 
 export const authApi = baseApi.injectEndpoints({
@@ -56,6 +60,30 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Auth', 'Cart', 'Order'],
     }),
+
+    requestPasswordReset: builder.mutation<MessageResponse, PasswordResetRequest>({
+      query: (body) => ({
+        url: '/auth/password-reset/',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    validateResetToken: builder.mutation<ValidateResetTokenResponse, ValidateResetTokenRequest>({
+      query: (body) => ({
+        url: '/auth/password-reset/validate/',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    confirmPasswordReset: builder.mutation<MessageResponse, ConfirmPasswordResetRequest>({
+      query: (body) => ({
+        url: '/auth/password-reset/confirm/',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -67,4 +95,7 @@ export const {
   useLazyGetCurrentUserQuery,
   useRefreshTokenMutation,
   useLogoutMutation,
+  useRequestPasswordResetMutation,
+  useValidateResetTokenMutation,
+  useConfirmPasswordResetMutation,
 } = authApi;

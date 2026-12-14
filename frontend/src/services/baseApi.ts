@@ -7,7 +7,7 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { clearCredentials } from '@/store/slices/authSlice';
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
+export const apiBaseUrl = (() => { const raw = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, ''); return raw.endsWith('/api') ? raw : `${raw}/api`; })();
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: apiBaseUrl,
@@ -24,6 +24,12 @@ const AUTH_NO_REFRESH_PATHS = new Set([
   '/accounts/google-login/',
   '/accounts/refresh_token/',
   '/accounts/logout/',
+  '/accounts/password-reset/',
+  '/accounts/password-reset/validate/',
+  '/accounts/password-reset/confirm/',
+  '/auth/password-reset/',
+  '/auth/password-reset/validate/',
+  '/auth/password-reset/confirm/',
 ]);
 
 let refreshPromise: Promise<boolean> | null = null;

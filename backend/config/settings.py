@@ -29,16 +29,36 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
+def _split_csv(value: str) -> list[str]:
+    """Parse a comma-separated setting string into stripped non-empty items."""
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
-# C4 FIX: SECRET_KEY now read from the environment via .env (DJANGO_SECRET_KEY).
-# Falls back to the insecure literal only if the variable is not set, so
-# existing development environments without the .env entry keep working.
-SECRET_KEY = config('DJANGO_SECRET_KEY', default="django-insecure-7=k*+6bpu%@0a%@0f8hifc=82i(%0sl5uz41%*gglt$%czi@xn")
+# SECRET_KEY is read from the environment via DJANGO_SECRET_KEY.
+# Production (DJANGO_DEBUG=False) rejects the insecure development fallback.
+_DEFAULT_INSECURE_SECRET_KEY = "django-insecure-7=k*+6bpu%@0a%@0f8hifc=82i(%0sl5uz41%*gglt$%czi@xn"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DJANGO_DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = ["0.0.0.0", "localhost", "127.0.0.1", "testserver", "web"]
+SECRET_KEY = config('DJANGO_SECRET_KEY', default=_DEFAULT_INSECURE_SECRET_KEY)
+if not DEBUG and SECRET_KEY == _DEFAULT_INSECURE_SECRET_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be set to a unique secret when DJANGO_DEBUG is False."
+    )
+
+ALLOWED_HOSTS = _split_csv(
+    config(
+        'ALLOWED_HOSTS',
+        default='0.0.0.0,localhost,127.0.0.1,testserver,web',
+    )
+)
+RENDER_EXTERNAL_HOSTNAME = config("RENDER_EXTERNAL_HOSTNAME", default="").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000").rstrip("/")
 
 # Application definition
 
@@ -76,6 +96,9 @@ INSTALLED_APPS = [
     "dj_rest_auth",
     "dj_rest_auth.registration",
     
+    # CORS
+    "corsheaders",
+
     # drf-spectacular
     "drf_spectacular",
     
@@ -89,6 +112,10 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
 
     "django.middleware.security.SecurityMiddleware",
+
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
+    "corsheaders.middleware.CorsMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
 
@@ -105,6 +132,63 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 
 ]
+
+
+# ---------------------------------------------------------------------------
+# CORS, CSRF & Production HTTPS / Auth Cookie Security
+# ---------------------------------------------------------------------------
+_default_origins = [FRONTEND_URL]
+if DEBUG:
+    for _dev_origin in (
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ):
+        if _dev_origin not in _default_origins:
+            _default_origins.append(_dev_origin)
+
+CORS_ALLOWED_ORIGINS = [
+    origin.rstrip("/")
+    for origin in _split_csv(
+        config("CORS_ALLOWED_ORIGINS", default=",".join(_default_origins))
+    )
+]
+CORS_ALLOW_CREDENTIALS = True
+
+_default_csrf_origins = list(CORS_ALLOWED_ORIGINS)
+if RENDER_EXTERNAL_HOSTNAME:
+    _render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if _render_origin not in _default_csrf_origins:
+        _default_csrf_origins.append(_render_origin)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.rstrip("/")
+    for origin in _split_csv(
+        config("CSRF_TRUSTED_ORIGINS", default=",".join(_default_csrf_origins))
+    )
+]
+
+# Auth JWT HttpOnly cookies: cross-domain Vercel <-> Render HTTPS requires
+# SameSite="None" + Secure=True; local HTTP development uses SameSite="Lax".
+AUTH_COOKIE_SECURE = config("AUTH_COOKIE_SECURE", default=not DEBUG, cast=bool)
+AUTH_COOKIE_SAMESITE = config(
+    "AUTH_COOKIE_SAMESITE",
+    default="None" if AUTH_COOKIE_SECURE else "Lax",
+)
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    USE_X_FORWARDED_HOST = True
+    SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/?$"]
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=31536000, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = config("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True, cast=bool)
+    SECURE_HSTS_PRELOAD = config("SECURE_HSTS_PRELOAD", default=True, cast=bool)
+    SECURE_REFERRER_POLICY = "same-origin"
 
 ROOT_URLCONF = "config.urls"
 
@@ -208,6 +292,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
@@ -229,6 +314,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "ai_chat": config("AI_CHAT_RATE_LIMIT", default="30/min"),
         "ai_search": config("AI_SEARCH_RATE_LIMIT", default="45/min"),
+        "password_reset": config("PASSWORD_RESET_RATE_LIMIT", default="20/min"),
     },
 }
 
@@ -286,7 +372,30 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_ADAPTER = "project_apps.accounts.adapter.CustomSocialAccountAdapter"
 
-GOOGLE_OAUTH_CALLBACK_URL = config('GOOGLE_OAUTH_CALLBACK_URL', default='http://localhost:3000/oauth/callback')
+GOOGLE_OAUTH_CALLBACK_URL = config(
+    'GOOGLE_OAUTH_CALLBACK_URL',
+    default=f"{FRONTEND_URL}/oauth/callback",
+)
+ALLOW_MOCK_SOCIAL_LOGIN = config("ALLOW_MOCK_SOCIAL_LOGIN", default=DEBUG, cast=bool)
+
+PASSWORD_RESET_TIMEOUT = config("PASSWORD_RESET_TIMEOUT", default=1800, cast=int)
+RESEND_API_KEY = config("RESEND_API_KEY", default="")
+
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=True, cast=bool)
+EMAIL_USE_SSL = config("EMAIL_USE_SSL", default=False, cast=bool)
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="YoShop <onboarding@resend.dev>")
+EMAIL_BACKEND = config(
+    "EMAIL_BACKEND",
+    default=(
+        "django.core.mail.backends.smtp.EmailBackend"
+        if EMAIL_HOST
+        else "django.core.mail.backends.console.EmailBackend"
+    ),
+)
 
 
 
@@ -307,13 +416,20 @@ SPECTACULAR_SETTINGS = {
 
 # Cloudinary configuration
 cloudinary.config(
-    cloud_name=config('CLOUDINARY_CLOUD_NAME'),
-    api_key=config('CLOUDINARY_API_KEY'),
-    api_secret=config('CLOUDINARY_API_SECRET')
+    cloud_name=config('CLOUDINARY_CLOUD_NAME', default=''),
+    api_key=config('CLOUDINARY_API_KEY', default=''),
+    api_secret=config('CLOUDINARY_API_SECRET', default=''),
 )
 
-# Use Cloudinary for file storage
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+# Storage backends (Cloudinary for media, WhiteNoise manifest for static files)
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # ---------------------------------------------------------------------------
 # Cart settings
@@ -336,7 +452,7 @@ CHAPA_WEBHOOK_SECRET = config("CHAPA_WEBHOOK_SECRET", default=CHAPA_SECRET_KEY)
 CHAPA_BASE_URL = config("CHAPA_BASE_URL", default="https://api.chapa.global").rstrip("/")
 CHAPA_ENVIRONMENT = config("CHAPA_ENVIRONMENT", default="test").lower()
 CHAPA_WEBHOOK_URL = config("CHAPA_WEBHOOK_URL", default="")
-CHAPA_RETURN_URL = config("CHAPA_RETURN_URL", default="http://localhost:3000/payment/return")
+CHAPA_RETURN_URL = config("CHAPA_RETURN_URL", default=f"{FRONTEND_URL}/payment/return")
 
 # ---------------------------------------------------------------------------
 # AI Assistant, RAG Knowledge Base, Order Tracking & AI Search
@@ -358,22 +474,20 @@ AI_HISTORY_LIMIT = config("AI_HISTORY_LIMIT", default=10, cast=int)
 AI_MAX_TOOL_ROUNDS = config("AI_MAX_TOOL_ROUNDS", default=4, cast=int)
 AI_REQUEST_TIMEOUT = config("AI_REQUEST_TIMEOUT", default=30, cast=int)
 
-SUPPORT_CONTACT_PHONES = [
-    p.strip()
-    for p in config(
+SUPPORT_CONTACT_PHONES = _split_csv(
+    config(
         "SUPPORT_CONTACT_PHONES",
         default="+251 911 000 000,+251 116 000 000",
-    ).split(",")
-    if p.strip()
-]
-SUPPORT_CONTACT_EMAILS = [
-    e.strip()
-    for e in config(
+    )
+)
+SUPPORT_CONTACT_EMAILS = _split_csv(
+    config(
         "SUPPORT_CONTACT_EMAILS",
         default="support@yoshop.et",
-    ).split(",")
-    if e.strip()
-]
+    )
+)
+
+DJANGO_LOG_LEVEL = config("DJANGO_LOG_LEVEL", default="INFO").upper()
 
 LOGGING = {
     "version": 1,
@@ -389,10 +503,29 @@ LOGGING = {
             "formatter": "standard",
         },
     },
+    "root": {
+        "handlers": ["console"],
+        "level": DJANGO_LOG_LEVEL,
+    },
     "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": config("DJANGO_FRAMEWORK_LOG_LEVEL", default="WARNING").upper(),
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR" if not DEBUG else "WARNING",
+            "propagate": False,
+        },
+        "project_apps": {
+            "handlers": ["console"],
+            "level": DJANGO_LOG_LEVEL,
+            "propagate": False,
+        },
         "project_apps.ai_assistant": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": DJANGO_LOG_LEVEL,
             "propagate": False,
         },
     },
@@ -400,3 +533,8 @@ LOGGING = {
 
 
 
+print("=" * 50)
+print("DEBUG:", DEBUG)
+print("ALLOWED_HOSTS:", ALLOWED_HOSTS)
+print("RENDER_EXTERNAL_HOSTNAME:", RENDER_EXTERNAL_HOSTNAME)
+print("=" * 50)

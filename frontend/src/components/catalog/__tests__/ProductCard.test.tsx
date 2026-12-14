@@ -57,4 +57,20 @@ describe('ProductCard', () => {
       '/products/wireless-noise-canceling-headphones'
     );
   });
+
+  it('renders discount badge and original price strikethrough when on discount', () => {
+    const discountedProduct: ProductListItem = {
+      ...mockProduct,
+      min_price: '750.00',
+      max_price: '750.00',
+      original_min_price: '1000.00',
+      discount_percentage: 25,
+      applied_promotion: 'variant_discount',
+    };
+    renderWithProviders(<ProductCard product={discountedProduct} />);
+
+    expect(screen.getByText('-25% OFF')).toBeInTheDocument();
+    expect(screen.getByText('ETB 750.00')).toBeInTheDocument();
+    expect(screen.getByText('ETB 1,000.00')).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,4 @@
-import { baseApi } from './baseApi';
+import { apiBaseUrl, baseApi } from './baseApi';
 import type {
   CancelOrderRequest,
   CheckoutRequest,
@@ -138,3 +138,35 @@ export const {
   useReorderMutation,
   useRequestReturnMutation,
 } = ordersApi;
+
+/**
+ * Download an order's PDF invoice using configured API base URL and HttpOnly auth cookies.
+ */
+export async function downloadOrderInvoice(orderId: string, orderNumber: string): Promise<void> {
+  const invoiceUrl = `${apiBaseUrl}/orders/${orderId}/invoice/`;
+  let res = await fetch(invoiceUrl, { credentials: 'include' });
+
+  if (res.status === 401) {
+    const refreshRes = await fetch(`${apiBaseUrl}/accounts/refresh_token/`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    if (refreshRes.ok) {
+      res = await fetch(invoiceUrl, { credentials: 'include' });
+    }
+  }
+
+  if (!res.ok) {
+    throw new Error('Failed to download invoice');
+  }
+
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `invoice_${orderNumber}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+}

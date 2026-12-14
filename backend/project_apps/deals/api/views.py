@@ -66,7 +66,7 @@ class DealListView(generics.ListAPIView):
         now = timezone.now()
         include_upcoming = self.request.query_params.get("upcoming") == "true"
         is_featured = self.request.query_params.get("featured")
-        search = self.request.query_params.get("search")
+        search = (self.request.query_params.get("search") or "").strip()
 
         qs = Deal.objects.exclude(status__in=[Deal.DealStatus.DRAFT, Deal.DealStatus.CANCELLED])
 
@@ -80,12 +80,19 @@ class DealListView(generics.ListAPIView):
             qs = qs.filter(is_featured=is_featured.lower() == "true")
 
         if search:
-            qs = qs.filter(Q(name__icontains=search) | Q(description__icontains=search))
+            qs = qs.filter(
+                Q(name__icontains=search)
+                | Q(description__icontains=search)
+                | Q(items__variant__product__name__icontains=search)
+                | Q(items__variant__product__category__name__icontains=search)
+                | Q(items__variant__sku__icontains=search)
+            ).distinct()
 
         return (
             qs.annotate(item_count=Count("items", distinct=True))
             .filter(item_count__gt=0)
             .prefetch_related(
+                "items__variant__product__category",
                 "items__variant__product__images",
                 "items__variant__images",
                 "items__variant__variant_attributes__attribute",
