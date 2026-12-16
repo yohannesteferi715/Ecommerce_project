@@ -338,3 +338,26 @@ class PaymentAPITests(TestCase):
         res = self.client.get(f"/api/payments/by-reference/CHAPA_REF_FALLBACK_999/")
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data["data"]["status"], "SUCCESS")
+
+
+class CheckoutCORSPreflightTests(TestCase):
+    def test_cors_preflight_allows_idempotency_key_header_for_checkout(self):
+        from django.test import override_settings
+
+        origin = "https://yoshopecommerce.vercel.app"
+        with override_settings(CORS_ALLOWED_ORIGINS=[origin], ALLOWED_HOSTS=["testserver"]):
+            res = self.client.options(
+                "/api/checkout/",
+                HTTP_ORIGIN=origin,
+                HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+                HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type, idempotency-key",
+            )
+
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.headers.get("Access-Control-Allow-Origin"), origin)
+        allowed_headers = {
+            h.strip().lower()
+            for h in (res.headers.get("Access-Control-Allow-Headers") or "").split(",")
+            if h.strip()
+        }
+        self.assertIn("idempotency-key", allowed_headers)

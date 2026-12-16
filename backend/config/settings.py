@@ -16,6 +16,7 @@ from datetime import timedelta
 from urllib.parse import parse_qs, unquote, urlparse
 
 from decouple import config
+from corsheaders.defaults import default_headers
 from django.core.exceptions import ImproperlyConfigured
 
 import cloudinary
@@ -155,6 +156,10 @@ CORS_ALLOWED_ORIGINS = [
     )
 ]
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = (
+    *default_headers,
+    "idempotency-key",
+)
 
 _default_csrf_origins = list(CORS_ALLOWED_ORIGINS)
 if RENDER_EXTERNAL_HOSTNAME:

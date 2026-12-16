@@ -191,6 +191,34 @@ class ChapaService:
             amount_cents,
         )
 
+        response = self._post_initialize_with_email_fallback(url, payload, headers)
+
+        # Auto-fallback: if api.chapa.global returned 401 "Invalid API key or User does not exist",
+        # automatically fallback to api.chapa.co where dashboard.chapa.co accounts are registered
+        if response.status_code == 401 and "Invalid API key" in response.text and not self._is_chapa_co():
+            logger.info("api.chapa.global key unrecognized. Auto-retrying on https://api.chapa.co...")
+            try:
+                fallback_res = self._post_initialize_with_email_fallback(
+                    "https://api.chapa.co/v1/transaction/initialize",
+                    co_payload,
+                    headers,
+                )
+                if fallback_res.status_code != 401:
+                    return self._handle_response(fallback_res, context="initialize_hosted_payment_fallback")
+            except ChapaAPIError:
+                raise
+            except Exception as fb_exc:
+                logger.warning("Fallback to api.chapa.co failed: %s", fb_exc)
+
+        return self._handle_response(response, context="initialize_hosted_payment")
+
+    def _post_initialize_with_email_fallback(
+        self,
+        url: str,
+        payload: dict[str, Any],
+        headers: dict[str, str],
+    ) -> requests.Response:
+        """POST initialize request and retry once with compliant domain if Chapa rejects email TLD."""
         try:
             response = requests.post(
                 url,
@@ -205,43 +233,25 @@ class ChapaService:
             logger.error("Chapa hosted payment network error: %s", exc)
             raise ChapaConnectionError("Failed to communicate with payment gateway.") from exc
 
-        # Auto-fallback: if Chapa rejects the email format with validation.email (e.g. .et, .local)
         if response.status_code == 400 and "validation.email" in response.text:
             logger.info("Chapa rejected email domain. Retrying with compliant fallback domain...")
+            retry_payload = dict(payload)
             safe_email = "shopper@gmail.com"
-            if isinstance(payload.get("customer"), dict):
-                payload["customer"]["email"] = safe_email
-            if "email" in payload:
-                payload["email"] = safe_email
+            if isinstance(retry_payload.get("customer"), dict):
+                retry_payload["customer"] = {**retry_payload["customer"], "email": safe_email}
+            if "email" in retry_payload:
+                retry_payload["email"] = safe_email
             try:
-                email_retry_res = requests.post(
+                return requests.post(
                     url,
-                    json=payload,
+                    json=retry_payload,
                     headers=headers,
                     timeout=self.REQUEST_TIMEOUT,
                 )
-                if email_retry_res.status_code == 200:
-                    return self._handle_response(email_retry_res, context="initialize_hosted_payment_email_fallback")
             except Exception as e_exc:
                 logger.warning("Email domain fallback failed: %s", e_exc)
 
-        # Auto-fallback: if api.chapa.global returned 401 "Invalid API key or User does not exist",
-        # automatically fallback to api.chapa.co where dashboard.chapa.co accounts are registered
-        if response.status_code == 401 and "Invalid API key" in response.text and not self._is_chapa_co():
-            logger.info("api.chapa.global key unrecognized. Auto-retrying on https://api.chapa.co...")
-            try:
-                fallback_res = requests.post(
-                    "https://api.chapa.co/v1/transaction/initialize",
-                    json=co_payload,
-                    headers=headers,
-                    timeout=self.REQUEST_TIMEOUT,
-                )
-                if fallback_res.status_code == 200:
-                    return self._handle_response(fallback_res, context="initialize_hosted_payment_fallback")
-            except Exception as fb_exc:
-                logger.warning("Fallback to api.chapa.co failed: %s", fb_exc)
-
-        return self._handle_response(response, context="initialize_hosted_payment")
+        return response
 
     def verify_payment(self, payment_reference: str) -> dict[str, Any]:
         """

@@ -79,9 +79,9 @@ Add the following environment variables in **Render -> Environment**. Replace pl
 | `CHAPA_ENCRYPTION_KEY` | `<your-chapa-encryption-key>` | Yes |
 | `CHAPA_WEBHOOK_SECRET` | `<your-chapa-webhook-secret>` | Yes |
 | `CHAPA_ENVIRONMENT` | `test` or `live` | Yes |
-| `CHAPA_BASE_URL` | `https://api.chapa.global` | Optional |
+| `CHAPA_BASE_URL` | `https://api.chapa.co` (standard Chapa keys) or `https://api.chapa.global` | Recommended |
 | `CHAPA_RETURN_URL` | `https://<your-frontend>.vercel.app/payment/return` | Optional (auto-derived from `FRONTEND_URL`) |
-| `CHAPA_WEBHOOK_URL` | `https://<your-backend>.onrender.com/api/payments/webhook/chapa/` | Recommended |
+| `CHAPA_WEBHOOK_URL` | `https://<your-backend>.onrender.com/api/payments/chapa/webhook/` | Recommended |
 | `GEMINI_API_KEY` | `<your-gemini-api-key>` | Yes (AI Assistant) |
 | `SUPPORT_CONTACT_PHONES` | `+251 911 000 000,+251 116 000 000` | Optional |
 | `SUPPORT_CONTACT_EMAILS` | `support@yoshop.et` | Optional |

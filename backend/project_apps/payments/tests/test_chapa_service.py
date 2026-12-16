@@ -193,3 +193,26 @@ class ChapaServiceUnitTests(SimpleTestCase):
                 signature_header=None,
             )
         )
+
+    @patch("project_apps.payments.services.chapa.requests.post")
+    def test_initialize_fallback_surfaces_real_chapa_co_error(self, mock_post):
+        global_resp = MagicMock()
+        global_resp.status_code = 401
+        global_resp.text = '{"message": "Invalid API key or User does not exist"}'
+
+        co_resp = MagicMock()
+        co_resp.status_code = 400
+        co_resp.text = '{"message": "Invalid callback_url"}'
+        co_resp.json.return_value = {"message": "Invalid callback_url", "status": "failed"}
+
+        mock_post.side_effect = [global_resp, co_resp]
+
+        with self.assertRaises(ChapaAPIError) as ctx:
+            self.service.initialize_hosted_payment(
+                amount=Decimal("100.00"),
+                currency="ETB",
+                merchant_reference="YP261216FALLBACK1",
+                customer={"email": "test@gmail.com"},
+            )
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertIn("Invalid callback_url", str(ctx.exception))

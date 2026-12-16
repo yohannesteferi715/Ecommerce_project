@@ -195,11 +195,19 @@ export const CheckoutPage: React.FC = () => {
           }
         } catch (initErr: unknown) {
           console.error('Payment initialization error:', initErr);
+          const initDetail =
+            typeof initErr === 'object' &&
+            initErr !== null &&
+            'data' in initErr &&
+            typeof (initErr as { data?: { detail?: unknown } }).data?.detail === 'string'
+              ? (initErr as { data: { detail: string } }).data.detail
+              : null;
           navigate(`/checkout/confirmation/${order.id}`, {
             state: {
               order,
-              paymentError:
-                'Order placed successfully, but could not connect to payment gateway. You can retry paying from your order page.',
+              paymentError: initDetail
+                ? `Order placed, but payment could not start: ${initDetail}`
+                : 'Order placed successfully, but could not connect to payment gateway. You can retry paying from your order page.',
             },
             replace: true,
           });

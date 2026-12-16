@@ -76,6 +76,7 @@ export const PaymentReturnPage: React.FC = () => {
     try {
       const res = await retryInitiate({
         order_id: orderId,
+        return_url: `${window.location.origin}/payment/return`,
       }).unwrap();
 
       if (res?.data?.checkout_url) {
