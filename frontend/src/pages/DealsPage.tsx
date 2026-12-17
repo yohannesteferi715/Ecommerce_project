@@ -317,9 +317,9 @@ export const DealsPage: React.FC = () => {
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase bg-rose-500/20 text-rose-200 border border-rose-400/30">
-              <Flame className="w-4 h-4 text-rose-400 fill-current" />
-              Exclusive Promotional Campaigns
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] sm:text-xs font-extrabold tracking-wide uppercase bg-rose-500/20 text-rose-200 border border-rose-400/30">
+              <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 fill-current shrink-0" />
+              <span>Exclusive Promotional Campaigns</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
@@ -394,45 +394,45 @@ export const DealsPage: React.FC = () => {
           </div>
 
           {/* Right-side Promo Highlight Metrics */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1">
-              <div className="flex items-center gap-2 text-rose-300 text-xs font-bold uppercase tracking-wider">
-                <Flame className="w-4 h-4" />
+          <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-rose-300 text-[10.5px] sm:text-xs font-bold uppercase tracking-wider leading-tight">
+                <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>Campaigns</span>
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-white">{deals.length}</p>
-              <p className="text-xs text-slate-300">
+              <p className="text-xl sm:text-3xl font-black text-white">{deals.length}</p>
+              <p className="text-[11px] sm:text-xs text-slate-300">
                 {activeTab === 'active' ? 'Live right now' : 'Active & upcoming'}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1">
-              <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-wider">
-                <Zap className="w-4 h-4" />
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-amber-300 text-[10.5px] sm:text-xs font-bold uppercase tracking-wider leading-tight">
+                <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>Flash Items</span>
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-white">{totalDealItems}</p>
-              <p className="text-xs text-slate-300">Quota-protected deals</p>
+              <p className="text-xl sm:text-3xl font-black text-white">{totalDealItems}</p>
+              <p className="text-[11px] sm:text-xs text-slate-300">Quota-protected deals</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1">
-              <div className="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                <Percent className="w-4 h-4" />
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-emerald-300 text-[10.5px] sm:text-xs font-bold uppercase tracking-wider leading-tight">
+                <Percent className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>On-Sale Catalog</span>
               </div>
-              <p className="text-2xl sm:text-3xl font-black text-white">{onSaleTotal}+</p>
-              <p className="text-xs text-slate-300">Storewide markdowns</p>
+              <p className="text-xl sm:text-3xl font-black text-white">{onSaleTotal}+</p>
+              <p className="text-[11px] sm:text-xs text-slate-300">Storewide markdowns</p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1">
-              <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-4 h-4" />
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 space-y-1 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-indigo-300 text-[10.5px] sm:text-xs font-bold uppercase tracking-wider leading-tight">
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>Price Promise</span>
               </div>
               <p className="text-lg sm:text-xl font-black text-white leading-tight pt-1">
                 Verified ETB
               </p>
-              <p className="text-xs text-slate-300">Deal priority locked</p>
+              <p className="text-[11px] sm:text-xs text-slate-300">Deal priority locked</p>
             </div>
           </div>
         </div>

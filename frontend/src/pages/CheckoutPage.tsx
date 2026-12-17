@@ -295,9 +295,9 @@ export const CheckoutPage: React.FC = () => {
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
-              <Lock className="w-5 h-5 text-brand-600" />
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-gray-900 dark:text-slate-100 tracking-tight flex items-center gap-2">
+              <Lock className="w-5 h-5 text-brand-600 shrink-0" />
               <span>Secure Checkout</span>
             </h1>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-slate-400">
@@ -324,7 +324,7 @@ export const CheckoutPage: React.FC = () => {
       )}
 
       <form onSubmit={handlePlaceOrder} noValidate>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Shipping Address & Payment Method */}
           <div className="lg:col-span-7 space-y-6">
             <ShippingAddressForm

@@ -316,10 +316,10 @@ export const OrderHistoryPage: React.FC = () => {
 
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-2.5">
-            <Package className="w-7 h-7 text-brand-600" />
-            Order History & Purchases
+            <Package className="w-6 h-6 sm:w-7 sm:h-7 text-brand-600 shrink-0" />
+            <span>Order History &amp; Purchases</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             Track deliveries, download PDF tax invoices, reorder past favorites, and manage your orders.
@@ -454,7 +454,7 @@ export const OrderHistoryPage: React.FC = () => {
           </div>
 
           {/* Date Range Inputs */}
-          <div className="md:col-span-4 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <div className="md:col-span-4 grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
             <input
               type="date"
               value={startDate}

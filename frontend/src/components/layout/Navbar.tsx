@@ -308,6 +308,21 @@ export const Navbar: React.FC = () => {
               </div>
             )}
 
+            {/* Mobile Quick Profile Link */}
+            {isAuthenticated && user && (
+              <Link
+                to="/account"
+                onClick={handleNavClick}
+                className="lg:hidden flex items-center justify-center p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+                title="Account Profile"
+                aria-label="Account Profile"
+              >
+                <span className="w-7 h-7 rounded-full bg-brand-100 dark:bg-brand-900/80 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold">
+                  {user.full_name ? user.full_name[0].toUpperCase() : 'U'}
+                </span>
+              </Link>
+            )}
+
             {/* Mobile & Tablet Menu Button */}
             <button
               type="button"
@@ -324,6 +339,32 @@ export const Navbar: React.FC = () => {
         {/* Mobile & Tablet Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden py-4 border-t border-slate-100 dark:border-slate-800 space-y-2 max-h-[calc(100vh-70px)] overflow-y-auto">
+            {/* Signed-in Profile Card at Top of Mobile Drawer */}
+            {isAuthenticated && user && (
+              <Link
+                to="/account"
+                onClick={handleMobileNavClick}
+                className="flex items-center justify-between gap-3 px-3 py-2.5 bg-slate-50 dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl mb-1 border border-slate-200/70 dark:border-slate-700 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                    {user.full_name ? user.full_name[0].toUpperCase() : 'U'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {user.full_name || 'Customer Account'}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      {user.email}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-brand-600 dark:text-brand-400 shrink-0">
+                  Profile &rarr;
+                </span>
+              </Link>
+            )}
+
             {/* Mobile Locale & Theme Row */}
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="flex items-center justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -411,33 +452,22 @@ export const Navbar: React.FC = () => {
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
               {isAuthenticated && user ? (
                 <div className="space-y-1">
-                  <div className="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl mb-2">
-                    <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Signed in as</p>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {user.full_name ? `${user.full_name} (${user.email})` : user.email}
-                    </p>
-                  </div>
-                  <Link
-                    to="/orders"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-                  >
-                    My Orders
-                  </Link>
                   <Link
                     to="/account"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    onClick={handleMobileNavClick}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    Account Profile
+                    <UserIcon className="w-4 h-4 text-slate-400" />
+                    <span>Account Profile</span>
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
                     disabled={isLoggingOut}
-                    className="w-full text-left block px-3 py-2 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                   >
-                    {isLoggingOut ? 'Logging out...' : 'Log Out'}
+                    <LogOut className="w-4 h-4 text-rose-500" />
+                    <span>{isLoggingOut ? 'Logging out...' : 'Log Out'}</span>
                   </button>
                 </div>
               ) : (

@@ -80,22 +80,22 @@ export const HomePage: React.FC = () => {
           ========================================================================= */}
       <div className="space-y-3.5 sm:space-y-4">
         {/* HERO SECTION (Refined visual hierarchy, Manrope typography & precise spacing) */}
-        <section className="relative pt-10 sm:pt-12 pb-2 overflow-hidden text-center bg-gradient-to-b from-purple-50/40 via-white to-slate-50/80 rounded-3xl border border-slate-200/70 shadow-sm">
+        <section className="relative pt-6 sm:pt-12 pb-2 overflow-hidden text-center bg-gradient-to-b from-purple-50/40 via-white to-slate-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 rounded-3xl border border-slate-200/70 dark:border-slate-800 shadow-sm">
           {/* Subtle decorative background ambient glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-purple-100/40 to-transparent blur-2xl rounded-full pointer-events-none -z-0" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-64 bg-gradient-to-b from-purple-100/40 dark:from-purple-900/20 to-transparent blur-2xl rounded-full pointer-events-none -z-0" />
 
-          <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6">
-            {/* Eyebrow Badge (14–15px semibold, centered, subtle purple border & background) */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[14px] sm:text-[14.5px] font-semibold bg-brand-50/80 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800/80 shadow-2xs mb-6 select-none transition-all duration-200">
+          <div className="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6">
+            {/* Eyebrow Badge */}
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-[14.5px] font-semibold bg-brand-50/80 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-800/80 shadow-2xs mb-4 sm:mb-6 select-none transition-all duration-200 max-w-full">
               <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 flex-shrink-0" />
-              <span>Ethiopia's Premier Online Marketplace</span>
+              <span className="truncate">Ethiopia's Premier Online Marketplace</span>
             </div>
 
-            {/* Main Headline (Scaled 48-72px via CSS clamp(), font-extrabold ~800, compact line-height 1.08) */}
-            <h1 className="text-[clamp(2.125rem,4.8vw,4.25rem)] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.12] sm:leading-[1.1]">
+            {/* Main Headline */}
+            <h1 className="text-[clamp(1.75rem,4.8vw,4.25rem)] font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-[1.15] sm:leading-[1.1]">
               Find Everything{' '}
               <span
-                className="group relative inline-flex items-center justify-center align-middle mx-1.5 sm:mx-2 lg:mx-2.5 -mt-1 sm:-mt-1.5 lg:-mt-2 flex-shrink-0 select-none cursor-pointer"
+                className="group relative inline-flex items-center justify-center align-middle mx-1 sm:mx-2 lg:mx-2.5 -mt-0.5 sm:-mt-1.5 lg:-mt-2 flex-shrink-0 select-none cursor-pointer"
                 title="Authentic Ethiopian Lifestyle & Heritage"
               >
                 {/* Ambient authentic gold halo glow */}
@@ -110,7 +110,7 @@ export const HomePage: React.FC = () => {
 
                 {/* Outer 24K Multi-Stop Metallic Gold Ring with Embossed Bevel & Luster */}
                 <span
-                  className="relative p-[2.5px] sm:p-[3.5px] lg:p-[4px] rounded-full aspect-square w-10 h-10 sm:w-12 sm:h-12 lg:w-16 lg:h-16 shadow-[0_3px_12px_rgba(180,130,30,0.38),0_1px_3px_rgba(0,0,0,0.18)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-[0_6px_22px_rgba(212,175,55,0.6),0_2px_4px_rgba(0,0,0,0.22)]"
+                  className="relative p-[2px] sm:p-[3.5px] lg:p-[4px] rounded-full aspect-square w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 shadow-[0_3px_12px_rgba(180,130,30,0.38),0_1px_3px_rgba(0,0,0,0.18)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-[0_6px_22px_rgba(212,175,55,0.6),0_2px_4px_rgba(0,0,0,0.22)]"
                   style={{
                     background:
                       'linear-gradient(135deg, #bf953f 0%, #fcf6ba 26%, #b38728 51%, #fbf5b7 76%, #8a5a18 100%)',
@@ -158,23 +158,23 @@ export const HomePage: React.FC = () => {
             </h1>
 
             {/* CTA Buttons (Height 48-50px, typography 16-17px font-semibold, hover & focus states) */}
-            <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
               <Link
                 to="/products"
-                className="h-12 sm:h-[50px] px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-[16px] sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                className="h-11 sm:h-[50px] px-6 sm:px-7 inline-flex items-center justify-center rounded-xl bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-semibold text-sm sm:text-[16.5px] shadow-sm hover:shadow active:scale-[0.99] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
                 Explore Products <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
               <Link
                 to="/deals"
-                className="h-12 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-[16px] sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                className="h-11 sm:h-[50px] px-6 inline-flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 text-slate-800 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 shadow-2xs hover:border-slate-300 active:scale-[0.99] font-semibold text-sm sm:text-[16.5px] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               >
                 <Tag className="w-4 h-4 mr-2 text-brand-600 dark:text-brand-400" /> Special Deals
               </Link>
             </div>
 
             {/* Popular Searches (Label 12-13px semibold, tags 13-14px font-medium, lightweight & clickable) */}
-            <div className="mt-9 mb-5 sm:mb-6 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-6 sm:mt-9 mb-4 sm:mb-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
               <span className="text-[12px] sm:text-[12.5px] font-semibold uppercase tracking-wider text-slate-400 mr-1.5 select-none">
                 POPULAR SEARCHES:
               </span>
@@ -202,10 +202,10 @@ export const HomePage: React.FC = () => {
           <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent" />
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-16 bg-purple-200/20 dark:bg-purple-900/20 blur-xl rounded-full pointer-events-none" />
 
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 divide-y sm:divide-y-0 lg:divide-x divide-purple-100/80 dark:divide-purple-900/40">
+          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:divide-x divide-purple-100/80 dark:divide-purple-900/40">
             {/* Express Delivery */}
-            <div className="group flex items-center gap-3 py-1 sm:py-0 transition-transform duration-150">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
+            <div className="group flex items-center gap-2.5 sm:gap-3 py-0.5 sm:py-0 transition-transform duration-150 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-500/20 group-hover:scale-105 transition-transform duration-200">
                 <Truck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -217,8 +217,8 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* 100% Authentic */}
-            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
+            <div className="group flex items-center gap-2.5 sm:gap-3 py-0.5 sm:py-0 lg:pl-6 transition-transform duration-150 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -230,8 +230,8 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Local Payments Supported (Generic: avoids naming specific companies) */}
-            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
+            <div className="group flex items-center gap-2.5 sm:gap-3 py-0.5 sm:py-0 lg:pl-6 transition-transform duration-150 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-purple-600/20 group-hover:scale-105 transition-transform duration-200">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -243,8 +243,8 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Customer Care */}
-            <div className="group flex items-center gap-3 py-1 sm:py-0 sm:pl-4 lg:pl-6 transition-transform duration-150">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-brand-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-violet-600/20 group-hover:scale-105 transition-transform duration-200">
+            <div className="group flex items-center gap-2.5 sm:gap-3 py-0.5 sm:py-0 lg:pl-6 transition-transform duration-150 min-w-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-violet-600 to-brand-700 text-white flex items-center justify-center flex-shrink-0 shadow-xs shadow-violet-600/20 group-hover:scale-105 transition-transform duration-200">
                 <Headphones className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -511,7 +511,7 @@ export const HomePage: React.FC = () => {
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-transparent" />
 
-        <div className="relative z-10 p-8 sm:p-12 lg:p-16 max-w-2xl space-y-4">
+        <div className="relative z-10 p-5 sm:p-12 lg:p-16 max-w-2xl space-y-4">
           <Badge variant="warning" size="md" className="bg-amber-400 text-slate-950 font-bold">
             Artisan Pride • 100% Ethiopian
           </Badge>
@@ -687,7 +687,7 @@ export const HomePage: React.FC = () => {
       {/* =========================================================================
           MEMBER PERKS / REGISTRATION CALL TO ACTION
           ========================================================================= */}
-      <section className="relative overflow-hidden p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 text-white text-center max-w-4xl mx-auto shadow-xl border border-slate-800">
+      <section className="relative overflow-hidden p-5 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 text-white text-center max-w-4xl mx-auto shadow-xl border border-slate-800">
         {/* Decorative backdrop glow */}
         <div
           aria-hidden="true"

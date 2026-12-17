@@ -309,7 +309,7 @@ export const Footer: React.FC = () => {
           COPYRIGHT & PAYMENT CHANNELS SUB-FOOTER
           ========================================================================= */}
       <div className="border-t border-slate-800/80 bg-slate-950/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 sm:pb-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
             {/* Copyright */}
             <div className="flex items-center gap-2 text-xs text-slate-500">

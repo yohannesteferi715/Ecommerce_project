@@ -138,7 +138,7 @@ export const ProductDetailPage: React.FC = () => {
       </nav>
 
       {/* Product Main Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
         {/* Left Column: Image Gallery */}
         <div className="lg:col-span-7">
           <ProductImageGallery

@@ -558,7 +558,8 @@ export const OrderDetailPage: React.FC = () => {
                   </div>
 
                   {/* Line Total */}
-                  <div className="text-right self-end sm:self-auto shrink-0">
+                  <div className="flex items-center justify-between sm:block w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100 dark:border-slate-800 text-right shrink-0">
+                    <span className="text-xs text-gray-500 dark:text-slate-400 sm:hidden">Line Total</span>
                     <span className="font-bold text-gray-900 dark:text-slate-100 text-sm whitespace-nowrap">
                       {formatCurrency(item.line_total, order.currency)}
                     </span>
